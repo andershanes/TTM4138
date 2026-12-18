@@ -1,37 +1,6 @@
 <div class="page">
 <div class="ph"><div><span class="t">TTM4138 Wireless Network Security — exam sheet</span><span class="s">Mon 21 Dec 2026, 09–13, 4 h written · calculator · own handwriting</span></div><div class="n">1 / 20</div></div>
 <div class="cols">
-<h3><span class="u">Index</span></h3>
-<table class="t sm">
-<tr><td>1</td><td>index · exam method · notation · templates · abbreviations</td></tr>
-<tr><td>2</td><td>radio: dB/dBm, FSPL, powers, modulation, OFDM/DSSS/FHSS, channels, handover, jamming</td></tr>
-<tr><td>3</td><td>security notions · attack vocabulary · adversary models · special with wireless</td></tr>
-<tr><td>4</td><td>crypto toolbox: AEAD, Ascon, nonces, KDF, RNG, FS/PCS, key periods</td></tr>
-<tr><td>5</td><td>DH, MODP, safe primes, hard problems, calculator toolkit</td></tr>
-<tr><td>6</td><td>IFF · challenge–response (lab S7 Fig. 1) · ZK/Schnorr · commitments</td></tr>
-<tr><td>7</td><td>802.11 frames/states · 802.1X/EAP/RADIUS · Personal vs Enterprise</td></tr>
-<tr><td>8</td><td>4-way handshake: key hierarchy, protocol (2025 Fig. 1), every value</td></tr>
-<tr><td>9</td><td>4WHS analysis: 5 properties, offline attack, KRACK, what-ifs</td></tr>
-<tr><td>10</td><td>FSM theory · 8-step method · ARQ · nested switch in C</td></tr>
-<tr><td>11</td><td>FSMs of the 4WHS (2025 Q8–Q10) + lab FSMs</td></tr>
-<tr><td>12</td><td>SAE/Dragonfly: MP-SAE + EC-SAE (lab Fig. 4/5), correctness</td></tr>
-<tr><td>13</td><td>SAE analysis · validation · Dragonblood · WPA2 vs WPA3 · SAE FSMs</td></tr>
-<tr><td>14</td><td><b>★ ECC Dragonfly variant – full diagram, every value</b></td></tr>
-<tr><td>15</td><td>★ EC maths · correctness · toy-curve run with numbers · P-256</td></tr>
-<tr><td>16</td><td>★ ECC variant Q&amp;A bank (E1–E18) + its FSMs</td></tr>
-<tr><td>17</td><td>EXAM 2025 – complete solution Q1–Q17</td></tr>
-<tr><td>18</td><td>4G: identities, EPS-AKA, resync, weaknesses, 5G-AKA</td></tr>
-<tr><td>19</td><td>5G: SUCI/ECIES, NSA vs SA, IMSI catchers, Oslo case, linking</td></tr>
-<tr><td>20</td><td>essays (Signal Double Ratchet, Galileo OSNMA) · lab S1–S10</td></tr>
-</table>
-<h3><span class="u">The exam (structure "similar to 2025")</span></h3>
-<table class="t">
-<tr><th>part</th><th>weight</th><th>type</th><th>time</th></tr>
-<tr><td>I Misc.</td><td>35 % (7×5 %)</td><td>short "explain why", 2–5 sentences + number</td><td>≈ 80 min</td></tr>
-<tr><td>II Known protocol</td><td>40 %</td><td>lab protocol (2025: 4WHS) – FSMs, analysis</td><td>≈ 95 min</td></tr>
-<tr><td>III Variation</td><td>25 %</td><td>new variant (2025: Dragonfly MODP; <b>2026: EC?</b>)</td><td>≈ 55 min</td></tr>
-</table>
-<p class="sm">≈ 2.4 min per %. Prof: no rote recall, values <b>explanations, analyses, evaluations</b>. Legible handwriting! Partial credit for reasoning ⇒ always write the reasoning. English or Norwegian.</p>
 <h3><span class="u">Notation (lab / exam figures)</span></h3>
 <table class="t">
 <tr><td>x ∈<sub>R</sub> X</td><td>x chosen uniformly at random from X (fresh)</td></tr>
@@ -70,7 +39,42 @@
 <div class="box"><b>Course's big lesson:</b> "A proof only covers what its model includes." KRACK (key installation), Dragonblood (pw encoding, timing, downgrade), Signal 2026 attacks (stored state), OSNMA (the clock) – all broke OUTSIDE the proved model. Abstract protocol = one ideal run; real-world protocol = FSMs, errors, timers, encodings, negotiation.</div>
 <h3><span class="u">Exam verbs</span></h3>
 <p class="sm"><b>Define</b> exact, 1–2 sent. · <b>Explain</b> mechanism + cause → consequence ("because … therefore") · <b>Show</b> assumptions → algebra → conclusion · <b>Draw</b> complete figure + legend · <b>Compare</b> same criteria both + conclusion · <b>Analyse</b> attacker model → attacks → which hold/fail + why → fix · <b>Evaluate</b> judgement with trade-offs and model limits.</p>
-<h3><span class="u">Abbreviations</span></h3>
-<p class="xs">AEAD auth. encryption w/ assoc. data · AKA auth. &amp; key agreement · AK anonymity key · AMF auth. mgmt field (4G) / access &amp; mobility mgmt fn (5G) · AP/STA access point/station · ARPF auth. credential repository &amp; processing fn · ARQ automatic repeat request · AUSF auth. server fn · AUTN/AUTS auth. token / resync token · BSS(ID) basic service set (id) · CCMP counter-mode CBC-MAC protocol · CDH/DDH/DLP comp./decisional DH, discrete log problem · CK/IK cipher/integrity key · CSPRNG crypto-secure PRNG · DSSS/FHSS direct-sequence / freq.-hopping spread spectrum · EAP(OL) extensible auth. protocol (over LAN) · ECIES EC integrated encryption scheme · EIRP equiv. isotropically radiated power · EKE encrypted key exchange · EPS evolved packet system · FS/PCS forward secrecy / post-compromise security · (E)FSM (extended) finite state machine · FSPL free-space path loss · GTK/GMK group temporal/master key · GUTI globally unique temporary id · H2E hash-to-element · HSS home subscriber server · IFF identify friend or foe · IMSI/IMEI intl. mobile subscriber/equipment id · KASME key access security mgmt entity · KCK/KEK/TK key confirmation/encryption/temporal key · KDF key derivation fn · KRACK key reinstallation attack · LAC location area code · MCC/MNC/MSIN mobile country/network code, subscr. id number · MIC message integrity code · MitM man-in-the-middle · MME mobility mgmt entity · MSK master session key · NAS/AS non-access/access stratum · NSA/SA non-standalone/standalone · OFDM orthogonal freq.-division multiplexing · OSNMA open service navigation message auth. · PAKE password-auth. key exchange · PBKDF2 password-based KDF 2 · PMF protected mgmt frames · PMK/PTK pairwise master/transient key · PN packet number · RADIUS remote auth. dial-in user service · RSN IE robust security network info element · RSSI received signal strength indicator · SAE simultaneous auth. of equals · SEAF security anchor fn · SIDF subscr. id de-concealing fn · SQN sequence number · SSID network name · SUCI/SUPI subscr. concealed/permanent id · TESLA timed efficient stream loss-tolerant auth. · TRNG true RNG · UDM unified data mgmt · UE user equipment</p>
+<h3><span class="u">Cross-protocol comparison (Part I gold)</span></h3>
+<table class="t xs">
+<tr><th></th><th>auth.</th><th>freshness from</th><th>FS</th><th>offline pw/key test?</th><th>key confirm</th></tr>
+<tr><td>IFF / C–R (S7)</td><td>1-way / mutual</td><td>nonce</td><td>–</td><td>if weak K: yes</td><td>tag on nonce</td></tr>
+<tr><td>WPA2 4WHS</td><td>mutual (PMK)</td><td>n<sub>A</sub>, n<sub>S</sub> + replay ctr</td><td><b>no</b></td><td><b>yes</b> (m1+m2 PSK)</td><td>MIC m2–m4</td></tr>
+<tr><td>WPA3 SAE</td><td>mutual (pw)</td><td>r, m random</td><td><b>yes</b></td><td><b>no</b> (CDH)</td><td>confirm v</td></tr>
+<tr><td>EPS-AKA (4G)</td><td>mutual (K)</td><td>RAND + SQN</td><td>no</td><td>– (128-bit K)</td><td>NAS SMC</td></tr>
+<tr><td>5G-AKA</td><td>mutual, home decides</td><td>RAND + SQN</td><td>no</td><td>–</td><td>RES* at AUSF</td></tr>
+<tr><td>SUCI (ECIES)</td><td>– (privacy)</td><td>ephemeral key</td><td>no (home key opens all)</td><td>–</td><td>MAC</td></tr>
+<tr><td>Double Ratchet</td><td>identity keys (Safety No.)</td><td>DH ratchet keys</td><td>yes + PCS</td><td>–</td><td>AEAD per msg</td></tr>
+<tr><td>OSNMA (TESLA)</td><td>broadcast source</td><td><b>the clock</b></td><td>–</td><td>–</td><td>delayed key</td></tr>
+</table>
+<p class="xs">Common pattern: freshness source × authentication × key confirmation. Every "break" in the course hit something outside the model: state (KRACK, Signal 2026), encoding/timing (Dragonblood), the clock (OSNMA), unauthenticated pre-auth messages (IMSI catchers).</p>
+<h3><span class="u">Lab sessions (lab description 15 Oct 2026)</span></h3>
+<table class="t xs">
+<tr><td>S1</td><td>ESP32-C6: 32-bit RISC-V 160 MHz + LP core, Wi-Fi 6 2.4 GHz, BLE 5, 802.15.4; HW AES/SHA/HMAC/RSA/ECC, TRNG, secure boot; printed λ/4 MIFA antenna. Battery = weighted avg TX/RX/sleep currents.</td></tr>
+<tr><td>S2</td><td>ESP-IDF + VS Code: bootloader → FreeRTOS → app_main() task. Binary ≫ source (runtime, OS, Wi-Fi stack).</td></tr>
+<tr><td>S3</td><td>crypto primitives: Ascon AEAD/hash/prf library; RC4 on lossy channel desyncs ⇒ per-frame key from counter; WEP: 24-bit IV repeats (≈ 5000 frames), related keys (FMS), linear CRC-32 ⇒ bit-flip. Fix: KDF per frame + real MAC = CCMP / Ascon AEAD.</td></tr>
+<tr><td>S4</td><td>TRNG vs PRNG, rejection sampling mod q, endianness of 256-bit P-256 prime.</td></tr>
+<tr><td>S5</td><td>promiscuous ESP32 sniffer → Wireshark: frame types/addresses, beacons, scans, WPA2 vs WPA3 AP (AKM :2 PSK / :8 SAE, PMF), random MACs, deauth attack, rogue AP.</td></tr>
+<tr><td>S6</td><td>P2P ping-pong: shared n<sub>0</sub>, T, MACs; check sender + number, increment; failure analysis → FSMs → nested switch → stress test (distance until RSSI at noise) → add Ascon AEAD (header + AD visible).</td></tr>
+<tr><td>S7</td><td>challenge–response Fig. 1 (p. 6): FSMs, nonce supply, checks, reflection, mutual knowledge.</td></tr>
+<tr><td>S8</td><td>4WHS Fig. 2 (p. 8–11): integrity ≠ replay protection; FSMs; offline crack of PCAP ⇒ "Solveig123".</td></tr>
+<tr><td>S9</td><td>SAE Fig. 4 EC / Fig. 5 MODP (p. 12–13): correctness, pw → generator, safe prime, why no offline attack, FSMs, group params (64-bit toy p = 15116998319914373459).</td></tr>
+<tr><td>S10</td><td>jamming, USRP B210 noise in 20 MHz: DSSS (802.11b, 11 Mbit/s, graceful) vs OFDM (g/n/ax, fast, abrupt collapse) (p. 2).</td></tr>
+<tr><td>S11</td><td>own experiment.</td></tr>
+</table>
+<h3><span class="u">Essay one-liners (full: p. 20)</span></h3>
+<table class="t xs">
+<tr><td>Why does DR give FS?</td><td>one-way KDF chain + MK deletion ⇒ stolen CK can't go back.</td></tr>
+<tr><td>Why PCS? condition?</td><td>fresh DH in RK on each reply; attacker passive, compromise temporary.</td></tr>
+<tr><td>Why can't TLS/WPA2 heal?</td><td>no new key material after handshake; updates derived from current secret.</td></tr>
+<tr><td>What did the 2026 attacks exploit?</td><td>stored state/setup/out-of-order (None key, unconfirmed session, low-order point), not the KDF.</td></tr>
+<tr><td>Why TESLA, not ECDSA per sub-frame?</td><td>512-bit signature ≈ 85 % of 600-bit budget for one satellite.</td></tr>
+<tr><td>OSNMA vs replay?</td><td>tags still verify; only the receiver's timing check can catch it.</td></tr>
+<tr><td>Why doesn't a smaller B help?</td><td>check is consistency of LRT vs signal time; attacker moves both.</td></tr>
+</table>
 </div>
 </div>
