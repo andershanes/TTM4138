@@ -1,0 +1,75 @@
+<div class="page">
+<div class="ph"><div><span class="t">WPA2 4-way handshake: key hierarchy, protocol, every value</span><span class="s">L5.2, lab S8 Fig. 2, 2025 Part II Fig. 1</span></div><div class="n">8 / 20</div></div>
+<div class="full">
+<h3 style="margin-top:1px"><span class="u">2025 exam Fig. 1 = lab S8 Fig. 2 + message numbers + "install keys" (Ascon AEAD version)</span></h3>
+<div class="proto" style="--pc:1.1fr 84px 1fr .95fr;row-gap:1px">
+ <div class="L hd">Supplicant S (STA)</div><div></div><div class="R hd">Authenticator A (AP)</div><div class="N hd" style="font-size:1em">notes</div>
+ <div class="L">PMK ∈<sub>R</sub> {0,1}<sup>128</sup></div><div class="mid xs">pairwise master key, possibly from pw</div><div class="R">PMK</div><div class="N">WPA2-P: PMK = PBKDF2(pw, SSID); Ent: from EAP MSK; WPA3: from SAE</div>
+ <div class="L"></div><div></div><div class="R">n<sub>A</sub> ∈<sub>R</sub> {0,1}<sup>64</sup></div><div class="N">ANonce: AP's fresh challenge (std 256 bit)</div>
+ <div class="L">Check <span class="tl">m</span><sub>1</sub></div><div class="M" data-d="l" data-l="m<sub>1</sub>" data-l2="no protection"></div><div class="R"><b>m<sub>1</sub> ← (1, A, n<sub>A</sub>, "Ascon")</b></div><div class="N">no key yet ⇒ unprotected; "Ascon" = cipher suite (never repeated under tag!)</div>
+ <div class="L">n<sub>S</sub> ∈<sub>R</sub> {0,1}<sup>64</sup></div><div></div><div class="R"></div><div class="N">SNonce: STA's own freshness</div>
+ <div class="L"><b>K<sub>S</sub> = prf(PMK, S, A, <span class="tl">n</span><sub>A</sub>, n<sub>S</sub>)</b></div><div></div><div class="R"></div><div class="N">session key (= PTK role); ids bind key to the pair</div>
+ <div class="L"><b>m<sub>2</sub> ← ⟨2, S, n<sub>S</sub>, [.]⟩<sub>K<sub>S</sub></sub></b></div><div class="M" data-d="r" data-l="m<sub>2</sub>" data-l2="tag under K<sub>S</sub>"></div><div class="R">Check <span class="tl">m</span><sub>2</sub> (parse, type 2, sender S, state)</div><div class="N">n<sub>S</sub> in clear (AP needs it to derive key); tag = MIC</div>
+ <div class="L"></div><div></div><div class="R"><b>K<sub>A</sub> = prf(PMK, S, A, n<sub>A</sub>, <span class="tl">n</span><sub>S</sub>)</b></div><div class="N">AP must derive K<sub>A</sub> BEFORE it can verify the tag</div>
+ <div class="L"></div><div></div><div class="R">Verify <span class="tl">m</span><sub>2</sub> authentic (tag under K<sub>A</sub>)</div><div class="N">⇒ AP: S holds PMK, m<sub>2</sub> made after m<sub>1</sub> (n<sub>A</sub> in key), K<sub>A</sub> = K<sub>S</sub></div>
+ <div class="L">Verify <span class="tl">m</span><sub>3</sub> authentic (+ <span class="tl">n</span><sub>A</sub> = n<sub>A</sub> of m<sub>1</sub>)</div><div class="M" data-d="l" data-l="m<sub>3</sub>" data-l2="tag under K<sub>A</sub>"></div><div class="R"><b>m<sub>3</sub> ← ⟨3, A, n<sub>A</sub>, [.]⟩<sub>K<sub>A</sub></sub></b></div><div class="N">n<sub>A</sub> repeated under tag ⇒ authenticates m<sub>1</sub> after the fact. Real: + RSN IE + {GTK}<sub>KEK</sub> + replay ctr</div>
+ <div class="L">Assert authentic fresh key K<sub>S</sub></div><div></div><div class="R"></div><div class="N">⇒ S: A holds PMK, after m<sub>2</sub> (n<sub>S</sub> in key), same key</div>
+ <div class="L"><b>m<sub>4</sub> ← ⟨4, S, [.]⟩<sub>K<sub>S</sub></sub></b></div><div class="M" data-d="r" data-l="m<sub>4</sub>" data-l2="tag under K<sub>S</sub>"></div><div class="R">Check <span class="tl">m</span><sub>4</sub></div><div class="N">"got m<sub>3</sub>, keys accepted"; no nonce (format ≠ m<sub>2</sub>)</div>
+ <div class="L">Install keys</div><div></div><div class="R">Assert authentic fresh key K<sub>A</sub>; Install keys</div><div class="N">AP must know S is ready before sending encrypted data. S never knows m<sub>4</sub> arrived (last-message problem)</div>
+</div>
+</div>
+<div class="cols">
+<h3><span class="u">Idea</span></h3>
+<p>Both already share PMK. Swap two fresh nonces, mix with PMK into a fresh session key PTK, prove to each other they got the same key – never sending it. Supplicant = STA, Authenticator = AP (initiator, sends m1).</p>
+<h3><span class="u">Key hierarchy (WPA2-Personal, L5.2 s14)</span></h3>
+<div class="box">PMK = PBKDF2-HMAC-SHA1(passphrase, SSID, 4096, 256 bit)<br>
+&nbsp;&nbsp;↓ 4-way handshake (nonce exchange + MIC check)<br>
+<b>PTK = PRF(PMK, "Pairwise key expansion", min/max(AA, SPA), min/max(ANonce, SNonce))</b><br>
+&nbsp;&nbsp;├→ <b>KCK</b> Key Confirmation Key → computes/verifies handshake MICs<br>
+&nbsp;&nbsp;├→ <b>KEK</b> Key Encryption Key → wraps GTK in M3<br>
+&nbsp;&nbsp;└→ <b>TK</b> Temporal Key → encrypts/protects unicast data<br>
+GTK = f(GMK, nonce, AP MAC) – Group Temporal Key, sent {GTK}<sub>KEK</sub> in M3<br>
+&nbsp;&nbsp;↓ install keys, start frame encryption: unicast CCMP/GCMP with TK, broadcast with GTK</div>
+<p class="sm">CCMP-128: PTK = 384 bit (KCK 128 + KEK 128 + TK 128); TKIP: 512 bit (TK 128 + 2×64 MIC keys). Min/max ordering ⇒ both sides compute the same input regardless of role.</p>
+<h3><span class="u">Every value</span></h3>
+<table class="t">
+<tr><th>value</th><th>by</th><th>secret?</th><th>purpose</th></tr>
+<tr><td>PMK</td><td>pre-shared</td><td>yes, never sent</td><td>root secret = membership proof</td></tr>
+<tr><td>S, A</td><td>MAC addr</td><td>no</td><td>bind key to this STA–AP pair</td></tr>
+<tr><td>n<sub>A</sub> (ANonce)</td><td>AP, fresh</td><td>no</td><td>AP's freshness / challenge</td></tr>
+<tr><td>n<sub>S</sub> (SNonce)</td><td>STA, fresh</td><td>no</td><td>STA's freshness</td></tr>
+<tr><td>"Ascon"</td><td>AP</td><td>no</td><td>cipher suite</td></tr>
+<tr><td>1,2,3,4</td><td>sender</td><td>no</td><td>msg number/type ⇒ no reflection, FSM dispatch</td></tr>
+<tr><td>K<sub>S</sub> / K<sub>A</sub></td><td>each computes</td><td>yes</td><td>session key (PTK role)</td></tr>
+<tr><td>AEAD nonce</td><td>sender, per frame</td><td>no, 128 bit clear</td><td>Ascon input, unique per key</td></tr>
+<tr><td>tags</td><td>sender m2–m4</td><td>no, unforgeable</td><td>proof of key possession + integrity</td></tr>
+</table>
+<p class="sm"><b>Two kinds of nonce:</b> protocol nonces n<sub>A</sub>/n<sub>S</sub> (freshness, go into key) vs AEAD nonce (technical cipher input, unique per (K, N)).</p>
+<p class="sm"><b>m2 wire (our group):</b> type 1 B | id = S 6 B | wnonce = n<sub>S</sub> 8 B | AEAD nonce 16 B | tag 16 B; AD = type|id|wnonce. <b>m3 checks:</b> tag (→ RX_INVALID) then n<sub>A</sub> match (→ RX_BADVAL = replayed old m3).</p>
+<h3><span class="u">Real EAPOL-Key frame (L5.2)</span></h3>
+<p class="sm">LLC/SNAP EtherType 0x888E | EAPOL hdr (version 2, type 3 = Key) | descriptor type 2 (RSN) | Key Information (msg #, install, ACK, MIC, secure bits) | Key Length | <b>Replay Counter (8 B)</b> | Key Nonce (32 B) | Key IV | Key RSC | <b>Key MIC</b> (KCK) | Key Data Length | Key Data</p>
+<table class="t">
+<tr><th>field</th><th>M1</th><th>M2</th><th>M3</th><th>M4</th></tr>
+<tr><td>replay counter</td><td>r</td><td>r (copied)</td><td>r+1</td><td>r+1</td></tr>
+<tr><td>Key Nonce</td><td>ANonce</td><td>SNonce</td><td>ANonce</td><td>—</td></tr>
+<tr><td>MIC (KCK)</td><td>—</td><td>✓</td><td>✓</td><td>✓</td></tr>
+<tr><td>Key Data</td><td>—</td><td>RSN IE (STA)</td><td>RSN IE (AP) + {GTK}<sub>KEK</sub></td><td>—</td></tr>
+<tr><td>bits</td><td>ACK</td><td>MIC</td><td>ACK, MIC, Install, Secure</td><td>MIC, Secure</td></tr>
+</table>
+<p class="sm"><b>Replay counter:</b> AP increments per EAPOL-Key it sends, STA copies; covered by MIC ⇒ stops replay/reordering, keeps FSMs in step. Missing in lab Fig. 2 (L5.2 points this out). RSN IE repeated under MIC ⇒ downgrade detection.</p>
+<h3><span class="u">Real 802.11 vs lab Fig. 2</span></h3>
+<table class="t">
+<tr><th>real</th><th>lab / exam figure</th></tr>
+<tr><td>ANonce/SNonce 256 bit</td><td>n<sub>A</sub>/n<sub>S</sub> 64 bit</td></tr>
+<tr><td>PTK = KCK + KEK + TK</td><td>K<sub>S</sub> = K<sub>A</sub>, one key</td></tr>
+<tr><td>MIC under KCK (AES-CMAC)</td><td>Ascon AEAD tag</td></tr>
+<tr><td>replay counter</td><td>missing</td></tr>
+<tr><td>RSN IE under MIC (M2, M3)</td><td>missing ("Ascon" only in unprotected m1)</td></tr>
+<tr><td>{GTK}<sub>KEK</sub> in M3</td><td>missing (empty [.])</td></tr>
+<tr><td>PRF-SHA-256 with label</td><td>Ascon prf</td></tr>
+</table>
+<p class="sm my">Own analysis: "Ascon" in m1 is never repeated under a tag ⇒ a change of the suite field is undetected (irrelevant with one algorithm; real 802.11 repeats RSN IE under MIC ⇒ downgrade detected).</p>
+<h3><span class="u">Message by message (why)</span></h3>
+<p class="sm"><b>m1</b> unprotected – no key exists yet (needs n<sub>S</sub>). S: parse, sender A, state, store ñ<sub>A</sub> (tilde: can't know if modified). <b>K<sub>S</sub> inputs:</b> PMK (only members), S, A (binding), ñ<sub>A</sub> (AP freshness), n<sub>S</sub> (own freshness – each side trusts only its own randomness). <b>m2</b> valid ⇒ AP knows WHO (holds PMK), WHEN (after m1), SAME key. <b>m3</b> valid ⇒ S knows AP holds PMK, after m2, same key. <b>m4</b> ⇒ AP knows S has key and is ready ⇒ both install.</p>
+</div>
+</div>

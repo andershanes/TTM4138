@@ -1,0 +1,76 @@
+<div class="page">
+<div class="ph"><div><span class="t">IEEE 802.11 architecture, frames, 802.1X/EAP, Personal vs Enterprise</span><span class="s">L4, L5.2 s2–4, L6, lab S5</span></div><div class="n">7 / 20</div></div>
+<div class="cols">
+<h3><span class="u">Roles</span></h3>
+<p><b>STA</b> (station = client) + <b>AP</b> (access point) = <b>BSS</b> (basic service set), id <b>BSSID</b> = AP's MAC address. APs with same <b>SSID</b> (network name) + distribution system = <b>ESS</b>. Other modes: ad hoc (IBSS); <b>802.11s mesh</b> – mesh STAs peer as equals (AMPE) ⇒ origin of SAE ("equals"); lab: peer-to-peer bare data frames, no AP. MAC address = 3-byte OUI (manufacturer) + 3 bytes; changing it = MAC spoofing (attack) or randomisation (privacy).</p>
+<h3><span class="u">MAC frame (lab S5)</span></h3>
+<table class="t sm"><tr><td>Frame Control (type/subtype, ToDS/FromDS, retry, protected bit)</td><td>Duration</td><td>Addr1 RX</td><td>Addr2 TX</td><td>Addr3 BSSID</td><td>Seq ctrl</td><td>(Addr4)</td><td>Body</td><td>FCS CRC-32</td></tr></table>
+<table class="t">
+<tr><th>type</th><th>examples</th><th>protection (WPA3)</th></tr>
+<tr><td>Control</td><td>ACK, RTS, CTS, block-ACK</td><td>never (no integrity, no enc.)</td></tr>
+<tr><td>Management</td><td>beacon, probe req/resp, auth/deauth, assoc/disassoc, action</td><td>only with <b>PMF</b> (802.11w, mandatory WPA3); beacons unprotected; group mgmt BIP/IGTK</td></tr>
+<tr><td>Data unicast</td><td>data, QoS data, EAPOL</td><td>integrity + enc. (CCMP/GCMP) with TK</td></tr>
+<tr><td>Data bcast/mcast</td><td>ARP, video</td><td>integrity + enc. with GTK</td></tr>
+</table>
+<p class="sm">Lab: MAC header + AD stay visible in sniffer, only payload encrypted. Lab S6 ping-pong uses bare data frames between two ESP32 (addresses = identities).</p>
+<h4>802.11 connection state machine</h4>
+<svg class="fsm" id="st80211" viewBox="0 0 340 112" style="height:108px"></svg>
+<p class="sm">WPA2 &amp; Enterprise: Open System auth (empty). WPA3-Personal: SAE runs inside the Authentication frames. Forged deauth/disassoc (no PMF) ⇒ kick anyone off (DoS) + force handshake repeat to capture it.</p>
+<h3><span class="u">Discovery &amp; tracking (lab S5)</span></h3>
+<p>Beacons (~100 ms) advertise SSID, capabilities, <b>RSN IE</b> (cipher/AKM suites: 00-0F-AC:2 = PSK, :8 = SAE; PMF required bit). Passive scan (listen) / active scan (probe requests – old devices listed every SSID ever joined). MAC randomisation only partly helps: IEs, sequence numbers, burst timing, SSIDs fingerprint the device.</p>
+<p><b>Evil twin / rogue AP:</b> same SSID (BSSID, channel), maybe weaker security, stronger signal, relays. Broadcast parameters authenticate nothing – only the handshake (PMK possession / server certificate) authenticates the AP.</p>
+<p><b>Captive portal</b> (L4): (1) controller blocks IP; (2) browser HTTP redirected to controller's page; (3) login/terms/payment; (4) controller checks credentials (local ACL or RADIUS); (5) accepted ⇒ admitted by MAC/IP, redirect to URL. Operator access control only, NO link protection for the user; admitted MAC spoofable. <b>VPN:</b> end-to-end IPsec/TLS to gateway, independent of link layer.</p>
+<h3><span class="u">802.1X port-based access control</span></h3>
+<p class="sm">Uncontrolled port: only EAP passes before success. Controlled port opens after EAP-Success + 4WHS. Wired LAN: port = physical socket; WLAN: each association = virtual port (many-to-one). PAE = port access entity. Path: STA → AP → WLAN controller → RADIUS.</p>
+<p><b>EAP</b> (Extensible Authentication Protocol): framework; Request / Response / Success / Failure; method "filled in"; AP only relays (EAP runs STA ↔ AS). <b>EAPOL</b> frames: Start, EAP-Packet, Logoff, <b>Key</b> (carries 4WHS). <b>RADIUS</b> = AAA: Authentication, Authorisation, Accounting.</p>
+<p>Layers: method (TLS, TTLS, PEAP, SIM/AKA, LEAP, OTP) / EAP / EAPOL / MAC (802.3, 802.11). ≈ 40 methods: <b>EAP-TLS</b> cert/cert; <b>TTLS, PEAP</b> server-cert TLS tunnel + password inside (eduroam); EAP-SIM/AKA/AKA′ (SIM); LEAP (Cisco, broken); EAP-PWD; EAP-NOOB; OTP. Output: <b>MSK</b> to AP in RADIUS Accept; first 256 bits ⇒ PMK. Risk: STA must validate server certificate, else evil twin harvests credentials.</p>
+<div class="proto" style="--pc:.8fr 74px .8fr 74px 1fr;font-size:.93em">
+ <div class="L hd">STA (suppl.)</div><div></div><div class="R hd c">AP (auth.)</div><div></div><div class="R hd">RADIUS server</div>
+ <div class="sp xs">EAP over EAPOL (802.11) &nbsp;&nbsp;|&nbsp;&nbsp; EAP over RADIUS (AAA)</div>
+ <div class="L">EAPOL-Start</div><div class="M" data-d="r" data-l=""></div><div class="R"></div><div></div><div></div>
+ <div class="L"></div><div class="M" data-d="l" data-l="EAP-Req/Id"></div><div class="R"></div><div></div><div></div>
+ <div class="L">EAP-Resp/Identity</div><div class="M" data-d="r"></div><div class="R c xs">relay</div><div class="M" data-d="r" data-l="Access-Req"></div><div class="R"></div>
+ <div class="L">EAP method (TLS…)</div><div class="M" data-d="b"></div><div class="R c xs">relay</div><div class="M" data-d="b"></div><div class="R">method rounds</div>
+ <div class="L"></div><div class="M" data-d="l" data-l="EAP-Success"></div><div class="R c xs">gets MSK</div><div class="M" data-d="l" data-l="Accept+MSK"></div><div class="R">MSK → PMK</div>
+ <div class="L">PMK = MSK[0..255]</div><div class="M" data-d="b" data-l="4WHS"></div><div class="R c xs">PMK</div><div></div><div></div>
+</div>
+
+<h3><span class="u">Personal vs Enterprise (L6 table)</span></h3>
+<table class="t">
+<tr><th>step</th><th>WPA2-Personal</th><th>WPA3-Personal</th><th>WPA2/3-Enterprise</th></tr>
+<tr><td>1</td><td>Open System auth</td><td>SAE Commit + Confirm (PAKE)</td><td>Open System auth</td></tr>
+<tr><td>2</td><td>Association</td><td>Association</td><td>Association</td></tr>
+<tr><td>3</td><td>–</td><td>–</td><td>802.1X/EAP (multi-round, server)</td></tr>
+<tr><td>4</td><td>4-way handshake</td><td>4-way handshake</td><td>4-way handshake</td></tr>
+<tr><td>PMK</td><td>PBKDF2(pw, SSID) – static forever</td><td>SAE output – fresh per run</td><td>from EAP MSK – per user/session</td></tr>
+<tr><td>weak.</td><td>offline crack, insider, no FS</td><td>Dragonblood downgrade / side channel</td><td>needs server; cert validation</td></tr>
+</table>
+<p class="sm">Password → PMK → PTK/GTK → frame keys (L6 "simplified view"). <b>Why EAPOL-Key in Personal mode (no EAP)?</b> 4WHS designed so Personal and Enterprise share EVERYTHING after the PMK ⇒ same frames, same code.</p>
+<h3><span class="u">Full RSNA connection (stages)</span></h3>
+<ol class="sm">
+<li>Discovery: beacon / probe response (RSN IE).</li>
+<li>Authentication (Open or SAE) + Association (chosen RSN suite).</li>
+<li>(Enterprise) 802.1X/EAP → RADIUS → method → Accept(MSK) → EAP-Success.</li>
+<li>4-way handshake (PTK, GTK).</li>
+<li>Group key handshake (GTK update, 2 msgs, under KEK).</li>
+<li>Protected data (CCMP/GCMP).</li>
+</ol>
+<p class="sm"><b>Group key:</b> AP generates random GMK; GTK = f(GMK, nonce, AP MAC) (256 bit); delivered encrypted under KEK in M3 / group key handshake; used for multicast/broadcast; renewed when a STA leaves (else ex-member can still decrypt).</p>
+<h3><span class="u">Layering (where the protocols run)</span></h3>
+<p class="sm">SAE: MAC management (Authentication) frames · 4WHS: EAPOL-Key data frames · EAP: EAPOL (STA–AP) + RADIUS/UDP (AP–server) · data: CCMP/GCMP on MAC layer · VPN/TLS above IP.</p>
+<h3><span class="u">Wi-Fi security generations</span></h3>
+<table class="t xs">
+<tr><th></th><th>auth / key est.</th><th>data protection</th><th>broken by</th></tr>
+<tr><td>WEP (1999)</td><td>shared key, open/shared-key auth</td><td>RC4, 24-bit IV ‖ key, CRC-32 ICV</td><td>IV reuse (birthday 2<sup>12</sup>), FMS key recovery, linear CRC ⇒ bit-flip</td></tr>
+<tr><td>WPA (2003)</td><td>PSK/802.1X + 4WHS</td><td>TKIP (RC4 + per-packet key, Michael MIC)</td><td>Beck–Tews, Michael weak</td></tr>
+<tr><td>WPA2 (2004)</td><td>PSK/802.1X + 4WHS</td><td>CCMP = AES-CTR + CBC-MAC</td><td>offline dictionary (PSK), KRACK</td></tr>
+<tr><td>WPA3 (2018)</td><td>SAE / 802.1X-192, PMF mandatory</td><td>CCMP / GCMP-256</td><td>Dragonblood (side channels, downgrade)</td></tr>
+</table>
+<p class="sm"><b>Management frames</b> (beacon, probe, auth, assoc, deauth/disassoc) were unprotected ⇒ deauth flood DoS, forced reconnect to capture 4WHS. <b>802.11w PMF</b> protects deauth/disassoc/action frames after keys exist (SA Query) – beacons/probes still open. <b>MAC randomisation</b> in probe requests against tracking (sequence numbers, IEs, timing still link).</p>
+</div>
+</div>
+<script>
+fsm('st80211',{r:20,fs:10.5,states:[{id:'s1',x:42,y:42,label:'State 1',sub:'unauth,unassoc',start:'l',r:24},{id:'s2',x:170,y:42,label:'State 2',sub:'auth, unassoc',r:24},{id:'s3',x:298,y:42,label:'State 3',sub:'auth+assoc',r:24}],
+edges:[{f:'s1',t:'s2',l:'Authentication ok',b:-10},{f:'s2',t:'s3',l:'(Re)Association ok',b:-10},{f:'s2',t:'s1',l:'Deauth',b:-10,ly:-2},{f:'s3',t:'s2',l:'Disassoc',b:-10,ly:-2},{f:'s3',t:'s1',l:'Deauthentication',b:-42,ly:6}],
+text:[{x:298,y:10,l:'data allowed',a:'middle'},{x:42,y:10,l:'class 1 frames',a:'middle'}]});
+</script>

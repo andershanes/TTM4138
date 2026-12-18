@@ -1,0 +1,101 @@
+<div class="page">
+<div class="ph"><div><span class="t">WPA3 SAE / Dragonfly: lab Fig. 5 (MP-SAE) + Fig. 4 (EC-SAE), correctness</span><span class="s">L6, L7, L8 s2, lab S9</span></div><div class="n">12 / 20</div></div>
+<div class="full">
+<div class="grid2">
+<div>
+<h3><span class="u">MP-SAE (lab Fig. 5, MODP group)</span></h3>
+<div class="proto" style="--pc:1.05fr 50px 1fr;font-size:.94em">
+ <div class="L hd">A</div><div></div><div class="R hd">B</div>
+ <div class="L">g, … (secret group generator from pw)</div><div></div><div class="R">g, …</div>
+ <div class="L">r<sub>a</sub> ∈<sub>R</sub> Z*<sub>p</sub>; m<sub>a</sub> ∈<sub>R</sub> Z*<sub>p</sub></div><div></div><div class="R"></div>
+ <div class="L">s<sub>a</sub> = (r<sub>a</sub> + m<sub>a</sub>) mod p [q]</div><div></div><div class="R"></div>
+ <div class="L">t<sub>a</sub> = g<sup>−m<sub>a</sub></sup> mod p; <b>m<sub>a</sub> = 0</b></div><div></div><div class="R"></div>
+ <div class="L"><b>c<sub>1</sub> ← (s<sub>a</sub>, t<sub>a</sub>)</b></div><div class="M" data-d="r" data-l="c1"></div><div class="R">Check <span class="tl">c</span><sub>1</sub></div>
+ <div class="L"></div><div></div><div class="R">r<sub>b</sub>, m<sub>b</sub> ∈<sub>R</sub>; s<sub>b</sub> = (r<sub>b</sub>+m<sub>b</sub>); t<sub>b</sub> = g<sup>−m<sub>b</sub></sup>; m<sub>b</sub> = 0</div>
+ <div class="L">Check <span class="tl">c</span><sub>2</sub></div><div class="M" data-d="l" data-l="c2"></div><div class="R"><b>c<sub>2</sub> ← (s<sub>b</sub>, t<sub>b</sub>)</b></div>
+ <div class="L">k<sub>a</sub> = (g<sup><span class="tl">s</span><sub>b</sub></sup>·<span class="tl">t</span><sub>b</sub>)<sup>r<sub>a</sub></sup> mod p</div><div></div><div class="R"></div>
+ <div class="L">v<sub>a</sub> = prf(k<sub>a</sub>, s<sub>a</sub>, t<sub>a</sub>, <span class="tl">s</span><sub>b</sub>, <span class="tl">t</span><sub>b</sub>)</div><div></div><div class="R"></div>
+ <div class="L"><b>c<sub>3</sub> ← v<sub>a</sub></b></div><div class="M" data-d="r" data-l="c3"></div><div class="R">Check <span class="tl">c</span><sub>3</sub>; k<sub>b</sub> = (g<sup><span class="tl">s</span><sub>a</sub></sup>·<span class="tl">t</span><sub>a</sub>)<sup>r<sub>b</sub></sup> mod p</div>
+ <div class="L"></div><div></div><div class="R">v<sub>b</sub> = prf(k<sub>b</sub>, <span class="tl">s</span><sub>a</sub>, <span class="tl">t</span><sub>a</sub>, s<sub>b</sub>, t<sub>b</sub>); Verify (v<sub>b</sub> =<sup>?</sup> <span class="tl">v</span><sub>a</sub>)</div>
+ <div class="L">Check <span class="tl">c</span><sub>4</sub>; Verify (v<sub>a</sub> =<sup>?</sup> <span class="tl">v</span><sub>b</sub>)</div><div class="M" data-d="l" data-l="c4"></div><div class="R"><b>c<sub>4</sub> ← v<sub>b</sub></b></div>
+</div>
+</div>
+<div>
+<h3><span class="u">EC-SAE (lab Fig. 4, NIST P-256 – we implemented this)</span></h3>
+<div class="proto" style="--pc:1.05fr 50px 1fr;font-size:.94em">
+ <div class="L hd">A</div><div></div><div class="R hd">B</div>
+ <div class="L">G, … (secret EC generator point from pw)</div><div></div><div class="R">G, …</div>
+ <div class="L">r<sub>a</sub> ∈<sub>R</sub> Z*<sub>q</sub>; m<sub>a</sub> ∈<sub>R</sub> Z*<sub>q</sub></div><div></div><div class="R"></div>
+ <div class="L">s<sub>a</sub> = (r<sub>a</sub> + m<sub>a</sub>) mod q</div><div></div><div class="R"></div>
+ <div class="L">T<sub>a</sub> = −m<sub>a</sub>·G; <b>m<sub>a</sub> = 0</b></div><div></div><div class="R"></div>
+ <div class="L"><b>c<sub>1</sub> ← (s<sub>a</sub>, T<sub>a</sub>)</b></div><div class="M" data-d="r" data-l="c1"></div><div class="R">Check <span class="tl">c</span><sub>1</sub></div>
+ <div class="L"></div><div></div><div class="R">r<sub>b</sub>, m<sub>b</sub> ∈<sub>R</sub>; s<sub>b</sub> = (r<sub>b</sub>+m<sub>b</sub>) mod q; T<sub>b</sub> = −m<sub>b</sub>·G; m<sub>b</sub> = 0</div>
+ <div class="L">Check <span class="tl">c</span><sub>2</sub></div><div class="M" data-d="l" data-l="c2"></div><div class="R"><b>c<sub>2</sub> ← (s<sub>b</sub>, T<sub>b</sub>)</b></div>
+ <div class="L">K<sub>a</sub> = r<sub>a</sub>(<span class="tl">s</span><sub>b</sub>·G + <span class="tl">T</span><sub>b</sub>); k<sub>a</sub> = e(K<sub>a</sub>)</div><div></div><div class="R"></div>
+ <div class="L">v<sub>a</sub> = prf(k<sub>a</sub>, s<sub>a</sub>, T<sub>a</sub>, <span class="tl">s</span><sub>b</sub>, <span class="tl">T</span><sub>b</sub>)</div><div></div><div class="R"></div>
+ <div class="L"><b>c<sub>3</sub> ← v<sub>a</sub></b></div><div class="M" data-d="r" data-l="c3"></div><div class="R">Check <span class="tl">c</span><sub>3</sub>; K<sub>b</sub> = r<sub>b</sub>(<span class="tl">s</span><sub>a</sub>·G + <span class="tl">T</span><sub>a</sub>); k<sub>b</sub> = e(K<sub>b</sub>)</div>
+ <div class="L"></div><div></div><div class="R">v<sub>b</sub> = prf(k<sub>b</sub>, <span class="tl">s</span><sub>a</sub>, <span class="tl">T</span><sub>a</sub>, s<sub>b</sub>, T<sub>b</sub>); Verify (v<sub>b</sub> =<sup>?</sup> <span class="tl">v</span><sub>a</sub>)</div>
+ <div class="L">Check <span class="tl">c</span><sub>4</sub>; Verify (v<sub>a</sub> =<sup>?</sup> <span class="tl">v</span><sub>b</sub>)</div><div class="M" data-d="l" data-l="c4"></div><div class="R"><b>c<sub>4</sub> ← v<sub>b</sub></b></div>
+</div>
+<p class="xs" style="margin:0">UPPER case = points, lower = scalars; e(Q) = x-coordinate of Q; flatten (x,y) ↦ x‖y before prf/hash.</p>
+</div>
+</div>
+</div>
+<div class="cols">
+<h3><span class="u">What and where</span></h3>
+<p><b>SAE</b> = Simultaneous Authentication of Equals (Harkins 2008) = <b>Dragonfly</b> Key Exchange (RFC 7664, 2015), a PAKE. WPA3-Personal (2018–) + 802.11s mesh (peers are "equals" ⇒ roles A, B, any can initiate; in WPA3-P the STA initiates). Placed at stage 2 <b>replacing Open System authentication</b> req/resp: runs in the 802.11 Authentication frames. Input: shared password. Output: PMK → normal 4-way handshake. WPA2's PBKDF2 hash replaced by password → secret group element g/G.</p>
+<h3><span class="u">PAKE requirements (L6)</span></h3>
+<ul class="sm">
+<li>Problem: password entropy ≪ 128-bit random key ⇒ dictionary search.</li>
+<li><b>Offline dictionary attacks must not be feasible by passive listening</b> (or by an active attacker after one run).</li>
+<li><b>Online dictionary attacks must not be faster than one guess at a time</b> (one guess per protocol run).</li>
+<li>Idea EKE (Bellovin–Merritt 1992): ephemeral random key pair; use shared password to encrypt the public key sent. SAE is one in this line (SPEKE, J-PAKE, OPAQUE, CPace …).</li>
+<li>SAE gives (dlog assumption + randomisation): <b>forward secrecy</b>, offline attack infeasible, active attack no better than a single guess, mutual auth + key confirmation.</li>
+</ul>
+<div class="box"><b>Idea in one sentence:</b> Diffie–Hellman where the generator g is SECRET (derived from the password): knowing the password "unmasks" the commits into a normal DH exchange; without it they look random and a guess can't be tested without solving CDH.</div>
+<h3><span class="u">Correctness (lab S9 task 2 – write this!)</span></h3>
+<div class="box2">Honest run: <span class="tl">s</span><sub>b</sub> = s<sub>b</sub>, <span class="tl">t</span><sub>b</sub> = t<sub>b</sub>, <span class="tl">s</span><sub>a</sub> = s<sub>a</sub>, <span class="tl">t</span><sub>a</sub> = t<sub>a</sub>.<br>
+<b>MODP:</b> g<sup>s<sub>b</sub></sup>·t<sub>b</sub> = g<sup>r<sub>b</sub>+m<sub>b</sub></sup>·g<sup>−m<sub>b</sub></sup> = g<sup>r<sub>b</sub></sup> (mask cancels; exponent mod q since g<sup>q</sup> = 1)<br>
+&nbsp;&nbsp;k<sub>a</sub> = (g<sup>r<sub>b</sub></sup>)<sup>r<sub>a</sub></sup> = g<sup>r<sub>a</sub>r<sub>b</sub></sup><br>
+&nbsp;&nbsp;k<sub>b</sub> = (g<sup>s<sub>a</sub></sup>·t<sub>a</sub>)<sup>r<sub>b</sub></sup> = (g<sup>r<sub>a</sub></sup>)<sup>r<sub>b</sub></sup> = g<sup>r<sub>a</sub>r<sub>b</sub></sup> ⇒ k<sub>a</sub> = k<sub>b</sub><br>
+<b>EC:</b> s<sub>b</sub>·G + T<sub>b</sub> = (r<sub>b</sub>+m<sub>b</sub>)·G − m<sub>b</sub>·G = r<sub>b</sub>·G<br>
+&nbsp;&nbsp;K<sub>a</sub> = r<sub>a</sub>·r<sub>b</sub>·G = r<sub>b</sub>·r<sub>a</sub>·G = K<sub>b</sub> ⇒ k<sub>a</sub> = e(K<sub>a</sub>) = e(K<sub>b</sub>) = k<sub>b</sub><br>
+<b>Confirm:</b> v<sub>b</sub> computed with same key over same 4 values in same order as v<sub>a</sub> ⇒ Verify (v<sub>b</sub> =<sup>?</sup> ṽ<sub>a</sub>) and (v<sub>a</sub> =<sup>?</sup> ṽ<sub>b</sub>) succeed.</div>
+<p class="sm"><b>Why the mask m:</b> with right g, g<sup>s</sup>·t = g<sup>r</sup>; with guess g′, g′<sup>s</sup>·t is just another random-looking element. Knowing m later + public s ⇒ r = s − m ⇒ session key ⇒ <b>erase m (m = 0)</b> and r after use. Our code: memset(m, 0), memset(my_r, 0) (FS).</p>
+<h4>Toy MP-SAE run (p = 23, q = 11, secret g = 9 of order 11)</h4>
+<p class="sm">powers of 9 mod 23: 9<sup>0..10</sup> = 1, 9, 12, 16, 6, 8, 3, 4, 13, 2, 18.<br>
+A: r<sub>a</sub> = 4, m<sub>a</sub> = 5 ⇒ s<sub>a</sub> = 9, t<sub>a</sub> = 9<sup>−5</sup> = 9<sup>6</sup> = 3.<br>
+B: r<sub>b</sub> = 7, m<sub>b</sub> = 6 ⇒ s<sub>b</sub> = 13 mod 11 = 2, t<sub>b</sub> = 9<sup>−6</sup> = 9<sup>5</sup> = 8.<br>
+A: g<sup>s<sub>b</sub></sup>·t<sub>b</sub> = 12·8 = 96 mod 23 = 4 (= 9<sup>7</sup> = g<sup>r<sub>b</sub></sup> ✓) ⇒ k<sub>a</sub> = 4<sup>4</sup> = 256 mod 23 = <b>3</b>.<br>
+B: g<sup>s<sub>a</sub></sup>·t<sub>a</sub> = 2·3 = 6 (= 9<sup>4</sup> = g<sup>r<sub>a</sub></sup> ✓) ⇒ k<sub>b</sub> = 6<sup>7</sup> mod 23 = <b>3</b>. Check g<sup>r<sub>a</sub>r<sub>b</sub></sup> = 9<sup>28 mod 11 = 6</sup> = 3 ✓</p>
+<h3><span class="u">Values</span></h3>
+<table class="t sm">
+<tr><th>symbol</th><th>name</th><th>secret?</th><th>role</th></tr>
+<tr><td>g / G</td><td>password element</td><td>yes, never sent</td><td>secret base</td></tr>
+<tr><td>r</td><td>private random</td><td>yes, erased after</td><td>DH secret ⇒ FS</td></tr>
+<tr><td>m</td><td>mask</td><td>yes, erased at once</td><td>blinds r</td></tr>
+<tr><td>s = r + m</td><td>scalar (commit)</td><td>no</td><td>masked r (perfect hiding)</td></tr>
+<tr><td>t = g<sup>−m</sup> / T = −m·G</td><td>element (commit)</td><td>no</td><td>lets holder of g remove mask</td></tr>
+<tr><td>k</td><td>shared secret g<sup>r<sub>a</sub>r<sub>b</sub></sup></td><td>yes</td><td>→ PMK</td></tr>
+<tr><td>v</td><td>confirm</td><td>no</td><td>proof of same k (key confirmation)</td></tr>
+</table>
+<p class="xs my">Own observation: Fig. 5 writes r, m ∈ Z*<sub>p</sub> and "mod p" for s; exponent arithmetic must be mod q (order of g) – rundown: "exponents may be reduced modulo q because g has order q".</p>
+<h3><span class="u">Password element</span></h3>
+<p class="sm">Standard: pw + both MAC addresses → element (per pair). Old <b>hunting-and-pecking</b>: hash(pw, addrs, counter) → candidate x, increment until valid point / element ⇒ password-dependent iteration count ⇒ timing/cache leak (Dragonblood). New <b>H2E</b> (hash-to-element, RFC 9380 hash-to-curve, SSWU) constant time. Lab: H2E skipped (task 4): EC uses standard P-256 base point G; MODP students build own pw → generator (task 5: g = H(pw)<sup>2</sup> mod p, or H(pw)<sup>(p−1)/q</sup>).</p>
+<h3><span class="u">Real SAE frames (802.11)</span></h3>
+<p class="sm">Auth frames, algorithm number 3 = SAE. Commit: group id, (anti-clogging token), scalar, element. Confirm: send-confirm counter, confirm = HMAC<sub>KCK</sub>(send-confirm, own scalar, own element, peer scalar, peer element). Keys: keyseed = H(0…, k); KCK ‖ PMK = KDF(keyseed, "SAE KCK and PMK", (s<sub>a</sub>+s<sub>b</sub>) mod q); PMKID = (s<sub>a</sub>+s<sub>b</sub>) mod q. ⇒ confirms are asymmetric (own values first) + counter.</p>
+<h3><span class="u">Lab S9 checkpoints</span></h3>
+<p class="sm">(1) Why the S8 offline attack fails on SAE (p. 13). (2) FSMs both parties (p. 13). (3) Group parameters: P-256: p field prime, n prime order, G = (G<sub>x</sub>, G<sub>y</sub>), a = −3, b (p. 15); MODP: p, q = (p−1)/2, g. (4) Run on two ESP32s.</p>
+<h3><span class="u">MP-SAE ↔ EC-SAE line by line</span></h3>
+<table class="t xs">
+<tr><th>step</th><th>MODP (lab Fig. 4)</th><th>EC (lab Fig. 5)</th></tr>
+<tr><td>secret base</td><td>g = PE ∈ subgroup order q</td><td>G′ = PE ∈ E(F<sub>p</sub>), order n</td></tr>
+<tr><td>commit</td><td>s = r + m mod q, t = g<sup>−m</sup> mod p</td><td>s = r + m mod n, T = −m·G′</td></tr>
+<tr><td>validate</td><td>1 &lt; s &lt; q, 1 &lt; t &lt; p−1, t<sup>q</sup> = 1, s,t ≠ own</td><td>1 &lt; s &lt; n, T on curve, T ≠ O, s,T ≠ own</td></tr>
+<tr><td>unmask</td><td>g<sup>s̃</sup>·t̃ = g<sup>r̃</sup></td><td>s̃·G′ + T̃ = r̃·G′</td></tr>
+<tr><td>key</td><td>k = (g<sup>r̃</sup>)<sup>r</sup> mod p</td><td>K = r·(r̃·G′), k = x-coord of K</td></tr>
+<tr><td>confirm</td><td>v = H(k ‖ s ‖ t ‖ s̃ ‖ t̃)</td><td>v = H(k ‖ s ‖ T ‖ s̃ ‖ T̃)</td></tr>
+<tr><td>PMK</td><td colspan="2">KDF(k, s + s̃ mod q/n) – both get the same sum (symmetric)</td></tr>
+</table>
+</div>
+</div>

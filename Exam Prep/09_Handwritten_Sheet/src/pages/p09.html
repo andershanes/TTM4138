@@ -1,0 +1,68 @@
+<div class="page">
+<div class="ph"><div><span class="t">4-way handshake analysis: properties, offline attack, KRACK, what-ifs</span><span class="s">L5.2, L6, 2025 Q10–11, lab S8</span></div><div class="n">9 / 20</div></div>
+<div class="cols">
+<h3><span class="u">The 5 security properties (IEEE, L5.2 s8)</span></h3>
+<ol>
+<li><b>Authentication of supplicant to authenticator:</b> AP verifies STA holds PMK (m2 MIC).</li>
+<li><b>Authentication of authenticator to supplicant:</b> STA verifies AP holds PMK (m3 MIC) ⇒ mutual possession of PMK without sending it.</li>
+<li><b>Derivation of a fresh PTK:</b> random ANonce, SNonce + MAC addresses ⇒ freshness, no replay of earlier sessions.</li>
+<li><b>Verification of key synchronisation:</b> both confirm same PTK (MIC validation) ⇒ no mismatched keys.</li>
+<li><b>Installation and activation</b> of temporal keys (PTK, GTK) for unicast + broadcast protection.</li>
+</ol>
+<h3><span class="u">Analysis</span></h3>
+<ul>
+<li><b>Correctness:</b> honest run ⇒ same inputs (PMK, S, A, n<sub>A</sub>, n<sub>S</sub>) into same prf ⇒ K<sub>S</sub> = K<sub>A</sub> ⇒ tags verify.</li>
+<li><b>Freshness:</b> each side's own nonce is in the key ⇒ each side knows the peer's tag was made after its own nonce.</li>
+<li><b>Unprotected m1:</b> forged m1s can DoS a supplicant (He–Mitchell memory exhaustion: many half-open handshakes) ⇒ fix: one pending handshake, reuse SNonce until done. Changing n<sub>A</sub> ⇒ just a different key ⇒ detected at m2.</li>
+<li><b>Integrity ≠ replay protection</b> (lab S8 task 2): an old frame still has a VALID tag; only state (counter, my nonce) detects replay ⇒ two checks: tag (integrity) then n<sub>A</sub> = mine (freshness).</li>
+<li><b>No forward secrecy:</b> PMK + recording ⇒ every PTK.</li>
+<li>Re-run: new nonces ⇒ new PTK (same PMK).</li>
+</ul>
+<div class="box"><span class="off">2025 Q11</span> <b>Chosen-message attack via unprotected m1? No.</b> If the attacker modifies n<sub>A</sub> in m1 this is detected by A when checking the tag on m2, because K<sub>S</sub> ≠ K<sub>A</sub>. The tagged m2 does not repeat values from a potentially forged m1. A generates m3 with values copied from its own original m1. ⇒ The protocol does not open for a chosen-message attack. (Tags only ever cover values the tagger chose itself/verified: S tags own n<sub>S</sub>, A tags own n<sub>A</sub>; attacker's chosen n<sub>A</sub>′ only changes the KEY, and that key is unknown to him.)</div>
+<p><b>"Why can't Malice modify m1/m2?"</b> modification changes key inputs ⇒ different keys ⇒ next tag (m2/m3/m4) fails.</p>
+<h3><span class="u">Offline dictionary attack (WPA2-Personal)</span></h3>
+<div class="box2">
+<b>1</b> Capture m1 + m2 (force reconnect with forged deauth; handshake in clear) ⇒ have SSID, A, S, n<sub>A</sub>, n<sub>S</sub>, m2 data, MIC<sub>2</sub> – only password missing.<br>
+<b>2</b> for each guess w′ in dictionary:<br>
+&nbsp;&nbsp;&nbsp;PMK′ = PBKDF2(w′, SSID, 4096, 256)<br>
+&nbsp;&nbsp;&nbsp;PTK′ = PRF(PMK′, A, S, n<sub>A</sub>, n<sub>S</sub>) → KCK′<br>
+&nbsp;&nbsp;&nbsp;MIC′ = MIC(KCK′, m2)<br>
+<b>3</b> if MIC′ = MIC<sub>2</sub> → password found (deterministic, certain test)</div>
+<p>Speed: 3.59 M RockYou passwords at 10 000 guesses/s ≈ 359 s ≈ 6 min. Works because the guess determines PMK and every other MIC input is public ⇒ each captured tag = a guess test (m3, m4 give extra tests). Lab S8 checkpoint 1 = this. <b>Our group cracked "Solveig123"</b> (Norwegian name + common suffix) from the PCAP (k<sub>S</sub> = ebb6c5c6…, ≈ 30 ms per check). Lab key: PMK = first 128 bit of Ascon-Hash(password). Defence: long random passphrase, or WPA3-SAE (PAKE).</p>
+<p><b>Insider problem:</b> all users of a WPA2-Personal network know the PMK ⇒ insider who captures your handshake (nonces public) computes YOUR PTK ⇒ decrypts your traffic. Enterprise (per-user PMK) and WPA3-SAE (fresh PMK) fix it.</p>
+<h3><span class="u">KRACK – Key Reinstallation Attack (Vanhoef &amp; Piessens 2017)</span></h3>
+<div class="proto" style="--pc:1fr 58px .7fr 58px 1fr;font-size:.92em">
+ <div class="L hd">STA</div><div></div><div class="R hd c">MitM (channel)</div><div></div><div class="R hd">AP</div>
+ <div class="L"></div><div class="M" data-d="l" data-l="M3"></div><div class="R c xs">relay</div><div class="M" data-d="l" data-l="M3"></div><div class="R">send M3 (r+1)</div>
+ <div class="L">install PTK, PN := 0; send M4</div><div class="M" data-d="r" data-l="M4"></div><div class="R c"><b>BLOCK M4</b></div><div></div><div class="R">waits, timeout</div>
+ <div class="L">data PN = 1, 2, … (enc. TK)</div><div class="M" data-d="r" data-l="data"></div><div class="R c xs">records C<sub>1</sub></div><div></div><div class="R"></div>
+ <div class="L"></div><div class="M" data-d="l" data-l="M3′"></div><div class="R c xs">relay</div><div class="M" data-d="l" data-l="M3′"></div><div class="R">retransmit M3 (r+2, valid MIC)</div>
+ <div class="L"><b>REINSTALL same PTK, PN := 0 again</b></div><div></div><div class="R"></div><div></div><div class="R"></div>
+ <div class="L">data PN = 1, 2 … SAME (TK, nonce)</div><div class="M" data-d="r" data-l="data"></div><div class="R c xs">C<sub>1</sub>⊕C<sub>2</sub> = P<sub>1</sub>⊕P<sub>2</sub></div><div></div><div class="R"></div>
+</div>
+<p class="sm">"Installing" a key = load into driver, initialise PN (nonce counter), start using it. Standard required accepting a retransmitted M3 (lost M4 must be recoverable) but didn't say "don't reinstall". Keystream reuse ⇒ decrypt (known plaintext), with GCMP/TKIP also forge; Android/Linux wpa_supplicant 2.4/2.5 even installed an all-zero key! Same idea for GTK (group key handshake) and FT handshake.</p>
+<div class="box"><b>Fix (L5.2 pseudocode):</b> if MIC_valid and PTK_not_installed_yet: install_PTK() else: ignore (still answer with M4, never reset PN). <b>Lesson:</b> 4WHS was proven secure and AES-CCMP was proven secure – together they broke, because the proofs didn't model key installation (state machine outside the model). 2025 Q9 Supplicant constraint (c) "keys not installed" = the KRACK guard.</div>
+<h3><span class="u">Lost-message behaviour (2025 Q10)</span></h3>
+<p><span class="off">official</span> m2 lost ⇒ Authenticator resends m1, but the Supplicant (waiting for m3, no timeout) discards m1 as unexpected. <b>Stuck!</b> Two solutions: (a) introduce timeout + resend in the Supplicant, carefully matching timeout values of both roles; (b) the Supplicant starts over whenever it receives an m1.</p>
+<p class="sm my">Own analysis: fix (b) must never reinstall keys and opens DoS (m1 unauthenticated) – better: S answers a duplicate m1 with the SAME m2 (resend last). m4 lost ⇒ AP resends m3; S in Success must answer with m4 again WITHOUT reinstalling – else AP Fail while S Success (inconsistent ending).</p>
+<h3><span class="u">What-if quick list</span></h3>
+<table class="t sm">
+<tr><td>n<sub>A</sub> constant</td><td>AP loses liveness of STA (old m2 valid if n<sub>S</sub> repeats); key fresh only via n<sub>S</sub></td></tr>
+<tr><td>n<sub>S</sub> constant</td><td>STA relies on n<sub>A</sub>; old m3 replay possible if n<sub>A</sub> repeats</td></tr>
+<tr><td>both constant</td><td>same PTK every run ⇒ full replay, nonce/keystream reuse across sessions</td></tr>
+<tr><td>64 vs 256 bit nonces</td><td>birthday collisions after ≈ 2<sup>32</sup> runs</td></tr>
+<tr><td>no S, A in prf</td><td>key not bound to pair ⇒ cross-session/role confusion</td></tr>
+<tr><td>m4 omitted</td><td>AP can't know STA installed key / got m3</td></tr>
+<tr><td>PMK random 128 bit</td><td>offline attack hopeless (only password-derived PMK is weak)</td></tr>
+<tr><td>n<sub>A</sub> predictable</td><td>preplay: attacker pre-computes nothing useful without PMK, but liveness of STA weakened</td></tr>
+</table>
+<h4>4WHS variant bank (Part III)</h4>
+<table class="t sm">
+<tr><td>+ ephemeral DH in m1/m2, PTK = prf(PMK, g<sup>ab</sup>, …)</td><td>FS ✓ (a, b erased). Passive offline test blocked (KCK needs g<sup>ab</sup>). But active: fake AP picks a itself, gets one m2 ⇒ knows g<sup>ab</sup> ⇒ tests all guesses offline ⇒ PSK + DH is NOT a PAKE</td></tr>
+<tr><td>m1 MAC'ed with PMK-key</td><td>stops forged-m1 DoS by outsiders; gives an extra offline test</td></tr>
+<tr><td>timestamps instead of nonces</td><td>freshness depends on clock sync + authentic time; replay in window</td></tr>
+<tr><td>replay counter added</td><td>FSM: store/compare; drop ≤ last; resend with +1</td></tr>
+<tr><td>GTK added in m3</td><td>needs encryption: ⟨3, A, n<sub>A</sub>, [GTK]⟩<sub>K</sub></td></tr>
+</table>
+</div>
+</div>

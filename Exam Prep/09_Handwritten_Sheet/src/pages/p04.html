@@ -1,0 +1,59 @@
+<div class="page">
+<div class="ph"><div><span class="t">Crypto toolbox: AEAD, Ascon, nonces, KDF, RNG, FS vs PCS</span><span class="s">L5.1, L4 s18, lab S3/S4</span></div><div class="n">4 / 20</div></div>
+<div class="cols">
+<h3><span class="u">Primitive zoo in WPA3 (L5.1 s2–3)</span></h3>
+<table class="t">
+<tr><th>function</th><th>WPA3-Personal</th><th>WPA3-Enterprise</th></tr>
+<tr><td>PMK establishment (DH)</td><td>SAE over P-256</td><td>EAP method, e.g. EAP-TLS ECDHE P-384</td></tr>
+<tr><td>KDF / PRF</td><td>HMAC-SHA-256 (802.11 PRF)</td><td>HMAC-SHA-256 PRF (192-bit mode: SHA-384)</td></tr>
+<tr><td>4WHS MIC</td><td>AES-CMAC</td><td>AES-CMAC</td></tr>
+<tr><td>group mgmt frames (PMF)</td><td>BIP-CMAC-128</td><td>BIP-CMAC-128 (AES-GMAC-256)</td></tr>
+<tr><td>data AEAD</td><td>AES-CCMP-128</td><td>AES-CCMP-128 or AES-GCMP-256</td></tr>
+<tr><td>GTK / IGTK delivery</td><td>AES Key Wrap (in M3)</td><td>AES Key Wrap</td></tr>
+</table>
+<p class="sm">Lab replaces all with ONE family: Ascon ⇒ protocol structure stands out.</p>
+<h3><span class="u">AEAD = Authenticated Encryption with Associated Data</span></h3>
+<div class="box">Enc(K, N, A, P) → (C, T) &nbsp;&nbsp; Dec(K, N, A, C, T) → P or ⊥ (reject)<br>
+K key · N nonce · A associated data (header, sent in clear, authenticated) · P plaintext · C ciphertext · T tag<br>
+Lab: ⟨a, [x]⟩<sub>K</sub> = AEAD with A = a, P = x · ⟨a, [.]⟩<sub>K</sub>: empty P ⇒ pure MAC over a</div>
+<p>One key, one pass: confidentiality of P + integrity/authenticity of A and C. Tag = short value only computable with K over (N, A, C); any change ⇒ verify fails. Proves "made by K-holder, unmodified" – NOT freshness.</p>
+<p><b>AES-CCMP</b> (WPA2) = CTR encryption + CBC-MAC. CCMP nonce 13 B = priority (1) ‖ transmitter MAC (6) ‖ PN packet number (48 bit). <b>GCMP</b> = CTR + GHASH.</p>
+<div class="box2"><b>Never reuse (K, N).</b> CTR: keystream = E<sub>K</sub>(N‖1) ‖ E<sub>K</sub>(N‖2) …, C = P ⊕ keystream. Same (K, N) twice ⇒ C<sub>1</sub> ⊕ C<sub>2</sub> = P<sub>1</sub> ⊕ P<sub>2</sub> ⇒ known headers (LLC/IP) reveal the other plaintext; with GCMP also forgeries (auth key H recoverable). KRACK = forcing PN reset to 0. Nonce must be <b>unique, not secret</b> (can be sent in clear).</div>
+<p><b>Nonce strategies</b> (lab S7 1c / S8 cp2 "Ascon needs 128-bit nonce – secure solution?"): (a) never-reset counter (needs persistent state, both sides keep it); (b) fresh random 128-bit per frame from TRNG, sent in clear (collision only after ≈ 2<sup>64</sup> frames – birthday); (c) random session prefix ‖ counter. Separate directions (A→B / B→A) so the two senders never use the same nonce. Our group: random 128-bit nonce per frame (esp_fill_random), sent in clear.</p>
+<p><b>One-time pad:</b> C = P ⊕ K, K random, used once ⇒ perfect secrecy (every P equally likely given C). Stream ciphers imitate it; every stream-cipher-in-protocol attack hits keystream uniqueness (WEP/RC4, KRACK).</p>
+<h3><span class="u">Ascon (NIST SP 800-232, 2025 lightweight standard)</span></h3>
+<p>Winner of NIST lightweight competition (2023), standardised 2025. One <b>320-bit permutation</b> (5 × 64-bit words S0..S4); round = constant addition + 5-bit S-box (bit-sliced) + linear diffusion (rotations, XOR). p<sup>12</sup> at init/final, p<sup>8</sup> between blocks. <b>Sponge/duplex</b> construction.</p>
+<p>Modes: <b>Ascon-AEAD128</b> (128-bit key, 128-bit nonce, 128-bit tag), <b>Ascon-Hash256</b>, <b>Ascon-XOF128</b> (extendable output), <b>Ascon-CXOF128</b> (customised, domain separation); lab library also prf() (keyed) and auth()/auth_verify() (MAC).</p>
+<p class="sm">AEAD128: IV‖K‖N →p<sup>12</sup>→ ⊕(0‖K) → absorb A blocks (p<sup>8</sup>) → ⊕ domain-separation bit → P<sub>i</sub> ⊕ rate = C<sub>i</sub> (p<sup>8</sup> between) → ⊕(K‖0) →p<sup>12</sup>→ T = last 128 bits ⊕ K.</p>
+<p><b>Why lab uses it:</b> lightweight (IoT, small code/RAM, low energy), one construction for everything (AEAD, hash, XOF, prf), single pass, inverse-free (decryption runs permutation forward only), side-channel friendly (bit-sliced, no tables).</p>
+<h3><span class="u">Hash, MAC, PRF, KDF, signature</span></h3>
+<table class="t">
+<tr><td><b>Hash h()</b></td><td>public, one-way (preimage), 2nd-preimage &amp; collision resistant</td></tr>
+<tr><td><b>MAC</b></td><td>keyed tag; symmetric ⇒ no non-repudiation. MIC = Wi-Fi's name</td></tr>
+<tr><td><b>PRF</b></td><td>keyed function, output indistinguishable from random without key</td></tr>
+<tr><td><b>KDF</b></td><td>high-entropy secret + context (ids, nonces, labels) → keys bound to session/roles (802.11: HMAC-SHA-256 PRF; lab: Ascon prf; 5G: ANSI X9.63)</td></tr>
+<tr><td><b>Signature</b></td><td>asymmetric; anyone verifies, only signer creates ⇒ non-repudiation; large (ECDSA P-256 = 512 bit)</td></tr>
+</table>
+<p><b>A password is not a key.</b> WPA2: PMK = PBKDF2-HMAC-SHA1(passphrase 8–63 chars, SSID as salt, 4096 iterations, 256 bit). Iterations slow each guess by a constant factor; SSID salt ⇒ tables per network. Still offline-crackable. Only a PAKE fixes offline guessing.</p>
+<h3><span class="u">Random numbers (lab S4)</span></h3>
+<p><b>TRNG</b> (true RNG): samples physical noise (ESP32 esp_random()/esp_fill_random() uses RF/thermal noise – needs radio on or entropy source enabled); slow, possibly biased ⇒ used to seed a PRNG. <b>PRNG</b>: deterministic expansion of a seed (same seed ⇒ same sequence). <b>CSPRNG</b>: also unpredictable – no efficient algorithm predicts next bit with prob noticeably &gt; ½; reseeds. Statistical tests (NIST SP 800-22, dieharder) find defects but never prove unpredictability.</p>
+<p><b>Uniform mod q:</b> "rand mod q" is biased toward small values ⇒ <b>rejection sampling</b>: draw ⌈log<sub>2</sub>q⌉ bits, accept if &lt; q else redraw (e.g. {0..99}: take 7 bits (0..127), accept if &lt; 100, expected 1.28 tries).</p>
+<p><b>Endianness:</b> network/standards big-endian; ESP32 (RISC-V) little-endian ⇒ byte-reverse multi-word 256-bit integers (P-256 prime).</p>
+<p>Bad randomness ⇒ predictable nonces (preplay), repeated nonces (keystream reuse), guessable DH exponents (no secrecy, no FS).</p>
+<h3><span class="u">FS vs PCS (2025 Q7)</span></h3>
+<table class="t">
+<tr><th></th><th>definition</th><th>mechanism</th></tr>
+<tr><td><b>Forward secrecy</b></td><td>compromise of a long-term key later does not reveal past session keys / traffic</td><td>ephemeral DH per session, values deleted after use; symmetric ratchet + deletion</td></tr>
+<tr><td><b>Post-compromise security</b></td><td>after a party's state is compromised, security is restored for future messages</td><td>keep injecting fresh secret randomness (DH ratchet); needs attacker to be passive afterwards</td></tr>
+</table>
+<p><span class="off">2025 Q7</span> FS: knowledge of long-term key (master key) at some point in time will not reveal session keys back in time ⇒ past messages protected. PCS: restricting the consequences to communication security if one party has been compromised.</p>
+<svg class="fsm" id="fspcs" viewBox="0 0 330 64" style="height:60px"></svg>
+<p><b>Rekeying ≠ FS.</b> WPA2 makes a new PTK every handshake, but each is recomputable from recording + passphrase ⇒ WPA2-P: no FS. WPA3-SAE: FS. Lab S7 challenge–response: no FS (K + recording ⇒ sk). Session protocols (4WHS, TLS) have no PCS inside a session.</p>
+<h3><span class="u">Key hierarchy principle</span></h3>
+<p>Long-term secret (password/PMK/K) → per-session key (PTK/K<sub>ASME</sub>) → purpose keys (KCK, KEK, TK / CK, IK, K<sub>NAS</sub>, K<sub>RRC</sub>, K<sub>UP</sub>). Separation ⇒ compromise of one purpose key doesn't break others; keys bound to identities + nonces + network name.</p>
+</div>
+</div>
+<script>
+fsm('fspcs',{states:[],fs:10.5,lines:[{d:'M10,20 L320,20',arrow:true},{d:'M10,52 L320,52',arrow:true},{d:'M170,10 L170,30',sw:2.4},{d:'M120,42 L120,62',sw:2.4},{d:'M190,42 L190,62',dash:true}],
+text:[{x:12,y:14,l:'FS:  past sessions SAFE'},{x:175,y:14,l:'↓ long-term key stolen'},{x:230,y:30,l:'future: exposed'},{x:12,y:46,l:'PCS: before'},{x:124,y:46,l:'state stolen'},{x:194,y:46,l:'fresh DH, attacker passive'},{x:230,y:62,l:'⇒ future SAFE again'}]});
+</script>

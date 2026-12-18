@@ -1,0 +1,87 @@
+<div class="page">
+<div class="ph"><div><span class="t">FSMs for the 4-way handshake (2025 Q8–Q10) + our lab FSMs</span><span class="s">2025 Part II, official solution, lab report</span></div><div class="n">11 / 20</div></div>
+<div class="full">
+<p class="sm" style="margin:0"><b>2025 Q9 constraints. Authenticator:</b> (a) start Idle, listen for assoc; (b) malformed/unexpected dropped; (c) resend if expected msg doesn't arrive after waiting time, retry counter k; (d) k &gt; 3 ⇒ Fail; (e) m2 integrity fails ⇒ Fail; (f) m4 integrity fails ⇒ Fail, else accept m4, install keys, Success. <b>Supplicant:</b> (a) unexpected/malformed dropped; (b) m3 integrity fails ⇒ Fail; (c) m3 verifies and keys not installed ⇒ install keys, Success; (d) no internal timeout events. &nbsp;<b>Label = Event [guard] / Response.</b></p>
+<svg class="fsm" id="fauth" viewBox="0 0 760 224" style="height:217px"></svg>
+<svg class="fsm" id="fsupp" viewBox="0 0 760 198" style="height:191px"></svg>
+</div>
+<div class="cols">
+<h3><span class="u">Legend / events list (write this next to the FSMs)</span></h3>
+<p class="sm"><b>Variables:</b> state, k (retry counter, init 0), timer T (waiting time W), n<sub>A</sub>, n<sub>S</sub>, K, last_msg, installed (init false). <b>External events:</b> recv(assoc), recv(m1..m4) – valid / malformed / unexpected / bad tag / duplicate; PMK ready. <b>Internal events:</b> timeout(T), check result (tag ok / tag fails), k &gt; 3, keys derived, keys installed. <b>Actions:</b> send/resend m<sub>i</sub>, drop, derive key, start/stop timer, install keys, k++.</p>
+<p class="sm"><b>Counter semantics:</b> k starts 0, guard [k ≤ 3] / resend, k++; [k &gt; 3] → Fail ⇒ literal reading of (d) (4 resends) – state your interpretation.</p>
+<h3><span class="u">Trace lost messages (Q9 model → analysis)</span></h3>
+<table class="t">
+<tr><th>lost</th><th>what happens</th></tr>
+<tr><td>m1</td><td>A times out, resends m1 ✓ (S still in Wait_m1)</td></tr>
+<tr><td>m2</td><td>A resends m1; S in Wait_m3 drops it (a) ⇒ A Fail after k &gt; 3, <b>S stuck forever</b> (Q10 deadlock)</td></tr>
+<tr><td>m3</td><td>A resends m3 ✓ (S still Wait_m3)</td></tr>
+<tr><td>m4</td><td>A resends m3; S in Success drops it ⇒ A Fail, S Success: <b>inconsistent ending</b></td></tr>
+<tr><td>dup m3</td><td>if S re-installs ⇒ KRACK; guard ¬installed prevents</td></tr>
+</table>
+<div class="box"><span class="off">Q10 official</span> m2 lost: Supplicant discards m1 because it expects m3. <b>Stuck!</b> Two solutions: (1) introduce timeout + resend in the Supplicant, carefully matching timeout values of both roles (A's total resend window &gt; S's); (2) the Supplicant starts over whenever it receives an m1. Dashed edges in the Supplicant drawing = the extension (resend same m2 on duplicate m1, or restart with new n<sub>S</sub>; plus answer duplicate m3 in Success with m4, no reinstall – fixes lost m4).</div>
+<p class="sm"><span class="off">Q9 official</span> "FSMs may have different internal structures but produce equivalent external behaviour." Official drawings use intermediate "process" states: Auth: Idle –assoc/m1→ 1 –m2/process→ 2 –m2 ok/m3→ 3 –m4/process→ 4 –m4 ok/install keys→ Success; 2, 4 –MIC fail/error→ Fail; loops not m<sub>i</sub>/drop, timeout/resend. Suppl: Idle –PMKready/assoc→ 1 –m1/process→ 2 –m1 ok/m2→ 3 –m3/process→ 4 –m3 ok/send m4, install keys→ Success; 4 –m3 fail/error→ Fail. <span class="my">(sheet omits (d) timeout[k&gt;3] → Fail – add it.)</span></p>
+<h3><span class="u">Comparison lab FSMs vs Q9 model (Q9 2nd half)</span></h3>
+<ul class="sm">
+<li><b>Structure:</b> lab = classify style (Fig. 6) → internal events RX_OK/RX_DUP/RX_BADVAL/RX_INVALID; exam = guard style (Fig. 7). Different internals, equivalent external behaviour.</li>
+<li><b>Integrity failure:</b> lab drops and keeps waiting (timer runs); Q9 ⇒ Fail. <span class="my">Own: Q9 rule enables trivial DoS – one forged frame with garbage tag kills the handshake.</span></li>
+<li><b>Freshness:</b> lab separate RX_BADVAL (n<sub>A</sub> match) – integrity ≠ replay protection.</li>
+<li><b>Lost m2:</b> lab STA resends m2 on duplicate m1 + idle timer ⇒ no deadlock; Q9 ⇒ stuck.</li>
+<li><b>Lost m4:</b> lab STA_DONE answers duplicate m3 with m4 (linger) without reinstall ⇒ KRACK-safe + consistent; Q9 ⇒ inconsistent ending.</li>
+<li><b>Timers:</b> Q9 supplicant has none (d); lab STA had idle timer → wipe state.</li>
+<li>Last-message problem: S never learns if m4 arrived – soften by lingering.</li>
+</ul>
+<h3><span class="u">Our group's lab FSMs (Q8 – recall!)</span></h3>
+<p class="sm"><b>AP (initiator), report Fig. 33</b> — AP_IDLE (other frames ignored): START / n<sub>A</sub> := rand; send m1; start timer → AP_WAIT_M2.<br>
+AP_WAIT_M2: RECEIVED_FRAME / classify(m2); RX_DUP, RX_BADVAL, RX_INVALID / drop ↺; TIMEOUT [retries &lt; N] / retries++; resend m1 ↺; TIMEOUT [retries = N] / log → AP_ERROR; RX_OK [tag ok] / n<sub>S</sub> := from m2; k<sub>s</sub> := prf(PMK, S, A, n<sub>A</sub>, n<sub>S</sub>); send m3 → AP_WAIT_M4.<br>
+AP_WAIT_M4: RX_DUP (m2 again) / resend m3 ↺; RX_BADVAL, RX_INVALID / drop ↺; TIMEOUT [&lt; N] / resend m3; [= N] → AP_ERROR; RX_OK [tag ok] / stop timer; accept k<sub>s</sub> → AP_DONE.</p>
+<p class="sm"><b>STA (responder), report Fig. 34</b> — STA_IDLE: RX_INVALID / drop ↺; RX_OK [m1 well formed] / n<sub>A</sub> := from m1; n<sub>S</sub> := rand; k<sub>s</sub> := prf(…); send m2; start timer → STA_WAIT_M3.<br>
+STA_WAIT_M3: RX_DUP (m1 again) / resend m2 ↺; RX_BADVAL (stale n<sub>A</sub> = replay) / drop ↺; RX_INVALID / drop ↺; TIMEOUT [idle &lt; N] / idle++; restart ↺; TIMEOUT [idle = N] / wipe → STA_IDLE; RX_OK [tag ok ∧ n<sub>A</sub> matches] / send m4; start linger timer → STA_DONE.<br>
+STA_DONE: RX_DUP (m3 again) / resend m4 (no reinstall) ↺; others / drop; linger over / wipe state.</p>
+<p class="sm"><b>Events:</b> external RECEIVED_FRAME; internal START, TIMEOUT, RX_OK, RX_DUP, RX_BADVAL, RX_INVALID. Mealy, nested switch, AP = initiator, STA = responder; random 128-bit AEAD nonce per frame.</p>
+
+<h3><span class="u">FSM drawing checklist (score points)</span></h3>
+<ul class="sm">
+<li>Every edge "event [guard] / action"; events = recv(·), timeout, internal (start, assoc, PMK ready).</li>
+<li>In every waiting state ask: lost? duplicate? old/replayed? garbage / bad tag? timeout? ⇒ an edge (or say "dropped, self-loop").</li>
+<li>Then trace each lost message (table above) ⇒ deadlock / inconsistent ending / KRACK ⇒ propose fix (timeout matching: initiator's total retry window &gt; responder's idle timer).</li>
+</ul>
+<p class="xs"><b>Deadlock</b> = both wait for each other forever (m2 lost in Q9). <b>Livelock</b> = both keep acting (resending/restarting) but never progress (e.g. both restart on every timeout with equal timers). <b>Inconsistent ending</b> = one Success, other Fail (m4 lost).</p>
+</div>
+</div>
+<script>
+fsm('fauth',{r:23,fs:12.5,states:[
+ {id:'I',x:50,y:94,label:'Idle',start:'l'},
+ {id:'W2',x:262,y:94,label:'W_m2',sub:'wait m2',r:26},
+ {id:'W4',x:535,y:94,label:'W_m4',sub:'wait m4',r:26},
+ {id:'S',x:720,y:94,label:'Success',term:true,r:30,fs:12},
+ {id:'F',x:640,y:202,label:'Fail',term:true,r:23}],
+edges:[
+ {f:'I',t:'W2',side:1,l:'recv(assoc) / n<tspan font-size="9">A</tspan> ∈R;|send m1; k ← 0;|start T   (a)'},
+ {f:'W2',t:'W4',side:1,l:'recv(m2) [tag ok] /|K<tspan font-size="9">A</tspan> ← prf(PMK,S,A,n<tspan font-size="9">A</tspan>,ñ<tspan font-size="9">S</tspan>);|send m3; k ← 0; restart T'},
+ {f:'W4',t:'S',side:-1,l:'recv(m4) [tag ok] /|stop T; install keys (f)'},
+ {f:'W2',t:'F',b:40,side:1,l:'recv(m2) [tag fails] / error (e)|timeout [k > 3] / error (d)',lx:-60,ly:-4},
+ {f:'W4',t:'F',b:-6,side:-1,l:'recv(m4) [tag fails] / error (f)|timeout [k > 3] (d)',lx:-52,ly:10}],
+loops:[
+ {s:'W2',d:-140,size:22,sp:0.4,l:'recv(x) [malformed ∨|x ≠ m2] / drop (b)'},
+ {s:'W2',d:-40,size:22,sp:0.4,l:'timeout [k ≤ 3] /|resend m1; k++;|restart T (c)',lx:-4},
+ {s:'W4',d:-140,size:22,sp:0.4,l:'recv(x)|[malformed ∨ x ≠ m4]|/ drop (b)',lx:6},
+ {s:'W4',d:-40,size:22,sp:0.4,l:'timeout [k ≤ 3] /|resend m3; k++;|restart T (c)'}],
+text:[{x:6,y:216,l:'AUTHENTICATOR A (AP)',fs:16,w:700},{x:6,y:198,l:'k = retry counter (init 0), T = wait timer',fs:11}]});
+fsm('fsupp',{r:23,fs:12.5,states:[
+ {id:'I',x:44,y:90,label:'Idle',start:'l'},
+ {id:'W1',x:180,y:90,label:'W_m1',sub:'wait m1',r:26},
+ {id:'W3',x:440,y:90,label:'W_m3',sub:'wait m3',r:26},
+ {id:'S',x:705,y:90,label:'Success',term:true,r:30,fs:12},
+ {id:'F',x:575,y:176,label:'Fail',term:true,r:23}],
+edges:[
+ {f:'I',t:'W1',side:1,l:'PMK ready /|send assoc'},
+ {f:'W1',t:'W3',side:1,l:'recv(m1) [well formed] /|n<tspan font-size="9">S</tspan> ∈R; K<tspan font-size="9">S</tspan> ← prf(PMK,S,A,ñ<tspan font-size="9">A</tspan>,n<tspan font-size="9">S</tspan>);|send m2'},
+ {f:'W3',t:'S',side:1,l:'recv(m3) [tag ok ∧ ñ<tspan font-size="9">A</tspan> = n<tspan font-size="9">A</tspan>|∧ ¬installed] / send m4;|install keys; installed ← true (c)',lx:-8},
+ {f:'W3',t:'F',b:14,side:1,l:'recv(m3) [tag fails]|/ error (b)',lx:-26,ly:4}],
+loops:[
+ {s:'W1',d:-90,size:20,l:'recv(x) [malformed ∨ x ≠ m1] / drop (a)'},
+ {s:'W3',d:-140,size:20,sp:0.4,l:'recv(x) [malformed ∨|x ≠ m3] / drop (a)'},
+ {s:'W3',d:-40,size:20,sp:0.4,dash:true,l:'Q10 ext: recv(m1) [well formed] /|resend m2 (same n<tspan font-size="9">S</tspan>, K<tspan font-size="9">S</tspan>)'},
+ {s:'S',d:-90,size:20,dash:true,l:'ext: recv(m3)[tag ok ∧ installed] /|resend m4, NO reinstall',lx:-30}],
+text:[{x:6,y:192,l:'SUPPLICANT S (STA)',fs:16,w:700},{x:6,y:176,l:'no timeouts (d) · dashed = Q10 extension',fs:11}]});
+</script>

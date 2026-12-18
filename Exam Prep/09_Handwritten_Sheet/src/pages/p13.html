@@ -1,0 +1,83 @@
+<div class="page">
+<div class="ph"><div><span class="t">SAE security analysis, validation, Dragonblood, WPA2 vs WPA3, SAE FSMs</span><span class="s">L6, L7, lab S9</span></div><div class="n">13 / 20</div></div>
+<div class="cols">
+<h3><span class="u">Why NO offline dictionary attack (lab S9 cp1)</span></h3>
+<ol>
+<li>Malice has a full recording: s<sub>a</sub>, t<sub>a</sub>, s<sub>b</sub>, t<sub>b</sub>, v<sub>a</sub>, v<sub>b</sub> (+ addresses).</li>
+<li>Wants to test guess w′ ⇒ candidate generator g′.</li>
+<li>Only password-dependent checkable values are the confirms, which need k = g<sup>r<sub>a</sub>r<sub>b</sub></sup>.</li>
+<li>With g′ she computes X′ = g′<sup>s<sub>a</sub></sup>·t<sub>a</sub> and Y′ = g′<sup>s<sub>b</sub></sup>·t<sub>b</sub> (= g<sup>r<sub>a</sub></sup>, g<sup>r<sub>b</sub></sup> if right).</li>
+<li>Getting g<sup>r<sub>a</sub>r<sub>b</sub></sup> from g<sup>r<sub>a</sub></sup>, g<sup>r<sub>b</sub></sup> is exactly <b>CDH</b> (or find r<sub>a</sub>/r<sub>b</sub> = DLP) – hard in order-q subgroup / P-256. r<sub>a</sub>, r<sub>b</sub> never leave the parties and are erased.</li>
+<li>⇒ recording gives no test of the guess. More runs don't help – each uses independent fresh randomness.</li>
+</ol>
+<p><b>Contrast WPA2:</b> guess determines PMK and every other MIC input is public ⇒ direct test.</p>
+<p><b>Active attacker:</b> runs protocol with honest party using guess g′ (commits with own randoms), learns from honest confirm whether g′ = g ⇒ <b>one password per run</b>; commit sent before anything is learnt ⇒ can't adapt to several guesses ⇒ rate-limit failed attempts ⇒ hopeless for a reasonable password.</p>
+<h3><span class="u">Other properties</span></h3>
+<ul class="sm">
+<li><b>Forward secrecy:</b> key from ephemeral r<sub>a</sub>, r<sub>b</sub> (erased). Later password leak ⇒ attacker gets g, still faces DH problem for old shares ⇒ past keys safe. (WPA2-P lacks.)</li>
+<li><b>Mutual authentication + key confirmation:</b> valid confirm only by someone who computed k ⇒ needs g and an ephemeral ⇒ peer knows password and holds same key.</li>
+<li><b>MitM modifying a commit</b> ⇒ the two sides compute different keys ⇒ confirms fail (<span class="off">2025 Q15</span> "modifications of m1 or m2 will fail to verify in the checking of m3 or m4").</li>
+<li><b>Fresh PMK per run</b> ⇒ insider who knows password but not ephemerals can't compute your key from a recording.</li>
+</ul>
+<h3><span class="u">Check c̃ = validation of received commit</span></h3>
+<table class="t sm">
+<tr><th>check</th><th>prevents</th></tr>
+<tr><td>scalar 1 &lt; s &lt; q</td><td>degenerate/invalid values (s = 0 ⇒ t alone)</td></tr>
+<tr><td>EC: point on curve, ≠ O</td><td>invalid-curve attack, identity</td></tr>
+<tr><td>MODP: 1 &lt; t &lt; p−1, t<sup>q</sup> = 1</td><td>small-subgroup attack</td></tr>
+<tr><td>commit ≠ my own commit</td><td>reflection</td></tr>
+</table>
+<p class="sm">Missing check ⇒ leaks info on ephemeral secret, then password. <b>Our group:</b> checked 0 &lt; s &lt; n and rejected identity (0,0) as RX_BADVAL, but no on-curve check (ecc lib lacked b / square-root test) – "a forged off-curve non-identity point would pass" – documented limitation.</p>
+<h3><span class="u">DoS and anti-clogging token</span></h3>
+<p class="sm">A commit costs scalar multiplications/exponentiations ⇒ flood of forged commits from spoofed MAC addresses exhausts the AP. Under load AP demands an <b>anti-clogging token</b> (cookie tied to sender MAC) that the STA must echo BEFORE the AP does expensive work (like TCP SYN cookies) ⇒ attacker must receive at that MAC.</p>
+<h3><span class="u">‡ Reflection flaw in lab abstraction</span></h3>
+<p class="sm">Both confirms list A's commit first ⇒ honest run gives v<sub>a</sub> = v<sub>b</sub> (our report: "byte-identical"). Attack: Malice impersonating B sends arbitrary c2, waits for A's c3, <b>reflects it back as c4</b>; A checks v<sub>a</sub> =<sup>?</sup> ṽ<sub>b</sub> ⇒ equal ⇒ wrongly concludes peer knows the password. Malice gets no key (4WHS would fail) but SAE's authentication claim breaks. Fix: <b>asymmetric confirms</b> – each side puts its OWN commit first (IEEE + send-confirm counter; 2025 variant m3 = prf(k<sub>a</sub>, s<sub>a</sub>, t<sub>a</sub>, s<sub>b</sub>, t<sub>b</sub>), m4 = prf(k<sub>b</sub>, s<sub>b</sub>, t<sub>b</sub>, s<sub>a</sub>, t<sub>a</sub>)), or a role id inside the prf.</p>
+<h3><span class="u">Dragonblood (Vanhoef &amp; Ronen 2019)</span></h3>
+<table class="t sm">
+<tr><td>transition-mode downgrade</td><td>network allows WPA2+WPA3 with same password; rogue WPA2-only AP ⇒ WPA3 client does WPA2 handshake ⇒ capture ⇒ WPA2 offline attack</td></tr>
+<tr><td>security-group downgrade</td><td>reject client's commits until it falls back to a weaker group</td></tr>
+<tr><td>timing side channel (MODP)</td><td>hunting-and-pecking iteration count depends on password, visible via timing</td></tr>
+<tr><td>cache side channel (EC)</td><td>cache access patterns leak which iteration succeeded</td></tr>
+<tr><td>DoS</td><td>commit flooding (cost)</td></tr>
+</table>
+<p class="sm">Each leak partitions the dictionary; enough observations ⇒ password offline (partition attack). Responses: H2E, constant-time code, restrict transition mode and group negotiation. <b>Lesson</b> (as KRACK): abstract protocol had a security argument; attacks came from what the figure doesn't show – pw encoding, negotiation, timing, load.</p>
+<h3><span class="u">WPA2-Personal vs WPA3-Personal</span></h3>
+<table class="t sm">
+<tr><th></th><th>WPA2-P</th><th>WPA3-P</th></tr>
+<tr><td>PMK</td><td>PBKDF2(pw, SSID) static</td><td>SAE output, fresh per session</td></tr>
+<tr><td>offline attack on recording</td><td>possible (minutes)</td><td>infeasible (DH problem)</td></tr>
+<tr><td>online guessing</td><td>–</td><td>≤ 1 guess per run</td></tr>
+<tr><td>forward secrecy</td><td>none</td><td>yes</td></tr>
+<tr><td>insider reads others' traffic</td><td>yes (from handshake)</td><td>no</td></tr>
+<tr><td>mgmt frame protection</td><td>optional</td><td>mandatory PMF</td></tr>
+<tr><td>known weaknesses</td><td>KRACK, offline cracking</td><td>Dragonblood side channels + downgrades</td></tr>
+<tr><td>groups</td><td>–</td><td>P-256 mandatory, others optional</td></tr>
+</table>
+<h3><span class="u">What-ifs for SAE</span></h3>
+<table class="t sm">
+<tr><td>m not erased, later leaked</td><td>r = s − m ⇒ k computable ⇒ that session (and PMK) broken</td></tr>
+<tr><td>masks constant = VAL (2019 Q31)</td><td>s − VAL = r public ⇒ with guess g′ compute k′ ⇒ test vs confirm ⇒ offline dictionary attack; no FS</td></tr>
+<tr><td>r constant</td><td>same k every run with same peer ⇒ no freshness, replay of confirms</td></tr>
+<tr><td>DLP easy (2019 Q30)</td><td>from t = g<sup>−m</sup> get m (for guessed g) ⇒ r = s − m ⇒ test guesses offline ⇒ widely used password recovered</td></tr>
+<tr><td>no validation</td><td>small-subgroup / invalid-curve / reflection</td></tr>
+<tr><td>symmetric confirms</td><td>reflection (above)</td></tr>
+<tr><td>no mask (s = r)</td><td>commit reveals r ⇒ guess g′ ⇒ compute k′ ⇒ offline test</td></tr>
+<tr><td>one confirm removed</td><td>that side gets no key confirmation / proof peer knows pw</td></tr>
+</table>
+<h3><span class="u">Lab S9 SAE FSMs (our report Fig. 37–38) – if Part II is SAE</span></h3>
+<svg class="fsm" id="saeA" viewBox="0 0 360 150" style="height:146px"></svg>
+<p class="xs" style="margin-top:-2px">A: <b>①</b> START / r<sub>a</sub>, m<sub>a</sub> ∈<sub>R</sub>; s<sub>a</sub> = r<sub>a</sub>+m<sub>a</sub>; T<sub>a</sub> = −m<sub>a</sub>G; m<sub>a</sub> = 0; send c1; k = 0 · <b>②</b> recv(c2)[valid: 0&lt;s&lt;n, T on E, ≠ O, ≠ own] / K<sub>a</sub> = r<sub>a</sub>(s̃<sub>b</sub>G + T̃<sub>b</sub>); k<sub>a</sub> = e(K<sub>a</sub>); v<sub>a</sub>; send c3; k = 0 · <b>③</b> recv(c4)[v<sub>a</sub> = ṽ<sub>b</sub>] / PMK, erase r<sub>a</sub> · <b>④</b> recv(c4)[v<sub>a</sub> ≠ ṽ<sub>b</sub>] ∨ timeout[k = N] / error.</p>
+<svg class="fsm" id="saeB" viewBox="0 0 360 150" style="height:146px"></svg>
+<p class="xs" style="margin-top:-2px">B: <b>①</b> recv(c1)[valid] / r<sub>b</sub>, m<sub>b</sub>; s<sub>b</sub>, T<sub>b</sub>; m<sub>b</sub> = 0; send c2; start T · <b>②</b> recv(c3) / K<sub>b</sub> = r<sub>b</sub>(s̃<sub>a</sub>G + T̃<sub>a</sub>), k<sub>b</sub>, v<sub>b</sub>; [v<sub>b</sub> = ṽ<sub>a</sub>] / send c4; PMK · <b>③</b> [v<sub>b</sub> ≠ ṽ<sub>a</sub>] / error · <b>④</b> timeout[k = N] / wipe → Idle. Our drawings used transient HANDLE states (classify style: RECEIVED_FRAME / classify → RX_OK / RX_DUP / RX_BADVAL / RX_INVALID); guard style here is equivalent. RX_BADVAL for commits = scalar out of range or identity point.</p>
+</div>
+</div>
+<script>
+fsm('saeA',{r:21,fs:11.5,states:[{id:'I',x:32,y:62,label:'Idle',start:'t'},{id:'W2',x:150,y:62,label:'W_c2'},{id:'W4',x:272,y:62,label:'W_c4'},{id:'D',x:272,y:128,label:'Done',term:true},{id:'E',x:150,y:128,label:'Error',term:true}],
+edges:[{f:'I',t:'W2',side:1,l:'①'},{f:'W2',t:'W4',side:1,l:'②'},{f:'W4',t:'D',l:'③'},{f:'W4',t:'E',l:'④',side:-1},{f:'W2',t:'E',l:'TO[k=N]',side:1}],
+loops:[{s:'W2',d:-90,size:15,l:'invalid / drop|TO[k&lt;N] / resend c1',lx:-8},{s:'W4',d:-90,size:15,l:'dup c2 / resend c3|TO[k&lt;N] / resend c3',lx:8}],
+text:[{x:2,y:146,l:'A (initiator)',fs:13,w:700}]});
+fsm('saeB',{r:21,fs:11.5,states:[{id:'I',x:40,y:62,label:'Idle',start:'l'},{id:'W3',x:160,y:62,label:'W_c3'},{id:'D',x:300,y:62,label:'Done',term:true},{id:'E',x:230,y:128,label:'Error',term:true}],
+edges:[{f:'I',t:'W3',side:1,l:'①'},{f:'W3',t:'D',side:1,l:'②'},{f:'W3',t:'E',l:'③',side:-1},{f:'W3',t:'I',b:-30,side:-1,l:'④'}],
+loops:[{s:'I',d:-90,size:13,l:'invalid / drop'},{s:'W3',d:-90,size:15,l:'dup c1 / resend c2|invalid / drop'},{s:'D',d:-90,size:15,l:'dup c3 / resend c4|(no new key)'},{s:'D',d:90,size:11,l:'linger over / wipe'}],
+text:[{x:2,y:146,l:'B (responder)',fs:13,w:700}]});
+</script>

@@ -1,0 +1,58 @@
+<div class="page">
+<div class="ph"><div><span class="t">Essays: Signal Double Ratchet (Oset) · Galileo OSNMA (Shouaib) · lab S1–S10</span></div><div class="n">20 / 20</div></div>
+<div class="cols">
+<h3><span class="u">Essay 1 – "Why the Double Ratchet is trusted, and where that trust ends"</span></h3>
+<p class="sm"><b>Thesis:</b> Signal (also WhatsApp, Messenger) well designed in its threat model; best property = <b>recovery from compromise</b>; trust deserved but conditional. WPA2/WPA3/TLS 1.3 = session protocols: every key traces to the initial handshake; key update from current key – no new secret ⇒ cannot heal (KRACK: nothing in-session reverses it). Messaging is long-lived/asynchronous ⇒ initial secret only a starting point.</p>
+<p class="sm"><b>X3DH</b> (Extended Triple DH): Bob publishes Identity Key IK, Signed Prekey SPK, One-Time Prekeys OPK; Alice adds fresh ephemeral ⇒ start while Bob offline. Used OPK erased; none left ⇒ FS rests on SPK lifetime. <b>PQXDH</b> adds Kyber-1024 (ML-KEM) ⇒ resists harvest-now-decrypt-later; recovery itself NOT post-quantum.</p>
+<svg class="fsm" id="dr" viewBox="0 0 350 86" style="height:82px"></svg>
+<table class="t sm">
+<tr><th>ratchet</th><th>gives</th><th>why</th></tr>
+<tr><td>symmetric (KDF chain)</td><td>FS</td><td>one-way KDF + deletion: thief of CK goes forward, not back</td></tr>
+<tr><td>DH ratchet</td><td>PCS</td><td>fresh DH output into RK ⇒ private again after one round trip</td></tr>
+</table>
+<p class="sm">Conditions: attacker passive after compromise; device randomness and identity keys intact. <b>SPQR</b> (Sparse PQ Ratchet): KEM key/ciphertext (&gt; 1 kB vs 32 B X25519) split into erasure-coded chunks, one per message ⇒ slower PQ recovery; hybrid <b>Triple Ratchet</b> = DR ‖ SPQR mixed by KDF ⇒ must break both; no formal proof of SPQR yet.</p>
+<p class="sm"><b>Proofs:</b> Cohn-Gordon et al. 2017 (sound in model); Alwen–Coretti–Dodis (modular: whole can be weak even if parts look secure); Bienstock et al. 2022 (PCS needs real recovery window); Collins–Riepel–Tran 2024 (tighter multi-session bounds). <b>Assume:</b> simplified message handling (out-of-order/skipped keys abstracted); <b>key erasure</b> (real devices keep keys in memory, storage, backups, logs – "its strongest property is delegated to the part of the system it controls least"); restricted compromise patterns.</p>
+<p class="sm"><b>Attacks outside the proved model:</b> Bienstock 2022 – rapid repeated compromise before the DH step completes ⇒ fix: cheap extra ratchet step. <b>Cheval, Jacomme, Richards 2026</b> (ProVerif: out-of-order, skipped keys, multiple sessions, PQXDH) – 3 attacks on FS: (1) <b>unset chain key = None</b> (spec only): attacker sends None ⇒ skips ratchet step ⇒ message key from public constant ⇒ that message loses secrecy + auth; spec rev. 4 requires failure. (2) <b>storing an unconfirmed session</b> (libsignal): unfinished state saved incl. private SPK ⇒ later device compromise breaks FS of past sessions; needs no OPK + broken PQ half; fixed within a week (WhatsApp Sept 2025). (3) <b>replaying modified PQXDH message</b>: add a Curve25519 low-order point to ephemeral key ⇒ different key bytes, same shared secret ⇒ duplicate detection fails ⇒ two sessions; fix: reject such keys. None broke the KDF chain – all exploited stored state the models omitted.</p>
+<p class="sm"><b>Limits:</b> active attacker with stolen state stays in ⇒ no PCS · <b>Safety Numbers</b> (fingerprint of identity keys) detect MitM only at setup, if compared · endpoint spyware (Pegasus) · metadata. <b>Trust conditions:</b> keys erased · randomness fresh · identity keys authenticated · stored state bounded. Links: 2025 Q7 · erasure = SAE "m = 0" · low-order points = point validation (p. 16 E7, E15).</p>
+<h3><span class="u">Essay 2 – OSNMA: "Only if the clock is right"</span></h3>
+<p class="sm">OSNMA (Open Service Navigation Message Authentication, Galileo, operational July 2025) is narrower than its name: (1) protects <b>data, not distance</b>; (2) holds only if <b>receiver clock is right</b> (TESLA); (3) clock may be wrong since start-up. Nkom measured jamming/spoofing in East Finnmark.</p>
+<p class="sm"><b>Why TESLA, not signatures:</b> I/NAV page 2 s, sub-frame 30 s, 40 bit/page = 600 bit/sub-frame; ECDSA P-256 signature = 512 bit (85 %) per satellite ⇒ infeasible ⇒ sign only the root key.</p>
+<svg class="fsm" id="tesla" viewBox="0 0 350 92" style="height:88px"></svg>
+<p class="sm">Chain: K<sub>N</sub> (seed) → … K<sub>i</sub> = H(K<sub>i+1</sub>) … → K<sub>0</sub> (root, ECDSA P-256 signed; public key checked vs Merkle root). Sub-frame i: data<sub>i</sub> + 40-bit tag MAC(K<sub>i</sub>, m<sub>i</sub>), K<sub>i</sub> still secret; sub-frame i+1: K<sub>i</sub> disclosed ⇒ hash to known key ⇒ verify buffered tag. m = PRN<sub>D</sub> ‖ PRN<sub>A</sub> ‖ GST<sub>sf</sub> ‖ CTR ‖ navdata. <b>Security-carrying step: accept a tag only if it arrived BEFORE its key was disclosed</b> ⇒ needs time. Spec: GST sync better than T<sub>L</sub> = 30 s (+300 s slow mode); receiver bound B ≤ T<sub>L</sub>; manufacturer picks B.</p>
+<table class="t xs">
+<tr><th>threat</th><th>alters</th><th>detected?</th></tr>
+<tr><td>message forgery</td><td>content</td><td>yes (tags fail)</td></tr>
+<tr><td>replay / meaconing</td><td>when data arrives</td><td>only via timing check (if clock sound)</td></tr>
+<tr><td>ranging manipulation</td><td>travel time ⇒ pseudoranges</td><td>no</td></tr>
+<tr><td>jamming</td><td>availability</td><td>no (receiver notices)</td></tr>
+</table>
+<p class="sm">Clock <b>behind</b> ⇒ thinks key still secret ⇒ accepts forgeries (security failure). Clock <b>ahead</b> ⇒ rejects valid data (availability). Cheapest attack: retard receiver time (unauthenticated NTP, host time, vendor command) + replay public past data. Wang et al. 2026: survey receiver (B = 30 s) accepted replay 150 s late; industrial (B = 15 s) &gt; 2 days late. <b>Consistency ≠ correctness:</b> initial GST read from the signal ⇒ offset inherited forever with perfect internal consistency. Remedies: slow mode (10× margin, 10× latency), geography-bound keys, Signal Authentication Service (not deployed), NTS (RFC 8915), refuse backward corrections, authenticated time interfaces, cross-check sources. Never present an unverifiable position as authenticated. Course tie-in: implicit challenge supplied by the clock (like IFF with counter). <span class="off">2025 Q5</span> spoofer copies real authenticated data while drifting amplitude, delay, phase ⇒ physical signal not authenticated.</p>
+<h3><span class="u">Lab sessions (lab description 15 Oct 2026)</span></h3>
+<table class="t xs">
+<tr><td>S1</td><td>ESP32-C6: 32-bit RISC-V 160 MHz + LP core, Wi-Fi 6 2.4 GHz, BLE 5, 802.15.4; HW AES/SHA/HMAC/RSA/ECC, TRNG, secure boot; printed λ/4 MIFA antenna. Battery = weighted avg TX/RX/sleep currents.</td></tr>
+<tr><td>S2</td><td>ESP-IDF + VS Code: bootloader → FreeRTOS → app_main() task. Binary ≫ source (runtime, OS, Wi-Fi stack).</td></tr>
+<tr><td>S3</td><td>crypto primitives: Ascon AEAD/hash/prf library; RC4 on lossy channel desyncs ⇒ per-frame key from counter; WEP: 24-bit IV repeats (≈ 5000 frames), related keys (FMS), linear CRC-32 ⇒ bit-flip. Fix: KDF per frame + real MAC = CCMP / Ascon AEAD.</td></tr>
+<tr><td>S4</td><td>TRNG vs PRNG, rejection sampling mod q, endianness of 256-bit P-256 prime.</td></tr>
+<tr><td>S5</td><td>promiscuous ESP32 sniffer → Wireshark: frame types/addresses, beacons, scans, WPA2 vs WPA3 AP (AKM :2 PSK / :8 SAE, PMF), random MACs, deauth attack, rogue AP.</td></tr>
+<tr><td>S6</td><td>P2P ping-pong: shared n<sub>0</sub>, T, MACs; check sender + number, increment; failure analysis → FSMs → nested switch → stress test (distance until RSSI at noise) → add Ascon AEAD (header + AD visible).</td></tr>
+<tr><td>S7</td><td>challenge–response Fig. 1 (p. 6): FSMs, nonce supply, checks, reflection, mutual knowledge.</td></tr>
+<tr><td>S8</td><td>4WHS Fig. 2 (p. 8–11): integrity ≠ replay protection; FSMs; offline crack of PCAP ⇒ "Solveig123".</td></tr>
+<tr><td>S9</td><td>SAE Fig. 4 EC / Fig. 5 MODP (p. 12–13): correctness, pw → generator, safe prime, why no offline attack, FSMs, group params (64-bit toy p = 15116998319914373459).</td></tr>
+<tr><td>S10</td><td>jamming, USRP B210 noise in 20 MHz: DSSS (802.11b, 11 Mbit/s, graceful) vs OFDM (g/n/ax, fast, abrupt collapse) (p. 2).</td></tr>
+<tr><td>S11</td><td>own experiment.</td></tr>
+</table>
+<h3><span class="u">Essay quick-answer bank</span></h3>
+<table class="t xs">
+<tr><td>Where does trust END?</td><td>Endpoint compromise (malware reads plaintext), metadata (who/when), initial identity verification (safety numbers rarely checked), backups/linked devices, implementation bugs.</td></tr>
+<tr><td>FS vs PCS in DR</td><td>Symmetric KDF chain ⇒ FS (old message keys deleted); DH ratchet ⇒ PCS (fresh DH after compromise ⇒ attacker locked out once a new DH round completes, passive attacker only).</td></tr>
+<tr><td>OSNMA guarantee condition</td><td>Receiver must know GST within the allowed bound (loose sync, bound B ≤ T<sub>L</sub> = 30 s) – otherwise attacker replays/delays, uses disclosed keys to forge.</td></tr>
+<tr><td>What OSNMA does NOT protect</td><td>Meaconing (replay with delay) / signal-level spoofing of timing; jamming; ranges – it authenticates navigation DATA, not pseudoranges.</td></tr>
+</table>
+</div>
+</div>
+<script>
+fsm('dr',{states:[],fs:11,lines:[{d:'M18,18 L70,18',arrow:true},{d:'M98,18 L150,18',arrow:true},{d:'M178,18 L230,18',arrow:true},{d:'M30,26 L30,48',arrow:true},{d:'M110,26 L110,48',arrow:true},{d:'M190,26 L190,48',arrow:true},{d:'M44,56 L96,56',arrow:true},{d:'M124,56 L176,56',arrow:true},{d:'M42,64 L42,80',arrow:true},{d:'M122,64 L122,80',arrow:true},{d:'M202,64 L202,80',arrow:true}],
+text:[{x:2,y:22,l:'RK',w:700},{x:76,y:22,l:'RK′',w:700},{x:156,y:22,l:'RK″',w:700},{x:240,y:22,l:'DH ratchet: new DH output'},{x:240,y:34,l:'mixed in on reply ⇒ PCS'},{x:14,y:60,l:'CK0',w:700},{x:100,y:60,l:'CK1',w:700},{x:180,y:60,l:'CK2',w:700},{x:240,y:60,l:'KDF(CK) → (MK, next CK)'},{x:240,y:72,l:'delete MK after use ⇒ FS'},{x:30,y:88,l:'MK0',w:700},{x:110,y:88,l:'MK1',w:700},{x:190,y:88,l:'MK2',w:700}]});
+fsm('tesla',{states:[],fs:11,lines:[{d:'M10,40 L340,40',arrow:true},{d:'M20,34 L20,46 M110,34 L110,46 M200,34 L200,46 M290,34 L290,46'},{d:'M65,52 Q110,74 155,52',arrow:true,dash:true},{d:'M155,30 Q200,8 245,30',arrow:true,dash:true}],
+text:[{x:65,y:33,l:'sub-frame i',a:'middle'},{x:155,y:33,l:'i+1',a:'middle'},{x:245,y:33,l:'i+2',a:'middle'},{x:65,y:62,l:'data<tspan font-size="8">i</tspan> + tag(K<tspan font-size="8">i</tspan>)',a:'middle'},{x:155,y:84,l:'disclose K<tspan font-size="8">i</tspan> ⇒ verify tag<tspan font-size="8">i</tspan>',a:'middle'},{x:245,y:12,l:'disclose K<tspan font-size="8">i+1</tspan>',a:'middle'},{x:300,y:58,l:'GST',a:'start'},{x:300,y:70,l:'30 s each',a:'start'}]});
+</script>

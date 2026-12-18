@@ -1,0 +1,76 @@
+<div class="page">
+<div class="ph"><div><span class="t">TTM4138 Wireless Network Security — exam sheet</span><span class="s">Mon 21 Dec 2026, 09–13, 4 h written · calculator · own handwriting</span></div><div class="n">1 / 20</div></div>
+<div class="cols">
+<h3><span class="u">Index</span></h3>
+<table class="t sm">
+<tr><td>1</td><td>index · exam method · notation · templates · abbreviations</td></tr>
+<tr><td>2</td><td>radio: dB/dBm, FSPL, powers, modulation, OFDM/DSSS/FHSS, channels, handover, jamming</td></tr>
+<tr><td>3</td><td>security notions · attack vocabulary · adversary models · special with wireless</td></tr>
+<tr><td>4</td><td>crypto toolbox: AEAD, Ascon, nonces, KDF, RNG, FS/PCS, key periods</td></tr>
+<tr><td>5</td><td>DH, MODP, safe primes, hard problems, calculator toolkit</td></tr>
+<tr><td>6</td><td>IFF · challenge–response (lab S7 Fig. 1) · ZK/Schnorr · commitments</td></tr>
+<tr><td>7</td><td>802.11 frames/states · 802.1X/EAP/RADIUS · Personal vs Enterprise</td></tr>
+<tr><td>8</td><td>4-way handshake: key hierarchy, protocol (2025 Fig. 1), every value</td></tr>
+<tr><td>9</td><td>4WHS analysis: 5 properties, offline attack, KRACK, what-ifs</td></tr>
+<tr><td>10</td><td>FSM theory · 8-step method · ARQ · nested switch in C</td></tr>
+<tr><td>11</td><td>FSMs of the 4WHS (2025 Q8–Q10) + lab FSMs</td></tr>
+<tr><td>12</td><td>SAE/Dragonfly: MP-SAE + EC-SAE (lab Fig. 4/5), correctness</td></tr>
+<tr><td>13</td><td>SAE analysis · validation · Dragonblood · WPA2 vs WPA3 · SAE FSMs</td></tr>
+<tr><td>14</td><td><b>★ ECC Dragonfly variant – full diagram, every value</b></td></tr>
+<tr><td>15</td><td>★ EC maths · correctness · toy-curve run with numbers · P-256</td></tr>
+<tr><td>16</td><td>★ ECC variant Q&amp;A bank (E1–E18) + its FSMs</td></tr>
+<tr><td>17</td><td>EXAM 2025 – complete solution Q1–Q17</td></tr>
+<tr><td>18</td><td>4G: identities, EPS-AKA, resync, weaknesses, 5G-AKA</td></tr>
+<tr><td>19</td><td>5G: SUCI/ECIES, NSA vs SA, IMSI catchers, Oslo case, linking</td></tr>
+<tr><td>20</td><td>essays (Signal Double Ratchet, Galileo OSNMA) · lab S1–S10</td></tr>
+</table>
+<h3><span class="u">The exam (structure "similar to 2025")</span></h3>
+<table class="t">
+<tr><th>part</th><th>weight</th><th>type</th><th>time</th></tr>
+<tr><td>I Misc.</td><td>35 % (7×5 %)</td><td>short "explain why", 2–5 sentences + number</td><td>≈ 80 min</td></tr>
+<tr><td>II Known protocol</td><td>40 %</td><td>lab protocol (2025: 4WHS) – FSMs, analysis</td><td>≈ 95 min</td></tr>
+<tr><td>III Variation</td><td>25 %</td><td>new variant (2025: Dragonfly MODP; <b>2026: EC?</b>)</td><td>≈ 55 min</td></tr>
+</table>
+<p class="sm">≈ 2.4 min per %. Prof: no rote recall, values <b>explanations, analyses, evaluations</b>. Legible handwriting! Partial credit for reasoning ⇒ always write the reasoning. English or Norwegian.</p>
+<h3><span class="u">Notation (lab / exam figures)</span></h3>
+<table class="t">
+<tr><td>x ∈<sub>R</sub> X</td><td>x chosen uniformly at random from X (fresh)</td></tr>
+<tr><td><span class="tl">x</span> (tilde)</td><td>value as received from channel – untrusted until checked</td></tr>
+<tr><td>(a, b)</td><td>plain message, NO protection</td></tr>
+<tr><td>⟨a, [x]⟩<sub>K</sub></td><td>Ascon AEAD under K: a = associated data (clear, authenticated), x encrypted + authenticated. ⟨a, [.]⟩<sub>K</sub> = tag only, nothing encrypted</td></tr>
+<tr><td>Check <span class="tl">m</span></td><td>parse, syntax, type/number, sender id, expected in this state, decrypt, verify tag BEFORE use</td></tr>
+<tr><td>Verify (a =<sup>?</sup> b)</td><td>logical predicate: true → go on, false → stop (real world: Fail state + error)</td></tr>
+<tr><td>Assert …</td><td>security claim the role may make here</td></tr>
+<tr><td>prf(K, …)</td><td>keyed pseudo-random fn (lab: Ascon-prf) → key / confirm</td></tr>
+<tr><td>a ‖ b, ⊕</td><td>concatenation, XOR</td></tr>
+<tr><td>{x}<sub>K</sub> / [x]<sub>K</sub></td><td>(L2 slides) integrity protected / encrypted</td></tr>
+</table>
+<h3><span class="u">Answer templates</span></h3>
+<p><b>"Explain X":</b> (1) definition in 1 sentence → (2) mechanism / WHY (formula, cause) → (3) number/example from course → (4) security consequence. Write abbreviation in full first time.</p>
+<p><b>"Show correctness":</b> assume honest run x̃ = x → expand both sides with exponent/point rules → k<sub>A</sub> = k<sub>B</sub> → same prf inputs ⇒ confirms/tags verify ⇒ same PMK.</p>
+<p><b>"Show Malice can't do offline attack":</b> (1) list transcript she has → (2) guess pw ⇒ what she can compute → (3) what she needs to TEST the guess → (4) that needs DLP/CDH/DDH or an unseen random value → infeasible → (5) more runs don't help (independent randomness) → (6) only online: 1 guess per run, rate-limit.</p>
+<p><b>"Why can't Malice modify m<sub>i</sub>?":</b> m<sub>i</sub>'s values feed key derivation / prf transcript → changed value ⇒ different key or transcript ⇒ next tag/confirm fails ⇒ detected. (Look for fields NOT covered!)</p>
+<p><b>"What if v constant / reused / leaked?":</b> follow v through every formula → which outputs become equal across runs, predictable or computable → which claim breaks (freshness, liveness, secrecy, FS, unlinkability) → name the attack (replay, preplay, keystream reuse, linking).</p>
+<p><b>FSM question:</b> two separate graphs, states = "waiting for …", <b>event [guard] / action</b> on every arrow, start arrow, double-circle Success/Fail, timers + retry counter k, drop self-loops, legend with external/internal events; trace lost m1..m4.</p>
+<p><b>"Compare A and B":</b> table rows = property (auth, freshness, FS, offline attack, insider, DoS, cost) × A, B; then one-sentence conclusion.</p>
+<h3><span class="u">Universal protocol analysis (11 questions)</span></h3>
+<ol class="sm">
+<li>Draw it (roles, secrets, messages, tildes).</li>
+<li>Goals – what can each side assert at the end (who / when / same key)?</li>
+<li>Correctness by algebra.</li>
+<li>Freshness: nonce constant / short (birthday 2<sup>n/2</sup>) / predictable (preplay)?</li>
+<li>Passive: what leaks? offline password test? FS if long-term key leaks?</li>
+<li>Active: modify, replay, reflect, reorder, MitM, downgrade, DoS on unprotected msgs.</li>
+<li>Insider (legit co-user who knows PSK).</li>
+<li>Validation of received values (range, group, id, number, ≠ own commit).</li>
+<li>Loss / duplicates / retransmit: deadlock? once-only action repeated (KRACK)?</li>
+<li>FSMs for both roles.</li>
+<li>What does the abstract model omit (replay counter, timing, state, clock, pw encoding)?</li>
+</ol>
+<div class="box"><b>Course's big lesson:</b> "A proof only covers what its model includes." KRACK (key installation), Dragonblood (pw encoding, timing, downgrade), Signal 2026 attacks (stored state), OSNMA (the clock) – all broke OUTSIDE the proved model. Abstract protocol = one ideal run; real-world protocol = FSMs, errors, timers, encodings, negotiation.</div>
+<h3><span class="u">Exam verbs</span></h3>
+<p class="sm"><b>Define</b> exact, 1–2 sent. · <b>Explain</b> mechanism + cause → consequence ("because … therefore") · <b>Show</b> assumptions → algebra → conclusion · <b>Draw</b> complete figure + legend · <b>Compare</b> same criteria both + conclusion · <b>Analyse</b> attacker model → attacks → which hold/fail + why → fix · <b>Evaluate</b> judgement with trade-offs and model limits.</p>
+<h3><span class="u">Abbreviations</span></h3>
+<p class="xs">AEAD auth. encryption w/ assoc. data · AKA auth. &amp; key agreement · AK anonymity key · AMF auth. mgmt field (4G) / access &amp; mobility mgmt fn (5G) · AP/STA access point/station · ARPF auth. credential repository &amp; processing fn · ARQ automatic repeat request · AUSF auth. server fn · AUTN/AUTS auth. token / resync token · BSS(ID) basic service set (id) · CCMP counter-mode CBC-MAC protocol · CDH/DDH/DLP comp./decisional DH, discrete log problem · CK/IK cipher/integrity key · CSPRNG crypto-secure PRNG · DSSS/FHSS direct-sequence / freq.-hopping spread spectrum · EAP(OL) extensible auth. protocol (over LAN) · ECIES EC integrated encryption scheme · EIRP equiv. isotropically radiated power · EKE encrypted key exchange · EPS evolved packet system · FS/PCS forward secrecy / post-compromise security · (E)FSM (extended) finite state machine · FSPL free-space path loss · GTK/GMK group temporal/master key · GUTI globally unique temporary id · H2E hash-to-element · HSS home subscriber server · IFF identify friend or foe · IMSI/IMEI intl. mobile subscriber/equipment id · KASME key access security mgmt entity · KCK/KEK/TK key confirmation/encryption/temporal key · KDF key derivation fn · KRACK key reinstallation attack · LAC location area code · MCC/MNC/MSIN mobile country/network code, subscr. id number · MIC message integrity code · MitM man-in-the-middle · MME mobility mgmt entity · MSK master session key · NAS/AS non-access/access stratum · NSA/SA non-standalone/standalone · OFDM orthogonal freq.-division multiplexing · OSNMA open service navigation message auth. · PAKE password-auth. key exchange · PBKDF2 password-based KDF 2 · PMF protected mgmt frames · PMK/PTK pairwise master/transient key · PN packet number · RADIUS remote auth. dial-in user service · RSN IE robust security network info element · RSSI received signal strength indicator · SAE simultaneous auth. of equals · SEAF security anchor fn · SIDF subscr. id de-concealing fn · SQN sequence number · SSID network name · SUCI/SUPI subscr. concealed/permanent id · TESLA timed efficient stream loss-tolerant auth. · TRNG true RNG · UDM unified data mgmt · UE user equipment</p>
+</div>
+</div>

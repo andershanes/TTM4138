@@ -1,0 +1,71 @@
+<div class="page">
+<div class="ph"><div><span class="t">Radio physics: dB, path loss, modulation, spread spectrum</span><span class="s">L1, L2 s3–9, lab S1/S6/S10</span></div><div class="n">2 / 20</div></div>
+<div class="cols">
+<h3><span class="u">History (L1): Maskelyne 1903</span></h3>
+<p>Marconi's "secure, tuned" wireless telegraph demo at the Royal Institution: Nevil Maskelyne (hired by Eastern Telegraph cable co.) injected "Rats" + a mocking poem in Morse; had earlier built a 50 m mast in Cornwall to eavesdrop. ⇒ the two basic wireless threats: <b>passive interception</b> by anyone with an antenna + <b>active injection</b> indistinguishable from legit traffic.</p>
+<h3><span class="u">Waves, bands</span></h3>
+<p><b>c = λ·f</b>, c = 3·10<sup>8</sup> m/s. 2.4 GHz → λ ≈ 12.5 cm; 5 GHz → 6 cm; 6 GHz → 5 cm. Antenna size ∝ λ (λ/2 dipole at 2.4 GHz ≈ 6 cm; ESP32-C6: printed λ/4 meandered inverted-F antenna, MIFA).</p>
+<p><b>Baseband</b> = info signal around 0 Hz; modulated up onto a <b>carrier</b> frequency (carrier band). Higher f ⇒ more loss, less wall penetration (plasterboard few dB, concrete &gt;10 dB), but more bandwidth available.</p>
+<h3><span class="u">Decibels</span></h3>
+<table class="t">
+<tr><td><b>dB</b></td><td>ratio: 10·log<sub>10</sub>(P<sub>1</sub>/P<sub>2</sub>). +3 dB ≈ ×2, +6 ≈ ×4, +10 = ×10, +20 = ×100, −3 = ½, −10 = 1/10</td></tr>
+<tr><td><b>dBm</b></td><td>absolute vs 1 mW: P[dBm] = 10·log<sub>10</sub>(P / 1 mW). 0 dBm = 1 mW, 10 = 10 mW, 20 = 100 mW, 30 = 1 W, 40 = 10 W, 46 ≈ 40 W, −30 = 1 µW, −60 = 1 nW, −90 = 1 pW</td></tr>
+<tr><td><b>dBi</b></td><td>antenna gain relative to isotropic antenna (radiates equally in all directions)</td></tr>
+<tr><td><b>EIRP</b></td><td>= P<sub>t</sub> + G<sub>t</sub> (what regulators limit; EU Wi-Fi 2.4 GHz ≤ 20 dBm = 100 mW)</td></tr>
+<tr><td>link budget</td><td>P<sub>r</sub>[dBm] = P<sub>t</sub> + G<sub>t</sub> + G<sub>r</sub> − FSPL − other losses</td></tr>
+</table>
+<p class="sm">dB arithmetic: add dB = multiply ratios. dBm + dB = dBm. dBm − dBm = dB. Never add two dBm values (convert to mW first: 10 dBm + 10 dBm = 20 mW = 13 dBm).</p>
+<h3><span class="u">Free-space path loss (FSPL)</span></h3>
+<div class="box">Friis: <b>P<sub>r</sub> = P<sub>t</sub>·G<sub>t</sub>·G<sub>r</sub>·(λ / 4πd)²</b>. Power density S = P<sub>t</sub> / (4πd²) ∝ 1/d² (sphere area 4πd²) = <b>inverse-square law</b>.<br>
+FSPL = (4πd/λ)² = (4πdf/c)²<br>
+<b>FSPL[dB] = 20·log<sub>10</sub>(d) + 20·log<sub>10</sub>(f) − 147.55</b> (d in m, f in Hz)<br>
+= 20 log d<sub>km</sub> + 20 log f<sub>MHz</sub> + 32.44<br>
+≈ 40 dB at 1 m, 2.4 GHz · ≈ 46 dB at 1 m, 5 GHz<br>
+×2 distance → +6 dB loss (¼ power) · ×10 distance → +20 dB (1/100)</div>
+<p><span class="off">2025 Q1</span> "−6 dB per doubling of distance" = inverse-square law in dB: power spreads over sphere 4πd², P ∝ 1/d²; doubling d ⇒ area ×4 ⇒ ¼ power ⇒ 10·log(¼) = −6.02 dB (= 20·log 2). Also doubling f ⇒ +6 dB loss (smaller effective antenna aperture λ²/4π).</p>
+<h4>Worked calculations</h4>
+<p class="sm">Rx at 50 m, 2.4 GHz, P<sub>t</sub> = 20 dBm, isotropic: FSPL = 40 + 20·log 50 = 40 + 34 = 74 dB ⇒ P<sub>r</sub> = 20 − 74 = −54 dBm (far above noise ≈ −101 dBm).<br>
+100 m: 80 dB · 1 km: 100 dB ⇒ −80 dBm.<br>
+Distance for loss L (2.4 GHz): d = 10<sup>(L − 40)/20</sup> m.<br>
+Attacker antenna gain G dB ⇒ range × 10<sup>G/20</sup>: 24 dBi ⇒ 10<sup>1.2</sup> ≈ 16× (−54 dBm at 50 m now at 800 m); +6 dB ⇒ 2×; +20 dB ⇒ 10×.</p>
+<p><b>Security point:</b> network "perimeter" is set by the ATTACKER's antenna, not your walls. Directional antenna ⇒ eavesdrop / inject from far away, undetected.</p>
+<h3><span class="u">Typical powers</span></h3>
+<table class="t">
+<tr><td>5G/4G macro base station</td><td>40–46 dBm (10–40 W) per carrier/sector + 15–18 dBi antenna ⇒ EIRP ~60 dBm</td></tr>
+<tr><td>smartphone</td><td>≤ 23 dBm (200 mW)</td></tr>
+<tr><td>Wi-Fi AP / laptop</td><td>≤ 20 dBm (100 mW) EIRP</td></tr>
+<tr><td>Bluetooth class 2</td><td>4 dBm (2.5 mW)</td></tr>
+<tr><td>received Wi-Fi</td><td>−30 dBm (close) … −90 dBm (edge)</td></tr>
+<tr><td>thermal noise 20 MHz</td><td>≈ −101 dBm (−174 dBm/Hz + 10 log 20·10<sup>6</sup> = +73)</td></tr>
+<tr><td>GNSS signal on ground</td><td>≈ −130 dBm (below noise!) ⇒ easy to jam/spoof</td></tr>
+</table>
+<p><b>RSSI</b> (Received Signal Strength Indicator): receiver's vendor-specific measure, usually dBm. Mobile: UE measures (RSRP) and reports ⇒ network decides handover. Lab S6: walk apart until RSSI hits noise floor ⇒ frame loss.</p>
+<h3><span class="u">Modulation, baud vs bit rate</span></h3>
+<p>Symbol from a constellation of M points carries log<sub>2</sub>M bits: BPSK 1, QPSK 2, 16-QAM 4, 64-QAM 6, 256-QAM 8, 1024-QAM 10 (802.11ax), 4096-QAM 12 (Wi-Fi 7).</p>
+<p><b>Baud rate</b> = symbols/s (≈ 1 per Hz of bandwidth). <b>Bit rate</b> = baud × log<sub>2</sub>M × code rate R (FEC = forward error correction). Fixed bandwidth ⇒ more speed needs denser constellation ⇒ needs higher SNR ⇒ rate falls with distance (rate adaptation).</p>
+<p class="sm">802.11a/g 54 Mbit/s: 48 data subcarriers × 6 bit (64-QAM) × ¾ / 4 µs symbol = 216 bit / 4 µs = 54 Mbit/s. 64-QAM: bit rate = 6 × baud (before coding).</p>
+<h3><span class="u">Spread spectrum vs OFDM</span></h3>
+<table class="t">
+<tr><th></th><th>how</th><th>property</th></tr>
+<tr><td><b>DSSS</b> (802.11b)</td><td>each bit × 11-chip Barker code (1–2 Mbit/s), CCK 5.5/11 Mbit/s</td><td>processing gain 10 log 11 ≈ 10.4 dB; robust vs narrowband interference; slow ≤ 11 Mbit/s in 20 MHz</td></tr>
+<tr><td><b>FHSS</b> (Bluetooth)</td><td>79 × 1 MHz channels, 1600 hops/s, pseudo-random pattern</td><td>jammer without pattern hits only some hops; military anti-jam / low probability of intercept origin</td></tr>
+<tr><td><b>OFDM</b> (a/g/n/ac/ax, 4G, 5G)</td><td>many narrow subcarriers, spacing = 1/T<sub>symbol</sub> ⇒ orthogonal, may overlap; 802.11a/g: 64 × 312.5 kHz (48 data + 4 pilot) + guard interval</td><td>high rate, handles multipath (long symbols); fragile when many subcarriers hit</td></tr>
+</table>
+<svg class="fsm" id="ofdm" viewBox="0 0 330 70" style="height:62px"></svg>
+<div class="cap xs">OFDM: each subcarrier's peak sits on the zeros of its neighbours (orthogonal) · DSSS: one wide spread signal</div>
+<h3><span class="u">Lab S10 jamming (USRP B210)</span></h3>
+<p>Wide-band noise (~15 MHz) into a 20 MHz 2.4 GHz channel, ESP32-C6 AP, NUC as STA + jammer control, UDP echo/iperf throughput. <b>OFDM:</b> much higher throughput clean, collapses abruptly once many subcarriers corrupted (FEC can't repair). <b>DSSS:</b> slow but degrades gracefully (spreading redundancy); can't reject wideband noise fully. ⇒ speed vs robustness. Jamming = availability attack; no cryptography can stop it. Radio noise: thermal, other Wi-Fi/BT/microwave (2.4 GHz ISM), deliberate interference.</p>
+<h3><span class="u">Wi-Fi channels &amp; discovery</span></h3>
+<p>2.4 GHz: 2.400–2.4835 GHz, ch. 1–13 (EU) centres 5 MHz apart, 20 MHz wide ⇒ non-overlapping only <b>1, 6, 11</b> (EU 1, 5, 9, 13). 5 GHz: many 20 MHz channels, bond 40/80/160. 6 GHz (Wi-Fi 6E/7) up to 320 MHz.</p>
+<svg class="fsm" id="chan" viewBox="0 0 330 62" style="height:58px"></svg>
+<p><span class="off">2025 Q3</span> Which channel(s) for beacons? AP is configured to ONE preset channel and beacons only there (≈ every 102.4 ms = 100 TU) ⇒ STA doesn't know which ⇒ must <b>scan all channels</b> (passive: dwell + listen; active: send probe request per channel – privacy leak).</p>
+<h3><span class="u">Handover</span></h3>
+<p><span class="off">2025 Q2</span> Who initiates handover? UE measures signal strength and reports to the source base station; the <b>network (source BS, possibly with core)</b> decides and initiates handover to target cell (keys made available there). = network-controlled, mobile-assisted. Contrast Wi-Fi: STA decides itself (roam: re-associate/authenticate). Idle mode (mobile): UE itself (re)selects cell by C1/C2 ⇒ basis of IMSI-catcher attraction (p. 19).</p>
+<h3><span class="u">Battery (lab S1)</span></h3>
+<p class="sm">I<sub>avg</sub> = Σ I<sub>state</sub> × time fraction. e.g. TX 300 mA 1 %, RX 80 mA 4 %, sleep 0.01 mA 95 % ⇒ 3 + 3.2 + 0.01 ≈ 6.2 mA ⇒ 2000 mAh / 6.2 mA ≈ 320 h. Every handshake / retransmission / crypto op costs energy ⇒ IoT prefers lightweight (Ascon, EC), few messages; DoS can drain batteries.</p>
+</div>
+</div>
+<script>
+fsm('ofdm',{states:[],fs:10,lines:(()=>{let L=[{d:'M5,58 L325,58',arrow:true}];for(let i=0;i<7;i++){const c=30+i*22;L.push({d:`M${c-22},58 Q${c-11},58 ${c-6},40 Q${c},8 ${c+6},40 Q${c+11},58 ${c+22},58`});}L.push({d:'M215,40 L320,40',sw:1});L.push({d:'M215,40 L215,58 M320,40 L320,58',sw:1});return L;})(),text:[{x:12,y:12,l:'OFDM subcarriers (spacing 1/T)'},{x:225,y:35,l:'DSSS: one wide signal'},{x:300,y:69,l:'f'}]});
+fsm('chan',{states:[],fs:10,lines:(()=>{let L=[{d:'M5,50 L325,50',arrow:true}];for(let ch=1;ch<=13;ch++){const c=20+(ch-1)*20;const big=[1,6,11].includes(ch);L.push({d:`M${c-40},50 Q${c},${big?-2:20} ${c+40},50`,dash:!big,sw:big?1.6:0.8});}return L;})(),text:(()=>{let T=[];for(let ch=1;ch<=13;ch++){T.push({x:20+(ch-1)*20,y:60,l:String(ch),a:'middle',w:[1,6,11].includes(ch)?700:400});}T.push({x:150,y:10,l:'2.4 GHz: 1, 6, 11 do not overlap',a:'middle'});return T;})()});
+</script>

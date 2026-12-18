@@ -1,0 +1,65 @@
+<div class="page">
+<div class="ph"><div><span class="t">Mobile: identities, EPS-AKA (4G), resync, weaknesses, 5G-AKA</span><span class="s">L2 s20–21, L3, L9 s18–23</span></div><div class="n">18 / 20</div></div>
+<div class="full">
+<h3 style="margin-top:1px"><span class="u">EPS-AKA (4G) – L2 s20</span></h3>
+<div class="proto" style="--pc:1.25fr 118px .75fr 132px 1.15fr;row-gap:1px">
+ <div class="L hd">UE / USIM (IMSI, K)</div><div></div><div class="R hd c">MME (serving net, via eNB)</div><div></div><div class="R hd">HSS/AuC (home: IMSI, K)</div>
+ <div class="L">attach / tracking-area update</div><div class="M" data-d="r" data-l="IMSI or GUTI"></div><div class="R c"></div><div class="M" data-d="r" data-l="IMSI, SNid"></div><div class="R">RAND fresh; SQN++; MAC = f1(K,SQN,RAND,AMF); AK = f5(K,RAND); AUTN = SQN⊕AK ‖ AMF ‖ MAC; XRES = f2; CK = f3, IK = f4</div>
+ <div class="L"></div><div></div><div class="R c">store XRES, K<sub>ASME</sub></div><div class="M" data-d="l" data-l="AV" data-l2="RAND, AUTN, XRES, K<sub>ASME</sub>"></div><div class="R">K<sub>ASME</sub> = KDF(CK, IK, SNid, SQN⊕AK)</div>
+ <div class="L">AK = f5(K,RAND) ⇒ SQN = (SQN⊕AK)⊕AK; MAC = f1(…)? ⇒ network authentic; SQN fresh (in window)? ⇒ not replay (else AUTS)</div><div class="M" data-d="l" data-l="RAND, AUTN"></div><div class="R c"></div><div></div><div></div>
+ <div class="L">RES = f2(K,RAND); CK, IK ⇒ K<sub>ASME</sub></div><div class="M" data-d="r" data-l="RES"></div><div class="R c"><b>RES =<sup>?</sup> XRES</b> ⇒ UE authentic</div><div></div><div></div>
+ <div class="L">verify, start NAS security</div><div class="M" data-d="l" data-l="NAS SMC" data-l2="{alg}<sub>K<sub>NASint</sub></sub>"></div><div class="R c">K<sub>NAS</sub> from K<sub>ASME</sub></div><div></div><div></div>
+ <div class="L">K<sub>eNB</sub> from K<sub>ASME</sub></div><div class="M" data-d="r" data-l="SMC complete" data-l2="{ }<sub>K<sub>NAS</sub></sub>"></div><div class="R c">K<sub>eNB</sub> → eNB; AS SMC (RRC/UP keys)</div><div></div><div class="R xs">{.} integrity · [.] encryption · slide names K<sub>M</sub> = K<sub>ASME</sub>, K<sub>B</sub> = K<sub>eNB</sub>; data [ ]<sub>K<sub>UP</sub></sub> (no UP integrity in 4G)</div>
+</div>
+<h3 style="margin-top:1px"><span class="u">5G-AKA (L3 s32)</span></h3>
+<div class="proto" style="--pc:1fr 90px .8fr 100px 1fr 106px 1fr;row-gap:1px;font-size:.95em">
+ <div class="L hd">UE (USIM: K)</div><div></div><div class="R hd c">SEAF (serving)</div><div></div><div class="R hd c">AUSF (home)</div><div></div><div class="R hd">UDM/ARPF/SIDF (home, K)</div>
+ <div class="L">SUCI (or 5G-GUTI)</div><div class="M" data-d="r" data-l="SUCI"></div><div class="R c xs">+ SN name</div><div class="M" data-d="r" data-l="SUCI, SNname"></div><div class="R c"></div><div class="M" data-d="r" data-l="SUCI, SNname"></div><div class="R">SIDF: SUCI → SUPI; 5G HE AV: RAND, AUTN, XRES*, K<sub>AUSF</sub></div>
+ <div class="L"></div><div></div><div class="R c"></div><div></div><div class="R c xs">keep XRES*, SUPI; HXRES* = SHA-256(RAND‖XRES*)</div><div class="M" data-d="l" data-l="HE AV" data-l2="+ SUPI"></div><div class="R"></div>
+ <div class="L">verify AUTN (MAC, SQN) as 4G; RES* (bound to SN name)</div><div class="M" data-d="l" data-l="RAND, AUTN"></div><div class="R c xs">keep HXRES*</div><div class="M" data-d="l" data-l="RAND,AUTN,HXRES*"></div><div class="R"></div><div></div><div></div>
+ <div class="L"></div><div class="M" data-d="r" data-l="RES*"></div><div class="R c xs">HRES* = H(RAND‖RES*) =<sup>?</sup> HXRES* (local)</div><div class="M" data-d="r" data-l="RES*"></div><div class="R c"><b>RES* =<sup>?</sup> XRES*</b> (HOME decides)</div><div></div><div></div>
+ <div class="L">K<sub>SEAF</sub> derived locally</div><div></div><div class="R c xs">only now gets SUPI</div><div class="M" data-d="l" data-l="result" data-l2="SUPI, K<sub>SEAF</sub>"></div><div class="R"></div><div></div><div></div>
+</div>
+</div>
+<div class="cols">
+<h3><span class="u">Requirements &amp; root of trust (L9 s19)</span></h3>
+<p class="sm">(1) Access control: identify subscription (billing). (2) Confidentiality + integrity of voice, data, signalling on radio link. (3) Privacy: no identify / link / locate. (4) Usability. <b>Root of trust:</b> long-term K (128/256 bit) in tamper-resistant (U)SIM (K never leaves; also eSIM/iSIM) and in home HSS/AuC (4G) / UDM/ARPF (5G). All AKAs = symmetric challenge–response SIM ↔ home, relayed by a (maybe foreign) serving network.</p>
+<table class="t sm">
+<tr><td>2G GSM</td><td>one-way (only subscriber authenticated) + weak A5 ciphers ⇒ false BS = full MitM</td></tr>
+<tr><td>3G UMTS</td><td>+ network authentication (AUTN with SQN), integrity of signalling</td></tr>
+<tr><td>4G LTE</td><td>+ key hierarchy bound to serving network (K<sub>ASME</sub>)</td></tr>
+<tr><td>5G</td><td>+ home control, SUPI concealment (SUCI), UP integrity</td></tr>
+</table>
+<h3><span class="u">Identities</span></h3>
+<p class="sm"><b>IMSI</b> (≤ 15 digits) = MCC (3, country; 242 = Norway) ‖ MNC (2–3, operator) ‖ MSIN (≤ 10, subscriber). Identifies subscription – not device (IMEI) or phone number (MSISDN). <b>TMSI</b> (2G/3G) / <b>GUTI</b> (4G): temporary id assigned over encrypted link; IMSI only on first attach, network lost mapping, roaming – or when ASKED (Identity Request, unauthenticated!). <b>5G:</b> SUPI (permanent, contains IMSI, never in clear), SUCI (encrypted), 5G-GUTI (must be refreshed).</p>
+<h3><span class="u">EPS-AKA functions (diagram above)</span></h3>
+<table class="t sm">
+<tr><td>MAC = f1(K, SQN, RAND, AMF)</td><td>network's authenticity seal</td></tr>
+<tr><td>XRES = f2(K, RAND)</td><td>expected response (UE: RES)</td></tr>
+<tr><td>CK = f3(K, RAND), IK = f4(K, RAND)</td><td>cipher / integrity keys</td></tr>
+<tr><td>AK = f5(K, RAND)</td><td>anonymity key (hides SQN)</td></tr>
+<tr><td>AUTN = (SQN ⊕ AK) ‖ AMF ‖ MAC</td><td>hidden counter + control field + seal</td></tr>
+</table>
+<p class="sm"><b>UE side:</b> AK = f5(K, RAND) ⇒ unmask SQN; verify MAC = f1(…) ⇒ network authentic (has K); SQN fresh (&gt; last accepted, within window) ⇒ not a replay; RES = f2(K, RAND); derive CK, IK, K<sub>ASME</sub>. MME: RES = XRES ⇒ subscriber authentic. <b>SQN gives the network's freshness WITHOUT a challenge from the UE</b> (one message saved; implicit challenge).</p>
+<h3><span class="u">Resynchronisation (L2 s21)</span></h3>
+<div class="proto" style="--pc:1fr 56px .8fr 56px 1fr;font-size:.92em">
+ <div class="L hd">USIM</div><div></div><div class="R hd c">visited network</div><div></div><div class="R hd">AuC/HSS</div>
+ <div class="L">SQN check fails</div><div class="M" data-d="l" data-l="RAND, AUTN"></div><div class="R"></div><div></div><div></div>
+ <div class="L">AUTS = (SQN<sub>MS</sub> ⊕ AK*) ‖ MAC-S</div><div class="M" data-d="r" data-l="AUTS"></div><div class="R c xs">sync failure</div><div class="M" data-d="r" data-l="RAND, AUTS"></div><div class="R">check MAC-S, reset SQN</div>
+ <div class="L"></div><div></div><div class="R"></div><div class="M" data-d="l" data-l="fresh AVs"></div><div class="R"></div>
+</div>
+<p class="sm">AK* = f5*(K, RAND), MAC-S = f1*(K, SQN<sub>MS</sub>, RAND, AMF). AUTS not interchangeable with AUTN because f1*, f5* ≠ f1, f5.</p>
+<h3><span class="u">4G weaknesses</span></h3>
+<ul class="sm">
+<li>IMSI can be requested in clear (Identity Request) ⇒ IMSI catchers.</li>
+<li>Serving network receives XRES and K<sub>ASME</sub> ⇒ home must trust visited network's report (roaming billing fraud).</li>
+<li>User plane encrypted but NOT integrity protected ⇒ <b>aLTEr</b> attack: bit-flip encrypted DNS packets ⇒ redirect traffic.</li>
+<li>Paging occasion derived from IMSI ⇒ passive observer learns ~10 bits of IMSI.</li>
+<li>GUTI refresh optional ⇒ same GUTI for days.</li>
+<li>Unprotected pre-authentication messages (attach/TAU reject) ⇒ downgrade, DoS.</li>
+</ul>
+<h3><span class="u">5G-AKA: why (diagram above)</span></h3>
+<p class="sm"><b>Why (increased home control):</b> 4G: home gave XRES to visited network and trusted its report ⇒ billing fraud by dishonest roaming partner. 5G: home verifies RES* itself; releases SUPI + K<sub>SEAF</sub> only after success; HXRES* lets serving network reject wrong answers locally without being able to fake success. XRES* and keys bound to serving network name ⇒ no cross-network reuse. Also EAP-AKA′ alternative.</p>
+<p class="xs">UE user equipment · SEAF security anchor fn (in AMF) · AUSF auth. server fn (home "judge") · UDM/ARPF unified data mgmt / auth. credential repository &amp; processing fn (holds K) · SIDF subscr. id de-concealing fn · AMF/SMF/UPF access &amp; mobility / session mgmt / user plane fn · AS/NAS access / non-access stratum.</p>
+</div>
+</div>

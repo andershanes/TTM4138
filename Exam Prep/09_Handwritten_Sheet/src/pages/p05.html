@@ -1,0 +1,71 @@
+<div class="page">
+<div class="ph"><div><span class="t">Diffie–Hellman, MODP groups, safe primes, hard problems</span><span class="s">L5.1, lab S9, 2025 Q12–13</span></div><div class="n">5 / 20</div></div>
+<div class="cols">
+<h3><span class="u">Basic Diffie–Hellman</span></h3>
+<div class="proto" style="--pc:1fr 70px 1fr">
+ <div class="L hd">A</div><div></div><div class="R hd">B</div>
+ <div class="sp sm">public: prime p, generator g of subgroup of prime order q</div>
+ <div class="L">a ∈<sub>R</sub> Z<sub>q</sub>, X = g<sup>a</sup> mod p</div><div class="M" data-d="r" data-l="X"></div><div class="R"></div>
+ <div class="L"></div><div class="M" data-d="l" data-l="Y"></div><div class="R">b ∈<sub>R</sub> Z<sub>q</sub>, Y = g<sup>b</sup> mod p</div>
+ <div class="L">K = Y<sup>a</sup> = g<sup>ab</sup></div><div></div><div class="R">K = X<sup>b</sup> = g<sup>ab</sup></div>
+</div>
+<p>Eavesdropper sees g<sup>a</sup>, g<sup>b</sup>; computing g<sup>ab</sup> = CDH problem.</p>
+<p class="sm"><b>Toy (calculator):</b> p = 23 (safe prime, q = 11), g = 2 (order 11: 2<sup>11</sup> = 2048 ≡ 1). a = 6: X = 2<sup>6</sup> = 64 mod 23 = 18. b = 7: Y = 2<sup>7</sup> = 128 mod 23 = 13. K<sub>A</sub> = 13<sup>6</sup> mod 23 = 6, K<sub>B</sub> = 18<sup>7</sup> mod 23 = 6 ✓</p>
+<h4>Unauthenticated DH ⇒ MitM</h4>
+<p class="sm">A —g<sup>a</sup>→ Malice —g<sup>m</sup>→ B ; A ←g<sup>m′</sup>— Malice ←g<sup>b</sup>— B. A shares g<sup>am′</sup> with Malice, B shares g<sup>bm</sup> with Malice; she relays/reads. Fix: authenticate the exchange – signatures, PSK, or a PASSWORD (= PAKE: SAE).</p>
+<p><b>Ephemeral</b> (fresh per session, deleted ⇒ FS) vs <b>static</b> (long-term) DH keys. ECIES in SUCI = ephemeral–static (UE ephemeral, home network static).</p>
+<h3><span class="u">MODP groups (integers mod p)</span></h3>
+<p>Z*<sub>p</sub> has order p−1 (even) ⇒ small subgroups exist. <b>Pohlig–Hellman:</b> DLP only as hard as in the largest prime-order subgroup ⇒ work in a prime-order-q subgroup; exponents live mod q because g<sup>q</sup> = 1.</p>
+<p><b>Safe prime p = 2q + 1</b> (q prime, = "Sophie Germain prime") ⇒ subgroups only of order 1, 2, q, 2q. Order-q subgroup = quadratic residues (squares); any square ≠ 1 generates it. Generator: pick h ∈ [2, p−2], g = h<sup>2</sup> mod p (= h<sup>(p−1)/q</sup>), g ≠ 1 ⇒ order q.</p>
+<p><b>Validate received y:</b> 1 &lt; y &lt; p−1 and y<sup>q</sup> ≡ 1 (mod p) ⇒ blocks small-subgroup confinement (y = p−1 = 22 has order 2 ⇒ shared key ∈ {1, 22}, attacker guesses it).</p>
+<p>Real SAE MODP ≥ 3072 bit (up to 8192). Lab toy safe prime p = 15116998319914373459 (64 bit) – far too short for real use.</p>
+<div class="box"><span class="off">2025 Q13</span> <b>Safe prime procedure</b> (official): (1) generate large random odd integer r; (2) if r is prime by probabilistic primality test ("likely prime", Miller–Rabin) set q = r, else back to (1); (3) if primality test on p = 2q + 1 is true accept p, else back to (1). (Speed-up: sieve small primes for both q and 2q+1 first.)<br>
+<b>Advantage:</b> order of the multiplicative group (p−1 = 2q) has a <b>large prime factor</b> ⇒ resists attacks like Pollard's p−1 algorithm (works when p−1 is smooth) and Pohlig–Hellman small-subgroup reduction; only trivial subgroups {1}, {1, p−1} besides q ⇒ validation trivial.</div>
+<h3><span class="u">Elliptic curves (short; more p. 15)</span></h3>
+<p>Points (x,y) on y² = x³ + ax + b over F<sub>p</sub> + point at infinity O; chord-and-tangent addition. "g<sup>x</sup>" ↔ "x·G"; "g<sup>a</sup>·g<sup>b</sup>" ↔ "A + B"; "g<sup>−m</sup>" ↔ "−m·G". NIST P-256: prime order n ⇒ no small subgroups, every point ≠ O generates. Still validate received points (on curve, ≠ O) ⇒ else invalid-curve attack. Curve25519: cofactor 8 ⇒ few low-order points (Signal PQXDH bug p. 20; SUCI profile A). Best EC attack generic (≈ √n), MODP has subexponential index calculus ⇒ 256-bit EC ≈ 3072-bit MODP.</p>
+<p><span class="off">2025 Q12</span> EC vs MODP: for similar security ECC gives (1) smaller key size, (2) faster computation, (3) shorter messages (+ less memory/energy – IoT/ESP32; fits in one frame).</p>
+<h3><span class="u">Hard problems</span></h3>
+<table class="t">
+<tr><td><b>DLP</b></td><td>given g<sup>x</sup> find x</td></tr>
+<tr><td><b>CDH</b></td><td>given g<sup>a</sup>, g<sup>b</sup> compute g<sup>ab</sup></td></tr>
+<tr><td><b>DDH</b></td><td>given g<sup>a</sup>, g<sup>b</sup>, z decide z = g<sup>ab</sup> or random</td></tr>
+</table>
+<p>Solve DLP ⇒ solve CDH ⇒ solve DDH. So DDH-hard = strongest assumption, DLP-hard = weakest. Offline-attack arguments: "testing a guess requires solving CDH (SAE) / DDH (2025 variant) / DLP to get r".</p>
+<h3><span class="u">Rules for proofs</span></h3>
+<p>(g<sup>a</sup>)<sup>b</sup> = g<sup>ab</sup> = (g<sup>b</sup>)<sup>a</sup> · g<sup>a</sup>·g<sup>b</sup> = g<sup>a+b</sup> · g<sup>−m</sup>·g<sup>m</sup> = 1 · exponents mod q (g<sup>q</sup> = 1)<br>
+a·(b·G) = (ab)·G · (r+m)·G − m·G = r·G · x̃ = x (honest run) → substitute → identical.</p>
+<h3><span class="u">Other DH attacks to name</span></h3>
+<ul class="sm">
+<li><b>Small-subgroup:</b> element of small order ⇒ key in tiny set, or leak secret mod small factors. Fix: safe prime + y<sup>q</sup> = 1, or prime-order curve.</li>
+<li><b>Invalid-curve:</b> point not on curve. Fix: on-curve check.</li>
+<li><b>Identity</b> (1 / O) ⇒ key = 1 / O for everyone. Fix: reject.</li>
+<li><b>Bad randomness:</b> constant/predictable exponent ⇒ no freshness, no FS (2019 exam: constant masks).</li>
+</ul>
+<h3><span class="u">Calculator toolkit</span></h3>
+<p><b>Square-and-multiply</b> 13<sup>6</sup> mod 23, 6 = 110<sub>2</sub>: 13<sup>1</sup> = 13; 13<sup>2</sup> = 169 − 161 = 8; 13<sup>4</sup> = 8<sup>2</sup> = 64 − 46 = 18; 13<sup>6</sup> = 13<sup>4</sup>·13<sup>2</sup> = 18·8 = 144 − 138 = 6 ✓</p>
+<p class="sm">x mod n = x − n·⌊x/n⌋ · inverse a<sup>−1</sup> mod q: extended Euclid or a<sup>q−2</sup> mod q (q prime) · g<sup>−m</sup> = (g<sup>m</sup>)<sup>−1</sup> = g<sup>q−m</sup>.</p>
+<p class="sm"><b>Subgroup test (p = 23, q = 11):</b> y = 18: 18<sup>11</sup> mod 23 = 1 ⇒ in order-11 subgroup ✓ · y = 22: (−1)<sup>11</sup> = 22 ≠ 1 ⇒ order 2 ✗ · y = 5: 5<sup>11</sup> mod 23 = 22 ≠ 1 ⇒ non-residue (order 22) ✗. Hash-to-group MODP: g = H(pw, A, B)<sup>(p−1)/q</sup> mod p, reject g = 1.</p>
+<h3><span class="u">Counting formulas</span></h3>
+<table class="t sm">
+<tr><td>birthday bound</td><td>n-bit random values repeat after ≈ 2<sup>n/2</sup> (32 bit → 65 536; 64 bit → 4·10<sup>9</sup>; 128 bit → 1.8·10<sup>19</sup>); P(coll) ≈ k²/2<sup>n+1</sup></td></tr>
+<tr><td>tag forgery</td><td>random n-bit tag accepted with prob 2<sup>−n</sup> per try (40-bit OSNMA tag 9.1·10<sup>−13</sup>; 64-bit SUCI MAC 5.4·10<sup>−20</sup>)</td></tr>
+<tr><td>brute-force key</td><td>2<sup>n</sup> worst, 2<sup>n−1</sup> average</td></tr>
+<tr><td>dictionary time</td><td>words / rate: 3.59·10<sup>6</sup> / 10<sup>4</sup> s<sup>−1</sup> ≈ 6 min</td></tr>
+<tr><td>password entropy</td><td>L·log<sub>2</sub>(alphabet): 8 lowercase = 37.6 bit; 8 of 94 chars = 52 bit; 4 words of 7776 = 51.7 bit</td></tr>
+<tr><td>generic DLP</td><td>baby-step giant-step / Pollard rho ≈ √q steps ⇒ q ≥ 256 bit for 128-bit security</td></tr>
+</table>
+<h4>Equivalent security (NIST)</h4>
+<table class="t sm"><tr><th>sym. bits</th><td>80</td><td>112</td><td>128</td><td>192</td><td>256</td></tr><tr><th>MODP p</th><td>1024</td><td>2048</td><td>3072</td><td>7680</td><td>15360</td></tr><tr><th>EC n</th><td>160</td><td>224</td><td>256 (P-256)</td><td>384</td><td>521</td></tr></table>
+<p class="sm"><b>Pollard p−1</b> (2025 Q13 word): succeeds when p−1 is smooth (only small prime factors). Same structure is what Pohlig–Hellman exploits for DLP. Safe prime: p−1 = 2q has huge prime factor q ⇒ neither works.</p>
+<h3><span class="u">Worked MODP toys (p = 23, q = 11)</span></h3>
+<table class="t xs">
+<tr><th>k</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td></tr>
+<tr><th>2<sup>k</sup></th><td>2</td><td>4</td><td>8</td><td>16</td><td>9</td><td>18</td><td>13</td><td>3</td><td>6</td><td>12</td><td><b>1</b></td></tr>
+<tr><th>5<sup>k</sup></th><td>5</td><td>2</td><td>10</td><td>4</td><td>20</td><td>8</td><td>17</td><td>16</td><td>11</td><td>9</td><td>22</td></tr>
+</table>
+<p class="sm">2 has order 11 (generates the 11 squares {1,2,3,4,6,8,9,12,13,16,18}); 5 has order 22 (generator of all Z*<sub>23</sub>, NOT of the subgroup); 22 = −1 has order 2. Orders possible: 1, 2, 11, 22 only ⇒ safe prime. 5² = 2 ⇒ squaring any generator gives a subgroup generator.</p>
+<p class="sm"><b>Inverse by extended Euclid</b> 7<sup>−1</sup> mod 11: 11 = 1·7 + 4; 7 = 1·4 + 3; 4 = 1·3 + 1 ⇒ 1 = 4 − 3 = 2·4 − 7 = 2·11 − 3·7 ⇒ 7<sup>−1</sup> = −3 ≡ <b>8</b> (check 7·8 = 56 = 5·11 + 1 ✓; Fermat: 7<sup>9</sup> mod 11 = 8 ✓). 13<sup>−1</sup> mod 23 = 16 (13·16 = 208 = 9·23 + 1).</p>
+<p class="sm"><b>Miller–Rabin (base 2):</b> n − 1 = 2<sup>s</sup>·d. n = 23: 22 = 2·11, 2<sup>11</sup> ≡ 1 ⇒ "probably prime". n = 21: 20 = 4·5, 2<sup>5</sup> = 11, 2<sup>10</sup> = 16 ≠ ±1 ⇒ <b>composite</b> (witness). Each round error ≤ 1/4 ⇒ 40 rounds ⇒ 2<sup>−80</sup>.</p>
+<p class="sm"><b>Small-subgroup attack demo:</b> Malice sends y = 22 (order 2) instead of g<sup>b</sup>: A computes K = 22<sup>a</sup> ∈ {1, 22} ⇒ Malice tries both; she learns a mod 2. With p − 1 smooth she repeats with elements of order 3, 5, 7 … and CRT ⇒ full a (Pohlig–Hellman). Check y<sup>q</sup> = 22<sup>11</sup> = 22 ≠ 1 ⇒ reject.</p>
+</div>
+</div>

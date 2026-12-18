@@ -1,0 +1,85 @@
+<div class="page">
+<div class="ph"><div><span class="t">FSM theory + the 8-step method (protocol → FSM → C)</span><span class="s">lab App. C, Fig. 6/7, S6–S9</span></div><div class="n">10 / 20</div></div>
+<div class="cols">
+<h3><span class="u">What and why</span></h3>
+<p>A protocol figure shows ONE perfect run. Radio loses, duplicates, delays frames; attackers inject/replay. Each role becomes a <b>finite state machine</b> that defines what to do for EVERY event in EVERY state. "The correct sequence of steps has direct great consequence for the security properties" (KRACK!). 2025: 30 of 40 points in Part II were FSMs.</p>
+<p class="sm">Lab construction process (S7): (1) understand abstract protocol (one ideal run, "if check fails – stop") → (2a) enhanced pseudocode per party (types, msg numbers, lengths, library fns, big integers) → (2b) FSM per role (messages, events, actions, error states) = the creative engineering → (3) structured C: enumerate states + events ⇒ nested switch. Not waterfall: back-and-forth. Crypto protocols are <b>stateful</b> (vs stateless request–response).</p>
+<h3><span class="u">Building blocks</span></h3>
+<table class="t">
+<tr><td><b>State</b></td><td>circle with a NAME only ("what am I waiting for?")</td></tr>
+<tr><td><b>Event</b></td><td>something happens: recv(m2), timeout, start</td></tr>
+<tr><td><b>Guard [ ]</b></td><td>Boolean condition choosing between arrows with same event</td></tr>
+<tr><td><b>Action</b></td><td>after "/": send, resend, drop, compute key, start timer, install</td></tr>
+<tr><td><b>Transition</b></td><td>arrow s → s′ (self-loop = stay)</td></tr>
+<tr><td><b>Start</b></td><td>black dot + arrow into Idle</td></tr>
+<tr><td><b>Terminal</b></td><td>double circle: Success/Done, Fail/Error</td></tr>
+</table>
+<p class="c"><b>(s) —— e [guard] / a ——→ (s′)</b> &nbsp; quadruple (S × E × A × S)<br>"in s, when e happens and guard holds: perform a, then enter s′"</p>
+<p><b>Mealy</b> (course) = action on the EDGE (transition-assigned); "nothing happens within a node"; natural for asynchronous protocols. <b>Moore</b> = output determined by state (state-assigned), for synchronous circuits; needs a state per action ⇒ more states. Equivalent expressive power.</p>
+<p><b>EFSM</b> (extended FSM): pure FSM: 3 retries = 3 extra states ⇒ state explosion. EFSM adds memory variables (state, retries k, timer, seq no., counter, nonces, keys, last_msg, installed flag). Still finite if domains finite. "When we write FSM we actually mean EFSM."</p>
+<h3><span class="u">Events</span></h3>
+<p><b>External:</b> frame received (valid / malformed / unexpected / bad tag / duplicate / replayed), assoc, user start. <b>Internal:</b> timer expired, retry limit reached, check result (classification), computation error, keys installed.</p>
+<p class="sm">Our lab: external RECEIVED_FRAME; internal START, TIMEOUT, <b>RX_OK</b>, <b>RX_DUP</b> (repeat of peer's previous msg), <b>RX_BADVAL</b> (authentic but stale/wrong value), <b>RX_INVALID</b> (bad tag, wrong sender/type/length).</p>
+<h4>Two drawing styles (both from the course)</h4>
+<table class="t sm">
+<tr><th>Fig. 6 – classify</th><th>Fig. 7 – guards</th></tr>
+<tr><td>frame_received / check_frame → transient HANDLE state → emits internal event (accept, duplicate_drop, replay_drop, invalid_drop)</td><td>recv(x, a<sub>R</sub>) [x = n+1 ∧ k &lt; t−1] / … directly from waiting state</td></tr>
+<tr><td>clean; maps to code with classify()</td><td>fewer states – fastest on exam</td></tr>
+</table>
+<h4>Lab Fig. 7 – P2P ping-pong Initiator (guard style, lab S6)</h4>
+<svg class="fsm" id="pp" viewBox="0 0 345 172" style="height:168px"></svg>
+<p class="xs">Shared: n<sub>0</sub>, T rounds, MAC addresses a<sub>I</sub>, a<sub>R</sub>. Responder mirrors: recv(x, a<sub>I</sub>)[x = expected] / send(x+1, a<sub>R</sub>).</p>
+<h3><span class="u">THE 8-STEP METHOD</span></h3>
+<ol>
+<li>Split figure into columns – <b>one FSM per role</b>, always two graphs.</li>
+<li>States: every time the role sends and must wait ⇒ new state "Wait_mX"; + Idle, Success, Fail.</li>
+<li>Happy path: each column line becomes the action on the forward arrow.</li>
+<li>Error edges – ask for EACH waiting state the 5 questions (below).</li>
+<li>Exam constraints (a)(b)(c)… – write the letter beside the edge.</li>
+<li>Legend box: variables + initial values, external events, internal events, actions.</li>
+<li>Trace: happy run; m1/m2/m3/m4 lost; duplicates ⇒ stuck? inconsistent ending?</li>
+<li>Analysis text under the drawing (comparison, weaknesses, fixes).</li>
+</ol>
+<div class="box"><b>5 questions per waiting state:</b><br>
+① wrong/unexpected/malformed? → recv(x)[malformed ∨ x ≠ expected] / drop (self-loop)<br>
+② tag fails? → / drop (self-loop) OR → Fail (per constraint)<br>
+③ authentic but stale (valid tag, wrong nonce)? → / drop (RX_BADVAL)<br>
+④ nothing arrives? → timeout [k &lt; N] / resend(last); k++ ; timeout [k ≥ N] → Fail<br>
+⑤ peer's previous message again (my reply lost)? → / resend(last_msg)<br>
++ in Success: duplicate of last trigger → answer again, <b>never reinstall keys</b>.</div>
+<h3><span class="u">Errors vs attacks; deadlock vs livelock</span></h3>
+<p>Design order: (1) error-free run → (2) add timeouts, retries, restart → (3) for each attack decide recover / restart / abort. Random errors: loss, bit errors (FCS drops), duplicates (lost ACK ⇒ MAC retransmission), reordering, delay. Intentional: forge, replay, reflect, block, jam, flood.</p>
+<p><b>Deadlock:</b> both wait forever (e.g. 2025 Q10: S waits for m3, A gave up). <b>Livelock:</b> both busy (resending/restarting) without progress. <b>Inconsistent end:</b> one Success, other Fail (lost m4).</p>
+<h3><span class="u">Why the MAC-layer ARQ isn't enough (App. C.3)</span></h3>
+<p>802.11 <b>ARQ</b> (Automatic Repeat reQuest): FCS CRC-32; receiver sends ACK after SIFS; no NACK; sender retransmits after AckTimeout with retry bit set; limit ≈ 7 short / 4 long; then silently gives up. Duplicates filtered by sequence number. ACK and CRC are <b>not cryptographic</b>: MitM can block a frame and fake the ACK ⇒ "classical communication conundrum" – sender can't know delivery. Only timers inside the security protocol finish/abort cleanly. Broadcast frames: no ACK at all.</p>
+<h3><span class="u">FSM → C (App. C.2): nested switch</span></h3>
+<div class="box sm" style="line-height:1.12">switch (state) { &nbsp;&nbsp;// outer: where am I?<br>
+&nbsp;case WAIT_M2:<br>
+&nbsp;&nbsp;switch (event) { &nbsp;// inner: what happened?<br>
+&nbsp;&nbsp;&nbsp;case RX_OK: derive_key(); send_m3(); k = 0;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;restart_timer(); state = WAIT_M4; break;<br>
+&nbsp;&nbsp;&nbsp;case TIMEOUT: if (k &lt; N) { resend(last); k++;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;restart_timer(); } else state = FAIL; break;<br>
+&nbsp;&nbsp;&nbsp;default: /* drop */ break;<br>
+&nbsp;&nbsp;} break; … }</div>
+<p class="sm">Every event visible under every state (forgotten events obvious); guards → if/else; compiler jump table ⇒ O(1) dispatch. Around it: rx callback (frame → classify → event queue), FreeRTOS timer (→ TIMEOUT), verbose logging. Alt. spec: 2-D matrix rows = states, columns = events, cell = action + next state. <b>enum state_t {IDLE, WAIT_M2, WAIT_M4, SUCCESS, FAIL}; enum event_t {START, RX_OK, RX_DUP, RX_BADVAL, RX_INVALID, TIMEOUT};</b></p>
+<h3><span class="u">Common mistakes</span></h3>
+<p class="sm">action inside circle · one graph for both roles · no legend/event list · retries as extra states · missing drop loops · timeout without limit · no Fail/start arrow · reinstall on duplicate m3 (KRACK) · AP checks m2 tag before deriving K<sub>A</sub> · no lost-message trace · forgetting the responder needs a timer too.</p>
+<h3><span class="u">Abstract vs real-world protocols</span></h3>
+<table class="t">
+<tr><th>abstract (figure)</th><th>real-world</th></tr>
+<tr><td>one ideal run, perfect channel</td><td>loss, duplicates, delays, reordering</td></tr>
+<tr><td>"Verify" ⇒ stop</td><td>error states, retries, timers, recovery</td></tr>
+<tr><td>symbols (g, w, prf)</td><td>encodings, lengths, endianness, pw → element (H2E)</td></tr>
+<tr><td>single session</td><td>many sessions, stored state, negotiation (groups, modes)</td></tr>
+<tr><td>perfect primitives</td><td>side channels (timing/cache), bad RNG, implementation bugs</td></tr>
+</table>
+<p>⇒ KRACK, Dragonblood, BlueBorne, Signal 2026 bugs all live in the right column.</p>
+
+</div>
+</div>
+<script>
+fsm('pp',{r:20,fs:10.5,states:[{id:'i',x:38,y:78,label:'0 Idle',start:'t',fs:11},{id:'w',x:172,y:78,label:'1 Wait',sub:'for R',r:24},{id:'d',x:315,y:78,label:'2 Done',term:true,fs:11}],
+edges:[{f:'i',t:'w',l:'start / send(n, a<tspan font-size="7">I</tspan>);|last ← (n,a<tspan font-size="7">I</tspan>); timer(W)',lx:-4},{f:'w',t:'d',l:'recv(x,a<tspan font-size="7">R</tspan>)[x = n+1|∧ k = t−1] / k++;|stop timer',lx:16}],
+loops:[{s:'w',d:'t',size:22,l:'timeout / resend(last); restart(W)'},{s:'w',d:'b',size:22,l:'recv(x,a<tspan font-size="7">R</tspan>)[x = n+1 ∧ k &lt; t−1] / n ← x+1; k++; send(n,a<tspan font-size="7">I</tspan>); restart(W)|recv(x,a<tspan font-size="7">R</tspan>)[x ≤ n] / drop (old, duplicate)|recv(x,y)[y ≠ a<tspan font-size="7">R</tspan> ∨ x ≠ n+1] / drop (wrong)'}]});
+</script>

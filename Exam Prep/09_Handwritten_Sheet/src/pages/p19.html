@@ -1,0 +1,89 @@
+<div class="page">
+<div class="ph"><div><span class="t">5G: SUCI (ECIES), NSA vs SA, IMSI catchers, Oslo case, linking attacks</span><span class="s">L3 s21–34, L9</span></div><div class="n">19 / 20</div></div>
+<div class="cols">
+<h3><span class="u">5G security features (L3 s27) – only in SA</span></h3>
+<table class="t sm">
+<tr><th>feature</th><th>NSA</th><th>SA</th></tr>
+<tr><td>encrypted SUPI (SUCI)</td><td>✗</td><td>✓</td></tr>
+<tr><td>mandatory fresh 5G-GUTI reallocation</td><td>✗</td><td>✓</td></tr>
+<tr><td>paging only by 5G-S-TMSI (refresh after paging)</td><td>✗</td><td>✓</td></tr>
+<tr><td>ABBA (anti-bidding-down between architectures)</td><td>✗</td><td>✓</td></tr>
+<tr><td>user-plane integrity protection</td><td>✗</td><td>✓</td></tr>
+<tr><td>UE-assisted network-based IMSI-catcher detection (measurement reports)</td><td>✗</td><td>✓</td></tr>
+<tr><td>secure UE capabilities transfer, home control (5G-AKA)</td><td>✗</td><td>✓</td></tr>
+</table>
+<p class="sm"><span class="off">2025 Q4</span> NSA 5G radio is anchored in a 4G core (EPC) ⇒ 4G identity handling: phone can be downgraded / asked for IMSI in clear; GUTI not mandatorily refreshed (one operator: same GUTI 10+ days across reboot/flight mode).</p>
+<h3><span class="u">SUCI – the fundamental problem (L9 s37)</span></h3>
+<p class="c"><b>Identify privately!</b> ← needs ← secure radio link ← needs ← keys ← for which subscriber? ← identify …</p>
+<p class="sm">Must identify BEFORE keys exist. Symmetric encryption can't solve it (network must know who you are to pick the key = circle). <b>Public key breaks the circle:</b> one home-network public key serves all subscribers.</p>
+<h3><span class="u">SUCI computation (ECIES, TS 33.501 Annex C.3)</span></h3>
+<div class="proto" style="--pc:1fr 52px 1fr;font-size:.92em">
+ <div class="L hd">UE / USIM (encrypt)</div><div></div><div class="R hd">SIDF in home UDM (decrypt)</div>
+ <div class="L xs">provisioned: PK<sub>HN</sub>, key id HNPKI, scheme id, routing ind.</div><div></div><div class="R xs">SK<sub>HN</sub> (static private key)</div>
+ <div class="L">M = MSIN (concealed part of SUPI)</div><div></div><div class="R"></div>
+ <div class="L">fresh ephemeral (sk<sub>eph</sub>, PK<sub>eph</sub> = sk<sub>eph</sub>·G)</div><div></div><div class="R"></div>
+ <div class="L">Z = DH(sk<sub>eph</sub>, PK<sub>HN</sub>)</div><div></div><div class="R"></div>
+ <div class="L">K = X9.63-KDF(Z, PK<sub>eph</sub>) = EK(16 B) ‖ ICB(16 B) ‖ MK(32 B)</div><div></div><div class="R"></div>
+ <div class="L">C = AES-128-CTR(EK, ICB, M); T = MSB<sub>64</sub>(HMAC-SHA-256(MK, C))</div><div></div><div class="R"></div>
+ <div class="L"><b>SUCI</b> = {SUPI type, HNID (MCC‖MNC), routing ind., scheme id, HNPKI, PK<sub>eph</sub> ‖ C ‖ T}</div><div class="M" data-d="r" data-l="SUCI" data-l2="via SEAF/AMF"></div><div class="R">select SK<sub>HN</sub> by HNPKI; Z = DH(SK<sub>HN</sub>, PK<sub>eph</sub>) (same Z); same KDF; verify T; M = AES-CTR-Dec; SUPI = HNID ‖ M</div>
+</div>
+<p class="sm">Visited net routes on MCC/MNC, CANNOT recover SUPI. Same Z: sk<sub>eph</sub>·(SK<sub>HN</sub>·G) = SK<sub>HN</sub>·(sk<sub>eph</sub>·G); eavesdropper faces CDH. EK enc. key, ICB initial counter block, MK MAC key.</p>
+<table class="t sm">
+<tr><td>fresh ephemeral key per SUCI</td><td>two SUCIs of same user unlinkable (fixed key ⇒ same C = just a new ID)</td></tr>
+<tr><td>DH with home static key</td><td>only SIDF can decrypt</td></tr>
+<tr><td>KDF</td><td>separate enc + MAC keys</td></tr>
+<tr><td>encrypt-then-MAC</td><td>integrity of ciphertext (no bit-flipping)</td></tr>
+</table>
+<p class="sm">Profiles: <b>A</b> = Curve25519/X25519, no point compression; <b>B</b> = secp256r1 (P-256), EC cofactor DH, point compression. Common: X9.63 KDF SHA-256, AES-128-CTR, HMAC-SHA-256, 8-byte tag. <b>Null scheme</b> = no encryption (operator option). What-if ephemeral reused ⇒ same Z ⇒ same EK/ICB ⇒ same C for same MSIN ⇒ linkable (+ keystream reuse).</p>
+<h4>What still leaks / open issues (L3 s31, L9 s56)</h4>
+<ul class="sm">
+<li>MCC + MNC in clear (routing) ⇒ home operator revealed; foreign SUCIs stand out when roaming.</li>
+<li>Null scheme; downgrade to LTE and ask for IMSI.</li>
+<li>Catch GUTI or SUCI, then ask operator for the SUPI (legal channel).</li>
+<li>AKA linkability still works ("SUCI catchers", Chlosta et al. 2021); physical transceiver fingerprints.</li>
+</ul>
+<p class="sm"><b>L9 conclusion:</b> radio-link privacy held neither in GSM, UMTS nor LTE; 5G improves, doesn't close every route.</p>
+<h3><span class="u">Idle mode – root of the problem</span></h3>
+<p class="sm">CONNECTED: network controls handover. IDLE: UE (re)selects cell from broadcast info (MCC, MNC, LAC, Cell ID, neighbour list) by <b>C1</b> (path-loss criterion) and <b>C2 = C1 + CRO</b> (cell reselection offset) − … ⇒ best C2. <b>Location update</b> (switch-on, periodic, new LAC, paging) precedes AKA and carries TMSI – or IMSI if Identity Request asks. TMSI defeats passive, not active false base station.</p>
+<h3><span class="u">IMSI catcher stages (L9 s35)</span></h3>
+<div class="proto" style="--pc:1fr 64px 1fr;font-size:.92em">
+ <div class="L hd">MS / UE</div><div></div><div class="R hd">false BS (catcher)</div>
+ <div class="L"></div><div class="M" data-d="l" data-l="beacon"></div><div class="R">strong signal, NEW false LAC, high CRO</div>
+ <div class="L">reselect (~1 min)</div><div class="M" data-d="r" data-l="LU Request" data-l2="(TMSI)"></div><div class="R"></div>
+ <div class="L"></div><div class="M" data-d="l" data-l="Identity Req"></div><div class="R">"send IMSI" (unauthenticated)</div>
+ <div class="L">Identity Response</div><div class="M" data-d="r" data-l="IMSI (+IMEI)"></div><div class="R">store (seconds)</div>
+ <div class="L">back to real network</div><div class="M" data-d="l" data-l="LU Reject"></div><div class="R">or keep it: MitM</div>
+</div>
+<p class="sm">(1) <b>Attract</b> (power, false LAC) (2) <b>Identify</b> (IMSI, IMEI) (3) <b>Keep</b> (forward calls/SMS, OTA reconfigure). 2G: no network auth ⇒ full MitM, can disable encryption. 3G+: no valid AUTN ⇒ identity capture only; interception needs downgrade to 2G. LTE (Mjølsnes &amp; Olimid 2017): eNodeB_Jammer detaches UE; eNodeB_Collector imitates cell on 2nd-priority frequency with more power ⇒ attach ⇒ IMSI; USRP B200mini/HackRF + OpenAirInterface. Uses: monitoring (mass registration, link person–phone–IMSI, trace known IMSI, who enters a building); interception (eavesdrop, fake calls/SMS, DoS). &gt;130 vendors (StingRay…). Police use catchers, not HLR: HLR knows only location area of idle phone; warrant leaves a record.</p>
+<h3><span class="u">Oslo IMSI-catcher case (Dec 2014 – 2015)</span></h3>
+<p class="sm">Aftenposten measured with counter-surveillance equipment near government buildings (Storting, ministries) – signs of catchers. PST (Police Security Service) first denied, then found indications; parliamentary oversight committee investigated; 2015 budget funded detection (6 MNOK + 6 MNOK/yr). Data ≈ 42 000 lines, 3 rounds Dec 2014 + 1 April 2015, three operators; analysed in Retterstøl's 2015 NTNU master thesis.</p>
+<table class="t xs">
+<tr><th>anomaly</th><th>why suspicious</th></tr>
+<tr><td>LAC changes while all other params static (sometimes another operator's LAC, single measurement, constant RxLev)</td><td>same transmitter faking new location area to force updates</td></tr>
+<tr><td>single-cell location area, LAC used nowhere else</td><td>catchers use unique LAC</td></tr>
+<tr><td>abnormally high C2</td><td>attracts reselection</td></tr>
+<tr><td>C2 − C1 odd</td><td>impossible for legit cell: CRO in 2 dB steps ⇒ even. Strongest: cell 32478, Myntgata</td></tr>
+<tr><td>Telenor cells in Network Norway neighbour list</td><td>innocent (roaming) – telling attack from odd-but-legit config was the hard part</td></tr>
+</table>
+<h3><span class="u">Paging &amp; linking attacks</span></h3>
+<ul class="sm">
+<li>4G paging by IMSI or S-TMSI; paging occasion from IMSI ⇒ ~10 bits leak; GUTI refresh optional. 5G: mandatory refresh after paging.</li>
+<li><b>Failure-message linking:</b> replay a captured (RAND, AUTN) to all phones: target ⇒ sync failure (MAC ok, SQN stale), others ⇒ MAC failure ⇒ target located without identifier.</li>
+<li><b>AUTS XOR:</b> SQN ⊕ AK* with AK* = f5*(K, RAND) ⇒ same replayed RAND ⇒ SQN<sub>1</sub> ⊕ SQN<sub>2</sub> ⇒ activity leak.</li>
+<li>Downgrade: unprotected rejects push to older generation that sends IMSI.</li>
+<li>Beyond radio: Greek wiretap 2004–05 (lawful intercept abused), Snowden (SIM keys), SS7 (location, SMS), 5G service-based core widens surface.</li>
+</ul>
+<h3><span class="u">AKA what-ifs (old exams, own answers)</span></h3>
+<table class="t xs">
+<tr><td>f2 = f3 = f4 = f5</td><td>RES = CK = IK = AK, RES sent in clear ⇒ session keys + AK public ⇒ total break</td></tr>
+<tr><td>RAND constant r</td><td>RES = f2(K, r) constant ⇒ replayed RES passes RES = XRES, but attacker lacks K ⇒ can't compute keys, fails at integrity-protected SMC</td></tr>
+<tr><td>RAND constant: keys?</td><td>CK, IK identical every time; K<sub>ASME</sub> still differs (SQN⊕AK changes)</td></tr>
+<tr><td>+ SQN constant</td><td>K<sub>ASME</sub> identical ⇒ key reuse; but correct USIM rejects non-fresh SQN ⇒ sync failure/AUTS</td></tr>
+<tr><td>why verify AUTN</td><td>authenticate network (stop false BS) + freshness (SQN)</td></tr>
+<tr><td>f2 properties</td><td>unpredictable without K; one-way / no K leak from observed (RAND, RES) pairs</td></tr>
+<tr><td>AKA without SQN</td><td>UE can't tell fresh from old (RAND, AUTN) ⇒ false BS replays old vector ⇒ no network auth</td></tr>
+<tr><td>SUCI with symmetric key</td><td>network needs identity to choose key ⇒ circular; one shared key for all ⇒ one extracted SIM decrypts all</td></tr>
+<tr><td>SUCI without MAC</td><td>malleable CTR ciphertext ⇒ flip bits ⇒ probe SIDF reactions</td></tr>
+</table>
+</div>
+</div>

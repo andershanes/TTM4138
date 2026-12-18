@@ -1,0 +1,88 @@
+<div class="page">
+<div class="ph"><div><span class="t">Entity authentication: IFF, challenge–response (lab S7), ZK, commitments</span><span class="s">L2 s17–19, L8, lab S7 Fig. 1</span></div><div class="n">6 / 20</div></div>
+<div class="full">
+<div class="grid2">
+<div>
+<h3><span class="u">Lab S7 Fig. 1: mutual challenge–response</span></h3>
+<div class="proto" style="--pc:1.1fr 50px 1fr;font-size:.95em">
+ <div class="L hd">A initiator</div><div></div><div class="R hd">B responder</div>
+ <div class="L">K ∈<sub>R</sub> {0,1}<sup>128</sup></div><div class="mid xs">offline PSK</div><div class="R">K</div>
+ <div class="L">m<sub>1</sub> ← ⟨1, A, B, "Ready?", [.]⟩<sub>K</sub></div><div class="M" data-d="r" data-l="m1"></div><div class="R">Check <span class="tl">m</span><sub>1</sub></div>
+ <div class="L">Check <span class="tl">m</span><sub>2</sub>; r<sub>1</sub> ∈<sub>R</sub> {0,1}<sup>32</sup></div><div class="M" data-d="l" data-l="m2"></div><div class="R">m<sub>2</sub> ← ⟨2, B, A, "Go!", [.]⟩<sub>K</sub></div>
+ <div class="L">m<sub>3</sub> ← ⟨3, A, B, [r<sub>1</sub>]⟩<sub>K</sub></div><div class="M" data-d="r" data-l="m3"></div><div class="R">Check; s<sub>1</sub> = <span class="tl">r</span><sub>1</sub>; r<sub>2</sub> ∈<sub>R</sub> {0,1}<sup>32</sup></div>
+ <div class="L">Check; (<span class="tl">s</span><sub>1</sub> =<sup>?</sup> r<sub>1</sub>); s<sub>2</sub> = <span class="tl">r</span><sub>2</sub></div><div class="M" data-d="l" data-l="m4"></div><div class="R">m<sub>4</sub> ← ⟨4, B, A, [s<sub>1</sub>, r<sub>2</sub>]⟩<sub>K</sub></div>
+ <div class="L">m<sub>5</sub> ← ⟨5, A, B, [s<sub>2</sub>]⟩<sub>K</sub></div><div class="M" data-d="r" data-l="m5"></div><div class="R">Check; (<span class="tl">s</span><sub>2</sub> =<sup>?</sup> r<sub>2</sub>); sk = h(K, A, B, r<sub>1</sub>, r<sub>2</sub>)</div>
+ <div class="L">Check; sk = h(K,A,B,r<sub>1</sub>,r<sub>2</sub>); (<span class="tl">sk</span> =<sup>?</sup> sk)</div><div class="M" data-d="l" data-l="m6"></div><div class="R">m<sub>6</sub> ← ⟨6, B, A, [sk]⟩<sub>K</sub></div>
+</div>
+</div>
+<div>
+<h3><span class="u">IFF – Identify Friend or Foe</span></h3>
+<div class="proto" style="--pc:1fr 60px 1fr">
+ <div class="L hd">radar (K)</div><div></div><div class="R hd">aircraft (K)</div>
+ <div class="L">x ∈<sub>R</sub> {0,1}<sup>n</sup></div><div class="M" data-d="r" data-l="x"></div><div class="R"></div>
+ <div class="L">accept iff <span class="tl">y</span> = E<sub>K</sub>(x)</div><div class="M" data-d="l" data-l="y"></div><div class="R">y = E<sub>K</sub>(x) (or MAC<sub>K</sub>(x), Sig(x))</div>
+</div>
+<p class="sm">Diffie–Hellman's observation: verifier never decrypts ⇒ any keyed one-way function (MAC) suffices. <b>Implicit challenge:</b> synchronized counter/clock instead of x ⇒ one message (rolling-code car keys, OSNMA) – security moves to keeping counter/clock honest. Symmetric: key in every plane, every verifier can impersonate; public-key (claimant signs) fixes this, costs computation. Weak: repeating x ⇒ replay; predictable x ⇒ preplay; <b>relay always works</b> (forward x to a real friend elsewhere) – proves "someone with K answered", not "who is in front of the radar" ⇒ distance bounding (1 ns ≈ 30 cm).</p>
+</div>
+</div>
+</div>
+<div class="cols">
+<h3><span class="u">Lab S7 analysis (checkpoints a–f)</span></h3>
+<p><b>(a) purpose:</b> m1/m2 preamble – liveness/readiness + both hold K (but replayable, no fresh value!); m3 = A's challenge r<sub>1</sub> (encrypted); m4 = B's response s<sub>1</sub> proves B live + holds K, carries B's challenge r<sub>2</sub>; m5 = A's response ⇒ A live; m6 = B delivers/confirms sk.</p>
+<p><b>(b) checks at each receive:</b> parse, length, msg number vs state, identities and their order (B, A), verify AEAD tag BEFORE using content, decrypt, compare echoed challenge with stored value.</p>
+<p><b>(c) 128-bit AEAD nonce:</b> fresh random per frame from TRNG, sent in clear (or counter never reset); must be unique per (K, nonce).</p>
+<p><b>(d) r<sub>1</sub> constant:</b> old m4 (with s<sub>1</sub> = r<sub>1</sub>) replayable ⇒ A can't conclude B present (no liveness); sk freshness rests on r<sub>2</sub> only; with r<sub>2</sub> also constant ⇒ same sk every run.</p>
+<p><b>(e) assertions:</b> A after m4: "B holds K and is live in this run" (r<sub>1</sub> fresh, only K-holder can decrypt and re-encrypt it); B after m5: "A holds K and is live" (r<sub>2</sub>); A after m6: "B has same sk".</p>
+<p><b>(f) mutual knowledge</b> without more messages: don't transport sk; make m6 a <b>key confirmation</b>: m6 ← ⟨6, B, A, [.]⟩<sub>sk</sub> (tag under sk itself) – sk never on channel, A verifies with own sk ⇒ "A knows B knows sk"; similarly bind m5 to sk.</p>
+<h4>More analysis points</h4>
+<ul class="sm">
+<li><b>Reflection defeated:</b> ordered ids + numbers in authenticated header – A's own m3 reflected reads (3, A, B) but A expects (4, B, A).</li>
+<li>r<sub>1</sub> echoed inside B's tagged m4 ⇒ B is live (entity auth) – r<sub>1</sub> is A's freshness, r<sub>2</sub> is B's.</li>
+<li>32-bit challenges repeat after ≈ 2<sup>16</sup> runs (birthday) ⇒ use 128 bit.</li>
+<li>m6 flaw: transports sk under K instead of proving it.</li>
+<li><b>No FS:</b> later leak of K + recording ⇒ decrypt r<sub>1</sub>, r<sub>2</sub> ⇒ sk. Only ephemeral DH fixes.</li>
+<li>Our group: both nonces; ids in AD; FSM events RX_OK / RX_DUP / RX_BADVAL / RX_INVALID.</li>
+</ul>
+<h4>Challenge–response variants (Part III bank)</h4>
+<table class="t sm">
+<tr><td>implicit challenge (counter/clock, 1 msg)</td><td>replay blocked only if receiver remembers last counter / clock sound; preplay if predictable; = OSNMA structure</td></tr>
+<tr><td>public-key (B signs r<sub>1</sub>)</td><td>+ verifier can't impersonate, non-repudiation, no shared-key distribution; − cost, PKI, still relay</td></tr>
+<tr><td>sk from DH (g<sup>a</sup>, g<sup>b</sup> inside tagged msgs)</td><td>+ FS (K leak doesn't give old sk); MitM still blocked because DH values authenticated by K</td></tr>
+<tr><td>ids removed</td><td>reflection / role confusion</td></tr>
+<tr><td>distance bounding</td><td>only timing (speed of light) stops relay; crypto proves "who", not "where"</td></tr>
+</table>
+<h4>Freshness mechanisms</h4>
+<table class="t sm">
+<tr><th></th><th>+</th><th>−</th></tr>
+<tr><td>random nonce</td><td>no shared state/clock; unpredictable ⇒ no preplay</td><td>extra round trip; needs good RNG; birthday on short nonces</td></tr>
+<tr><td>counter / seq. no.</td><td>one message; cheap</td><td>persistent state; reset ⇒ replay / nonce reuse (KRACK); desync (AKA ⇒ AUTS)</td></tr>
+<tr><td>timestamp</td><td>one message; no per-peer state</td><td>needs synced, authentic clock; replay inside window (OSNMA, TESLA)</td></tr>
+</table>
+<h3><span class="u">Zero-knowledge proofs (L8)</span></h3>
+<p>Three steps (L8 s5–8): (1) <b>full-knowledge proof</b> – P sends secret w: convinces but TOTAL release (V can impersonate); (2) V computes transcript y ← h(P, V, x) alone: zero-knowledge but convinces NOBODY; (3) <b>interactive proof</b>: commit → challenge → open: convinces and reveals nothing. L8 s2: SAE = "symmetric knowledge of the access token g".</p>
+<h4>Schnorr identification (secret w, public x = g<sup>w</sup>, order q)</h4>
+<div class="proto" style="--pc:1fr 64px 1fr">
+ <div class="L hd">Prover P (w)</div><div></div><div class="R hd">Verifier V (x = g<sup>w</sup>)</div>
+ <div class="L">r ∈<sub>R</sub> Z<sub>q</sub>, c = g<sup>r</sup></div><div class="M" data-d="r" data-l="commit c"></div><div class="R"></div>
+ <div class="L"></div><div class="M" data-d="l" data-l="challenge b"></div><div class="R">b ∈<sub>R</sub> Z<sub>q</sub></div>
+ <div class="L">a = r + b·w mod q</div><div class="M" data-d="r" data-l="open a"></div><div class="R">accept iff g<sup>a</sup> = c·x<sup>b</sup></div>
+</div>
+<p class="sm"><b>Completeness:</b> g<sup>a</sup> = g<sup>r+bw</sup> = g<sup>r</sup>(g<sup>w</sup>)<sup>b</sup> = c·x<sup>b</sup>. <b>Soundness:</b> two answers a, a′ to b ≠ b′ for the same c ⇒ w = (a−a′)/(b−b′) mod q (knowledge extractor) ⇒ cheater survives only one challenge (prob ≤ 1/q). <b>Zero-knowledge</b> (honest verifier): pick a, b at random, set c = g<sup>a</sup>·x<sup>−b</sup> ⇒ perfect fake transcript without w; only the ORDER (commit before challenge) makes a real run convincing. <b>Fiat–Shamir transform:</b> b = H(c, m) ⇒ non-interactive Schnorr signature. SAE's s = r + m has the same shape as a = r + b·w.</p>
+<p class="sm"><b>Worked</b> (p = 23, q = 11, g = 2): w = 3, x = 2<sup>3</sup> = 8; r = 5, c = 2<sup>5</sup> mod 23 = 9; b = 4; a = 5 + 12 = 17 mod 11 = 6; g<sup>a</sup> = 2<sup>6</sup> mod 23 = 18; c·x<sup>b</sup> = 9·8<sup>4</sup>: 8<sup>2</sup> = 64 ≡ 18, 18<sup>2</sup> = 324 ≡ 2 ⇒ 9·2 = 18 ✓ accept.</p>
+<table class="t sm">
+<tr><td><b>completeness</b></td><td>honest prover with the secret always convinces honest verifier</td></tr>
+<tr><td><b>soundness</b></td><td>prover without secret convinces only with negligible prob.</td></tr>
+<tr><td><b>zero-knowledge</b></td><td>verifier learns nothing it couldn't simulate itself</td></tr>
+</table>
+<p class="sm">Repeat with soundness error ε t times ⇒ ε<sup>t</sup> (1-bit challenge: ½ per round ⇒ 20 rounds ≈ 10<sup>−6</sup>).</p>
+<h3><span class="u">Commitments: hiding vs binding (2025 Q16)</span></h3>
+<p><b>Hiding:</b> commitment reveals nothing about the value. <b>Binding:</b> can't later open to a different value. Each property <b>perfect/unconditional</b> (vs unbounded adversary) or <b>computational</b> (vs efficient adversary, relies on hard problem). Never both perfectly hiding AND perfectly binding.</p>
+<table class="t sm">
+<tr><th>commitment to r</th><th>hiding</th><th>binding</th></tr>
+<tr><td>s = r + m mod q, m uniform secret (lab SAE "blinding")</td><td><b>perfect</b> – one-time pad over Z<sub>q</sub>: every r equally likely given s</td><td>not by itself</td></tr>
+<tr><td>s = g<sup>r</sup> mod p / S = r·G (one-way function, 2025 variant)</td><td><b>computational</b> – r determined by s, hidden only by DLP</td><td>perfect</td></tr>
+<tr><td>Pedersen g<sup>r</sup>h<sup>t</sup></td><td>perfect</td><td>computational</td></tr>
+</table>
+<p class="sm"><span class="off">2025 Q16</span> "Computational vs. perfect (alt. unconditional) commitment hiding." Subtlety: full SAE also sends t = g<sup>−m</sup>, which determines m (hence r) in principle ⇒ overall secrecy of r in SAE is computational too.</p>
+</div>
+</div>

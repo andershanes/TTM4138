@@ -1,0 +1,73 @@
+<div class="page">
+<div class="ph"><div><span class="t">Security notions, attacks, adversary models</span><span class="s">L2 s13–19, L4 s18–19, L8 s3–4, L9 s19</span></div><div class="n">3 / 20</div></div>
+<div class="cols">
+<h3><span class="u">What is special with wireless? (L2 s15)</span></h3>
+<p>In theory same threat model as wired; in practice:</p>
+<ol>
+<li><b>Geographically blurred perimeter</b> – broadcast medium, range set by attacker's antenna.</li>
+<li><b>Non-invasive tap</b> – listening needs no physical access, undetectable; active attack low-risk (transmit and leave).</li>
+<li><b>Anonymous reception</b> – receiver can't be identified.</li>
+<li><b>Many-to-one channel</b> – one AP/BS serves many (shared medium, virtual ports).</li>
+<li><b>Dynamic participation</b> – mobility, roaming, handover, devices join/leave.</li>
+<li><b>MitM easy</b> – transmit louder than real AP (evil twin, false BS).</li>
+<li><b>Jamming</b> – physical DoS, no crypto defence.</li>
+<li>Constrained devices (battery, CPU) ⇒ lightweight crypto, few messages.</li>
+</ol>
+<p><b>Wiretap vs eavesdrop:</b> wiretap = physical attachment to a cable (invasive, needs access, leaves traces) – e.g. US submarine Parche 1979 tapping a Soviet cable in the Barents Sea. Eavesdrop = passively receive radio with an antenna (non-invasive, undetectable, from distance) – Maskelyne's mast 1903, SIGINT antenna fields. Eavesdropping far easier ⇒ wireless must assume <b>all traffic is recorded</b>.</p>
+<h3><span class="u">Security services (define + apply)</span></h3>
+<table class="t">
+<tr><td><b>Confidentiality</b></td><td>content not disclosed to unauthorised parties (encryption)</td></tr>
+<tr><td><b>Integrity</b></td><td>unauthorised modification is detected (MAC/AEAD tag)</td></tr>
+<tr><td><b>Message authentication</b></td><td>receiver verifies who produced the message (incl. integrity) – says nothing about WHEN</td></tr>
+<tr><td><b>Entity authentication</b></td><td>assurance the peer is present and participating NOW = liveness; needs fresh challenge/nonce</td></tr>
+<tr><td><b>Availability</b></td><td>usable when needed (vs DoS, jamming)</td></tr>
+<tr><td><b>Access control</b></td><td>mechanism enforcing who may use which resource (802.1X port)</td></tr>
+<tr><td><b>Authorisation</b></td><td>decision/permission what an authenticated entity may do</td></tr>
+<tr><td><b>Credential</b></td><td>evidence of identity: know (password), have (SIM, private key), are (biometric)</td></tr>
+<tr><td><b>Anonymity</b></td><td>action can't be linked to who did it (anonymity set)</td></tr>
+<tr><td><b>Privacy</b> (mobile)</td><td>observer can't identify, link or locate a subscriber; control over own info</td></tr>
+<tr><td><b>Non-repudiation</b></td><td>sender can't deny – needs signature/TTP; with shared key either party could have made the tag</td></tr>
+<tr><td><b>Zero-knowledge</b></td><td>prove knowledge of secret without revealing anything else (p. 6)</td></tr>
+<tr><td>Key freshness / confirmation</td><td>key new for this run / peer provably holds same key</td></tr>
+</table>
+<div class="box"><b>Message vs entity authentication:</b> message auth = "A made this message (sometime)". Entity auth = "A is here, now, talking to me in this run" – requires freshness (MY nonce inside the peer's tagged reply). Without liveness an attacker replays old authentic messages.</div>
+<h4>Fiat–Shamir: 3 strengths of identity proof (L8 s4)</h4>
+<ol class="sm">
+<li><b>Authentication:</b> Peggy can prove to Vic that she is Peggy.</li>
+<li><b>Identification:</b> + Vic cannot then prove to Charles that he is Peggy.</li>
+<li><b>Signature:</b> + Vic cannot even convince himself he could have produced Peggy's proof (non-repudiation).</li>
+</ol>
+<h3><span class="u">Attack vocabulary</span></h3>
+<table class="t">
+<tr><th>attack</th><th>meaning</th><th>defence / example</th></tr>
+<tr><td>Eavesdropping</td><td>passive listening to content</td><td>encryption</td></tr>
+<tr><td>Interception</td><td>capture, maybe also prevent delivery</td><td>auth. + timers</td></tr>
+<tr><td>Tapping</td><td>physical attach to line</td><td>physical protection</td></tr>
+<tr><td>Info disclosure</td><td>content OR metadata (addresses, sizes, timing, identity)</td><td>metadata hard to hide</td></tr>
+<tr><td>Spoofing</td><td>impersonate (MAC addr, AP, BS, GNSS sat.)</td><td>authentication</td></tr>
+<tr><td>Tampering</td><td>unauthorised modification</td><td>MAC / AEAD</td></tr>
+<tr><td>Replay</td><td>resend old valid message</td><td>freshness: nonce, counter, time</td></tr>
+<tr><td>Preplay</td><td>obtain response to a predictable challenge in advance</td><td>unpredictable random challenges</td></tr>
+<tr><td>Reflection</td><td>send a party's own message back to it</td><td>ids + direction / msg no. inside protected data; asymmetric confirms</td></tr>
+<tr><td>MitM</td><td>relay &amp; modify between two who think they talk directly</td><td>authenticated key exchange</td></tr>
+<tr><td>Downgrade</td><td>force weaker version / cipher / group / generation</td><td>authenticate negotiation (RSN IE in M2/M3, 5G ABBA)</td></tr>
+<tr><td>DoS</td><td>exhaust / terminate service</td><td>PMF vs forged deauth; anti-clogging token vs SAE floods</td></tr>
+<tr><td>Jamming</td><td>physical-layer DoS (noise)</td><td>none by crypto; spread spectrum helps</td></tr>
+<tr><td>Meaconing</td><td>intercept + rebroadcast navigation signals (GNSS replay/delay) ⇒ false position/time</td><td>timing checks, signal auth.</td></tr>
+<tr><td>Repudiation</td><td>deny having participated</td><td>signatures</td></tr>
+<tr><td>Relay</td><td>forward challenge to real holder elsewhere</td><td>distance bounding</td></tr>
+<tr><td>Offline dictionary</td><td>record once, test pw guesses on own HW</td><td>PAKE (SAE)</td></tr>
+<tr><td>Insider</td><td>legit user abuses shared credential</td><td>per-user / per-session keys</td></tr>
+</table>
+<h3><span class="u">Adversary models</span></h3>
+<p><b>Dolev–Yao: "Malice is the network"</b> (L4 s19): reads, blocks, modifies, injects, replays every message; computes anything; but cannot break the crypto primitives (perfect crypto assumption).</p>
+<p><b>Passive</b> (listen, record, triangulate, fingerprint) vs <b>active</b> (also transmit, modify, block). <b>Outsider</b> vs <b>insider</b> (holds legit credentials – other user on same WPA2-Personal network knows PMK).</p>
+<p><b>Online dictionary attack:</b> each guess = real protocol run with honest party → slow, visible, rate-limitable. <b>Offline:</b> record once, test guesses on own hardware at full speed, invisible.</p>
+<p><b>Opponents' game:</b> security defined as a game challenger vs adversary with oracles (e.g. encrypt/tag/send queries); property holds if no efficient adversary wins noticeably better than guessing. Proof covers ONLY the modelled game.</p>
+<p><b>Chosen-message attack</b> (on MAC/integrity key): attacker gets tags on messages of his choice, then forges a tag on a NEW message. Secure MAC = unforgeable under chosen-message attack (EUF-CMA).</p>
+<h3><span class="u">Crypto key periods (L4 s18)</span></h3>
+<p>Change keys per frame / session / hour / MB: limits cryptanalytic material and damage of a leak; key hierarchy = functional separation (KCK vs KEK vs TK). Long-term (PMK, K, password) vs session (PTK, K<sub>ASME</sub>, sk) vs per-message (Signal MK, CCMP per-packet nonce). Shorter period ⇒ less exposure but more rekeying cost and state.</p>
+<h3><span class="u">Requirements conflict (mobile, L9 s19)</span></h3>
+<p>Access control (identify for billing) ⟷ privacy (don't identify / link / locate) ⟷ usability. "Identify privately!" = the fundamental problem (p. 19).</p>
+</div>
+</div>

@@ -1,0 +1,99 @@
+<div class="page">
+<div class="ph"><div><span class="t">★ EC maths, correctness proof, toy-curve runs with numbers</span><span class="s">own worked examples (verified by computation)</span></div><div class="n">15 / 20</div></div>
+<div class="cols">
+<h3><span class="u">Correctness of the EC variant (= 2025 Q14 in EC)</span></h3>
+<div class="box2">
+<b>(1)</b> honest run (no modification): <span class="tl">S</span><sub>a</sub> = S<sub>a</sub>, <span class="tl">T</span><sub>a</sub> = T<sub>a</sub>, <span class="tl">S</span><sub>b</sub> = S<sub>b</sub>, <span class="tl">T</span><sub>b</sub> = T<sub>b</sub><br>
+<b>(2)</b> (1) ⇒ K<sub>a</sub> = r<sub>a</sub>·<span class="tl">T</span><sub>b</sub> = r<sub>a</sub>·T<sub>b</sub> = r<sub>a</sub>·(r<sub>b</sub>·H) = (r<sub>a</sub>r<sub>b</sub>)·H<br>
+<b>(3)</b> (1) ⇒ K<sub>b</sub> = r<sub>b</sub>·<span class="tl">T</span><sub>a</sub> = r<sub>b</sub>·T<sub>a</sub> = r<sub>b</sub>·(r<sub>a</sub>·H) = (r<sub>b</sub>r<sub>a</sub>)·H = (r<sub>a</sub>r<sub>b</sub>)·H<br>
+<b>(2), (3)</b> ⇒ K<sub>a</sub> = K<sub>b</sub> = K ⇒ k<sub>a</sub> = x(K<sub>a</sub>) = x(K<sub>b</sub>) = k<sub>b</sub> = k<br>
+<b>m3:</b> B computes prf(k<sub>b</sub>, <span class="tl">S</span><sub>a</sub>, <span class="tl">T</span><sub>a</sub>, S<sub>b</sub>, T<sub>b</sub>) = prf(k, S<sub>a</sub>, T<sub>a</sub>, S<sub>b</sub>, T<sub>b</sub>) = m<sub>3</sub> ✓<br>
+<b>m4:</b> A computes prf(k<sub>a</sub>, <span class="tl">S</span><sub>b</sub>, <span class="tl">T</span><sub>b</sub>, S<sub>a</sub>, T<sub>a</sub>) = prf(k, S<sub>b</sub>, T<sub>b</sub>, S<sub>a</sub>, T<sub>a</sub>) = m<sub>4</sub> ✓<br>
+<b>PMK:</b> point addition is commutative: S<sub>a</sub> + S<sub>b</sub> = S<sub>b</sub> + S<sub>a</sub>, T<sub>a</sub> + T<sub>b</sub> = T<sub>b</sub> + T<sub>a</sub> ⇒ both compute PMK = prf(k, x(S<sub>a</sub>+S<sub>b</sub>), x(T<sub>a</sub>+T<sub>b</sub>)). Note S<sub>a</sub>+S<sub>b</sub> = (r<sub>a</sub>+r<sub>b</sub>)·G, T<sub>a</sub>+T<sub>b</sub> = (r<sub>a</sub>+r<sub>b</sub>)·H: binds both commits into the key.</div>
+<p class="sm">MODP original (official): k<sub>a</sub> = t̃<sub>b</sub><sup>r<sub>a</sub></sup> = t<sub>b</sub><sup>r<sub>a</sub></sup> = (h<sup>r<sub>b</sub></sup>)<sup>r<sub>a</sub></sup> = h<sup>r<sub>a</sub>·r<sub>b</sub></sup>; k<sub>b</sub> = t̃<sub>a</sub><sup>r<sub>b</sub></sup> = (h<sup>r<sub>a</sub></sup>)<sup>r<sub>b</sub></sup> = h<sup>r<sub>a</sub>·r<sub>b</sub></sup> ⇒ k<sub>a</sub> = k<sub>b</sub> = k ⇒ same PMK = prf(k, s<sub>a</sub>·s<sub>b</sub> mod p, t<sub>a</sub>·t<sub>b</sub> mod p).</p>
+<h3><span class="u">Group law (chord-and-tangent)</span></h3>
+<svg class="fsm" id="curve" viewBox="0 0 345 150" style="height:146px"></svg>
+<p class="sm">Line through P, Q hits E in a 3rd point −R; mirror in x-axis ⇒ R = P + Q. (sketch: y² = x³ − x + 1, P = (−1,1), Q = (0,1), −R = (1,1), R = (1,−1))</p>
+<div class="box">P = (x<sub>1</sub>, y<sub>1</sub>), Q = (x<sub>2</sub>, y<sub>2</sub>), all arithmetic mod p<br>
+P ≠ ±Q: λ = (y<sub>2</sub> − y<sub>1</sub>) / (x<sub>2</sub> − x<sub>1</sub>)<br>
+P = Q (doubling): λ = (3x<sub>1</sub>² + a) / (2y<sub>1</sub>) &nbsp;(a = −3 for P-256)<br>
+x<sub>3</sub> = λ² − x<sub>1</sub> − x<sub>2</sub>; &nbsp; y<sub>3</sub> = λ(x<sub>1</sub> − x<sub>3</sub>) − y<sub>1</sub><br>
+−P = (x<sub>1</sub>, −y<sub>1</sub>); P + (−P) = O; P + O = P<br>
+division = × inverse: u<sup>−1</sup> = u<sup>p−2</sup> mod p (Fermat)<br>
+on-curve check: y² ≡ x³ + ax + b (mod p)</div>
+<p class="sm"><b>Rules:</b> A+B = B+A · (A+B)+C = A+(B+C) · a·(b·P) = (ab)·P = b·(a·P) · (a+b)·P = a·P + b·P · n·P = O ⇒ scalars live mod n.</p>
+<p class="sm"><b>Double-and-add:</b> 13·G, 13 = 1101<sub>2</sub>: G →dbl 2G →+G 3G →dbl 6G →dbl 12G →+G 13G = 3 doublings + 2 additions. 256-bit scalar ≈ 256 doublings + ≈ 128 additions. Constant-time (Montgomery ladder) against timing side channels. Easy: r → r·G. Hard: r·G → r (ECDLP).</p>
+<p class="sm"><b>Formulas never use b</b> ⇒ an off-curve point is silently processed on another curve y² = x³ − 3x + b′ (maybe of small order) ⇒ invalid-curve attack ⇒ always check on-curve.</p>
+<h3><span class="u">Toy curve (own example, NOT P-256)</span></h3>
+<p><b>E: y² = x³ + 2x + 2 (mod 17), G = (5, 1), #E = 19</b> (prime ⇒ cofactor 1, like P-256)</p>
+<table class="t sm c">
+<tr><th>k</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td></tr>
+<tr><th>k·G</th><td>5,1</td><td>6,3</td><td>10,6</td><td>3,1</td><td>9,16</td><td>16,13</td><td>0,6</td><td>13,7</td><td>7,6</td><td>7,11</td></tr>
+<tr><th>k</th><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td><td>17</td><td>18</td><td>19</td><td></td></tr>
+<tr><th>k·G</th><td>13,10</td><td>0,11</td><td>16,4</td><td>9,1</td><td>3,16</td><td>10,11</td><td>6,14</td><td>5,16</td><td>O</td><td></td></tr>
+</table>
+<p class="sm">k·G and (19−k)·G: same x, y ↔ −y (negatives), e.g. 7G = (0,6), 12G = (0,11) = (0,−6).<br>
+<b>2G:</b> λ = (3·5² + 2)/(2·1) = 77/2; 77 mod 17 = 9; 2<sup>−1</sup> = 9 ⇒ λ = 81 mod 17 = 13; x<sub>3</sub> = 169 − 10 = 159 mod 17 = 6; y<sub>3</sub> = 13·(5 − 6) − 1 = −14 ≡ 3 ⇒ 2G = (6, 3).<br>
+<b>3G = 2G + G:</b> λ = (1 − 3)/(5 − 6) = 2; x<sub>3</sub> = 4 − 6 − 5 = −7 ≡ 10; y<sub>3</sub> = 2·(6 − 10) − 3 = −11 ≡ 6 ⇒ 3G = (10, 6).<br>
+<b>on curve?</b> (6,3): 3² = 9; 6³ + 2·6 + 2 = 230 = 13·17 + 9 ≡ 9 ✓</p>
+<h4>Run of the EC variant on the toy curve</h4>
+<div class="box sm">password element H = 7G = (0,6) &nbsp;[toy only – really nobody knows log<sub>G</sub>(H)]; r<sub>a</sub> = 3, r<sub>b</sub> = 5<br>
+S<sub>a</sub> = 3G = (10,6) &nbsp;&nbsp; T<sub>a</sub> = 3H = 21G = 2G = (6,3)<br>
+S<sub>b</sub> = 5G = (9,16) &nbsp;&nbsp; T<sub>b</sub> = 5H = 35G = 16G = (10,11)<br>
+K<sub>a</sub> = 3·T<sub>b</sub> = 48G = 10G = (7,11)<br>
+K<sub>b</sub> = 5·T<sub>a</sub> = 10G = (7,11) ⇒ <b>k = x = 7 ✓</b><br>
+check: r<sub>a</sub>·r<sub>b</sub>·7 = 105 ≡ 10 (mod 19) ⇒ 10G ✓<br>
+S<sub>a</sub>+S<sub>b</sub> = 8G = (13,7); T<sub>a</sub>+T<sub>b</sub> = 18G = (5,16) ⇒ PMK = prf(7, 13, 5)<br>
+<b>Impersonation demo (E9):</b> Malice sends T̃<sub>a</sub> = y·G with y = 4 ⇒ (3,1). B: K<sub>b</sub> = 5·4G = 20G = G = (5,1). Malice: y·S<sub>b</sub> = 4·5G = 20G = (5,1) – same! ⇒ she can make valid m<sub>3</sub>.</div>
+<h4>Run of lab EC-SAE (Fig. 4) on the toy curve</h4>
+<div class="box sm">secret password element G′ = 7G = (0,6) (plays the role of G in Fig. 4)<br>
+A: r<sub>a</sub> = 3, m<sub>a</sub> = 5 ⇒ s<sub>a</sub> = 8, T<sub>a</sub> = −5G′ = −35G = −16G = 3G = (10,6)<br>
+B: r<sub>b</sub> = 5, m<sub>b</sub> = 6 ⇒ s<sub>b</sub> = 11, T<sub>b</sub> = −6G′ = −42G = −4G = 15G = (3,16)<br>
+A: s̃<sub>b</sub>G′ + T̃<sub>b</sub> = 77G + 15G = 92G = 16G (= r<sub>b</sub>G′ = 35G = 16G ✓) ⇒ K<sub>a</sub> = 3·16G = 48G = 10G = (7,11)<br>
+B: s̃<sub>a</sub>G′ + T̃<sub>a</sub> = 56G + 3G = 59G = 2G (= r<sub>a</sub>G′ = 21G = 2G ✓) ⇒ K<sub>b</sub> = 5·2G = 10G = (7,11) ⇒ k = 7 ✓</div>
+<h3><span class="u">Part III method (any new variant)</span></h3>
+<ol class="sm">
+<li>Circle every difference from the lab version (public/secret, masked?, order inside prf, MODP vs EC).</li>
+<li>Correctness: substitute honest values, simplify both sides to same expression.</li>
+<li>Modification: which value feeds key/transcript ⇒ which verify fails.</li>
+<li>Passive offline: transcript → with guess compute what? → test needs which unknown → name problem.</li>
+<li>Active: one guess per run? key computable from public values (E9)? identity/invalid point? reflection?</li>
+<li>FS: r erased ⇒ later password leak doesn't give k.</li>
+<li>Compare with lab: commitment type, symmetric/asymmetric confirms, erasure.</li>
+</ol>
+<h3><span class="u">PAKE variant answer bank</span></h3>
+<table class="t xs">
+<tr><td>SPEKE: g = H(w)² mod p, send g<sup>r</sup></td><td>correct: (g<sup>r<sub>b</sub></sup>)<sup>r<sub>a</sub></sup> = (g<sup>r<sub>a</sub></sup>)<sup>r<sub>b</sub></sup>; squaring forces order-q subgroup, else Legendre symbol leaks 1 bit/run ⇒ partition attack</td></tr>
+<tr><td>EKE: E<sub>w</sub>(g<sup>r</sup>)</td><td>trial decryption with w′ must give valid-looking element for every w′, else partition attack</td></tr>
+<tr><td>augmented: server stores v = g<sup>H(w)</sup></td><td>server theft ⇒ offline dictionary on v; can impersonate server, not client</td></tr>
+<tr><td>2019 EC variant (P = f(PWD))</td><td>Q29 same K (algebra) · Q30 ECDLP easy ⇒ m from E = −m·P ⇒ r = s − m ⇒ test offline · Q31 masks constant ⇒ r = s − VAL public ⇒ dictionary attack, no FS</td></tr>
+</table>
+<h3><span class="u">P-256 (secp256r1) – lab S9 cp3 "show parameters"</span></h3>
+<p class="sm">p = 2<sup>256</sup> − 2<sup>224</sup> + 2<sup>192</sup> + 2<sup>96</sup> − 1<br>
+&nbsp;= ffffffff 00000001 00000000 00000000 00000000 ffffffff ffffffff ffffffff<br>
+a = −3 mod p (fast doubling) · y² = x³ − 3x + b<br>
+b = 5ac635d8 aa3a93e7 b3ebbd55 769886bc 651d06b0 cc53b0f6 3bce3c3e 27d2604b<br>
+n = ffffffff 00000000 ffffffff ffffffff bce6faad a7179e84 f3b9cac2 fc632551 (prime)<br>
+G<sub>x</sub> = 6b17d1f2 e12c4247 f8bce6e5 63a440f2 77037d81 2deb33a0 f4a13945 d898c296<br>
+G<sub>y</sub> = 4fe342e2 fe1a7f9b 8ee7eb4a 7c0f9e16 2bce3357 6b315ece cbb64068 37bf51f5<br>
+h = #E/n = 1 ⇒ #E = n prime ⇒ every point ≠ O generates E, no small subgroups. Hasse: |#E − (p+1)| ≤ 2√p (p+1−n ≈ 2<sup>126</sup>). Pollard rho ≈ √n = 2<sup>128</sup> ⇒ 128-bit security. Scalar 32 B; point 64 B (04‖x‖y = 65 B; compressed 02/03‖x = 33 B). b derived from SHA-1 of a seed ("verifiably random"); a = −3 for speed. Little-endian on ESP32 ⇒ byte-reverse.</p>
+<h3><span class="u">Double-and-add on the toy curve</span></h3>
+<p class="sm">13 = 1101<sub>2</sub>: scan bits left→right, D = double, A = add G: G (1) → D 2G = (6,3) → A 3G = (10,6) (1) → D 6G = (16,13) (0) → D 12G = (0,11) → A <b>13G = (16,4)</b> (1). Cost ≈ log<sub>2</sub>k doublings + (#1-bits) additions. Check: 13G + 6G = 19G = O ⇔ 13G = −6G = (16, −13) = (16,4) ✓.</p>
+<p class="sm"><b>Negation</b> −(x,y) = (x, −y mod p): −G = 18G = (5,16). <b>Order</b>: 19G = O and 19 prime ⇒ every point ≠ O generates (cofactor h = #E/n = 1, like P-256). <b>Compression</b>: send x + 1 parity bit of y: x = 5 ⇒ y² = 125 + 10 + 2 = 137 ≡ 1 ⇒ y ∈ {1, 16}; bit picks one.</p>
+<p class="sm"><b>Invalid-curve attack:</b> addition/doubling formulas use a but NOT b ⇒ if B never checks "on curve", Malice sends a point of a curve y² = x³ + 2x + b′ with small order (e.g. b′ = 4 has 16 points ⇒ orders 2, 4, 8, 16) ⇒ K = r·P̃ lies in a tiny set ⇒ learn r mod small numbers ⇒ CRT ⇒ r. Fix: check y² ≡ x³ + ax + b (mod p), P ≠ O, 0 ≤ x, y &lt; p (and n·P = O if h &gt; 1). Same role as y<sup>q</sup> ≡ 1 in MODP.</p>
+<h4>ECC exam sentences</h4>
+<ul class="sm">
+<li>"Exponentiation" ↔ scalar multiplication; "multiplication" ↔ point addition; "inverse" ↔ negation; 1 ↔ O.</li>
+<li>Scalars live mod n (group order), coordinates live mod p (field) – never mix them.</li>
+<li>ECDLP: given Q = kG find k; best known ≈ √n (Pollard rho) ⇒ 256-bit n ≈ 128-bit security.</li>
+<li>Elliptic "curve" over F<sub>p</sub> is a cloud of points – picture with real numbers only for intuition.</li>
+</ul>
+</div>
+</div>
+<script>
+(()=>{const ox=140,oy=75,sx=80,sy=24;const f=x=>x*x*x-x+1;let up='',lo='';const r0=-1.3247;const xs=[];for(let x=r0;x<=2.05;x+=0.02)xs.push(x);xs.forEach((x,i)=>{const y=Math.sqrt(Math.max(0,f(x)));up+=(i?'L':'M')+(ox+sx*x).toFixed(1)+','+(oy-sy*y).toFixed(1)+' ';lo+=(i?'L':'M')+(ox+sx*x).toFixed(1)+','+(oy+sy*y).toFixed(1)+' ';});
+const P=[ox-sx,oy-sy],Q=[ox,oy-sy],mR=[ox+sx,oy-sy],R=[ox+sx,oy+sy];
+fsm('curve',{states:[],fs:11.5,lines:[{d:'M5,75 L340,75',arrow:true,sw:0.8},{d:'M140,148 L140,4',arrow:true,sw:0.8},{d:up},{d:lo},{d:'M20,51 L330,51',sw:1.2},{d:`M${mR[0]},${mR[1]} L${R[0]},${R[1]}`,dash:true}],
+text:[{x:P[0]-6,y:P[1]-6,l:'P',a:'end',w:700},{x:Q[0]+4,y:Q[1]-6,l:'Q',w:700},{x:mR[0]+6,y:mR[1]-6,l:'−R',w:700},{x:R[0]+6,y:R[1]+12,l:'R = P + Q',w:700},{x:300,y:20,l:'E: y² = x³ + ax + b'},{x:332,y:88,l:'x'},{x:146,y:12,l:'y'}]});
+const svg=document.getElementById('curve');[P,Q,mR,R].forEach(c=>{svg.insertAdjacentHTML('beforeend',`<circle cx="${c[0]}" cy="${c[1]}" r="3.2" fill="#1d3c9e"/>`)});})();
+</script>

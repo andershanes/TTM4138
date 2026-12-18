@@ -1,0 +1,83 @@
+<div class="page">
+<div class="ph"><div><span class="t">★ PART III: Dragonfly variant in ECC (P-256)</span><span class="s">= 2025 Fig. 2 (MODP) translated to EC, exam notation</span></div><div class="n">14 / 20</div></div>
+<div class="full">
+<div class="box2" style="margin:2px 0 3px">
+<b>Shared parameters:</b> elliptic curve E = NIST P-256: y² = x³ − 3x + b (mod p), group of <b>prime order n</b> (cofactor h = 1), public base point G, point at infinity O (= identity). Password w. prf() = Ascon-prf (keyed). Ids A, B = MAC addresses. <b>UPPER case = points (x,y)</b>, lower case = integers/scalars. x(P) = x-coordinate of P. "r·G" = scalar multiplication (= g<sup>r</sup> in MODP), "P + Q" = point addition (= a·b mod p in MODP).
+</div>
+<div class="proto" style="--pc:1.12fr 84px 1.12fr .95fr;row-gap:1px">
+ <div class="L hd">A (initiator)</div><div></div><div class="R hd">B (responder)</div><div class="N hd" style="font-size:1em">notes: meaning · size · secret?</div>
+ <div class="L">E (P-256), G, n, w, prf()</div><div class="mid">shared params,<br>password w</div><div class="R">E (P-256), G, n, w, prf()</div><div class="N">G public (in the standard); w secret, low entropy</div>
+ <div class="L"><b>H = hash2curve(w, A, B)</b></div><div></div><div class="R"><b>H = hash2curve(w, A, B)</b></div><div class="N"><b>H = secret password element</b> (a point). Nobody knows log<sub>G</sub>(H). Per pair (A,B) ⇒ no precomputation</div>
+ <div class="L">r<sub>a</sub> ∈<sub>R</sub> Z*<sub>n</sub> &nbsp;(1 ≤ r<sub>a</sub> ≤ n−1)</div><div></div><div class="R"></div><div class="N">ephemeral secret scalar, 256 bit, from TRNG; erase after use (FS)</div>
+ <div class="L">S<sub>a</sub> = r<sub>a</sub>·G</div><div></div><div class="R"></div><div class="N">point, public. Hides r<sub>a</sub> only computationally (ECDLP)</div>
+ <div class="L">T<sub>a</sub> = r<sub>a</sub>·H</div><div></div><div class="R"></div><div class="N">point, public. "Commit" to pw: same r<sub>a</sub> on base H</div>
+ <div class="L"><b>m<sub>1</sub> ← (S<sub>a</sub>, T<sub>a</sub>)</b></div><div class="M" data-d="r" data-l="m<sub>1</sub>" data-l2="2 points"></div><div class="R">Check <span class="tl">m</span><sub>1</sub>: parse, both points on E, ≠ O, coords in [0,p−1], ≠ my own commit</div><div class="N">m<sub>1</sub> = 2×64 B = 128 B (+prefix 130 B; compressed 66 B) vs 2×384 B = 768 B for MODP-3072</div>
+ <div class="L"></div><div></div><div class="R">r<sub>b</sub> ∈<sub>R</sub> Z*<sub>n</sub></div><div class="N">B's fresh ephemeral secret</div>
+ <div class="L"></div><div></div><div class="R">S<sub>b</sub> = r<sub>b</sub>·G &nbsp;&nbsp; T<sub>b</sub> = r<sub>b</sub>·H</div><div class="N">same construction as A</div>
+ <div class="L">Check <span class="tl">m</span><sub>2</sub>: on E, ≠ O, ≠ (S<sub>a</sub>,T<sub>a</sub>)</div><div class="M" data-d="l" data-l="m<sub>2</sub>" data-l2="2 points"></div><div class="R"><b>m<sub>2</sub> ← (S<sub>b</sub>, T<sub>b</sub>)</b></div><div class="N">B committed before seeing anything from A that depends on k</div>
+ <div class="L"><b>K<sub>a</sub> = r<sub>a</sub>·<span class="tl">T</span><sub>b</sub></b> &nbsp;(= r<sub>a</sub>r<sub>b</sub>·H)</div><div></div><div class="R"></div><div class="N">shared secret POINT (EC version of k<sub>a</sub> = t̃<sub>b</sub><sup>r<sub>a</sub></sup>)</div>
+ <div class="L">k<sub>a</sub> = x(K<sub>a</sub>)</div><div></div><div class="R"></div><div class="N">256-bit integer (x determines ±K) → key for prf</div>
+ <div class="L"><b>m<sub>3</sub> ← prf(k<sub>a</sub>, S<sub>a</sub>, T<sub>a</sub>, <span class="tl">S</span><sub>b</sub>, <span class="tl">T</span><sub>b</sub>)</b></div><div class="M" data-d="r" data-l="m<sub>3</sub>" data-l2="confirm 128 bit"></div><div class="R">Check <span class="tl">m</span><sub>3</sub> (length, type, state)</div><div class="N">A's confirm: OWN commit first ⇒ asymmetric</div>
+ <div class="L"></div><div></div><div class="R"><b>K<sub>b</sub> = r<sub>b</sub>·<span class="tl">T</span><sub>a</sub></b> (= r<sub>b</sub>r<sub>a</sub>·H); &nbsp;k<sub>b</sub> = x(K<sub>b</sub>)</div><div class="N">B computes key only after receiving m<sub>3</sub> (or earlier)</div>
+ <div class="L"></div><div></div><div class="R">Verify ( <span class="tl">m</span><sub>3</sub> =<sup>?</sup> prf(k<sub>b</sub>, <span class="tl">S</span><sub>a</sub>, <span class="tl">T</span><sub>a</sub>, S<sub>b</sub>, T<sub>b</sub>) ) &nbsp;else Fail</div><div class="N">⇒ B: "A knows w AND holds same k AND saw my (S<sub>b</sub>,T<sub>b</sub>)"</div>
+ <div class="L">Check <span class="tl">m</span><sub>4</sub></div><div class="M" data-d="l" data-l="m<sub>4</sub>" data-l2="confirm 128 bit"></div><div class="R"><b>m<sub>4</sub> ← prf(k<sub>b</sub>, S<sub>b</sub>, T<sub>b</sub>, <span class="tl">S</span><sub>a</sub>, <span class="tl">T</span><sub>a</sub>)</b></div><div class="N">B's OWN commit first ⇒ m<sub>4</sub> ≠ m<sub>3</sub> (no reflection)</div>
+ <div class="L">Verify ( <span class="tl">m</span><sub>4</sub> =<sup>?</sup> prf(k<sub>a</sub>, <span class="tl">S</span><sub>b</sub>, <span class="tl">T</span><sub>b</sub>, S<sub>a</sub>, T<sub>a</sub>) ) else Fail</div><div></div><div class="R"></div><div class="N">⇒ A: "B knows w, same k, saw my commit"</div>
+ <div class="sp" style="margin-top:2px"><span class="box" style="display:inline-block;padding:1px 8px"><b>Both: PMK = prf(k, x(S<sub>a</sub> + S<sub>b</sub>), x(T<sub>a</sub> + T<sub>b</sub>))</b> &nbsp;· then erase r<sub>a</sub>, r<sub>b</sub>, K, k &nbsp;· PMK → 4-way handshake (p. 8)</span></div>
+</div>
+</div>
+<div class="cols">
+<h3><span class="u">Every value of the figure</span></h3>
+<table class="t">
+<tr><th>value</th><th>type</th><th>who knows</th><th>role</th></tr>
+<tr><td>G, n, p, a, b</td><td>params</td><td>public</td><td>curve + base point (std)</td></tr>
+<tr><td>w</td><td>password</td><td>A, B</td><td>low-entropy shared secret</td></tr>
+<tr><td>H</td><td>point</td><td>A, B</td><td>password element = secret 2nd base</td></tr>
+<tr><td>r<sub>a</sub>, r<sub>b</sub></td><td>scalar</td><td>own side only</td><td>ephemeral DH secret, erased ⇒ FS</td></tr>
+<tr><td>S<sub>a</sub>, S<sub>b</sub></td><td>point</td><td>public (sent)</td><td>r·G: commitment to r</td></tr>
+<tr><td>T<sub>a</sub>, T<sub>b</sub></td><td>point</td><td>public (sent)</td><td>r·H: DH share on secret base</td></tr>
+<tr><td>K, k = x(K)</td><td>point / int</td><td>A, B</td><td>shared secret r<sub>a</sub>r<sub>b</sub>·H</td></tr>
+<tr><td>m<sub>3</sub>, m<sub>4</sub></td><td>prf out</td><td>public</td><td>key confirmation (proof of k)</td></tr>
+<tr><td>PMK</td><td>key</td><td>A, B</td><td>output → 4WHS</td></tr>
+</table>
+<h3><span class="u">What Malice (passive) sees / needs</span></h3>
+<p><b>Has:</b> A, B, S<sub>a</sub>, T<sub>a</sub>, S<sub>b</sub>, T<sub>b</sub>, m<sub>3</sub>, m<sub>4</sub>, curve params. <b>Lacks:</b> w ⇒ H, r<sub>a</sub>, r<sub>b</sub>, K.</p>
+<p>Guess w′ ⇒ H′ = hash2curve(w′,A,B). To test: is T<sub>a</sub> = r<sub>a</sub>·H′? needs r<sub>a</sub> from S<sub>a</sub> = r<sub>a</sub>·G ⇒ <b>ECDLP</b>. Or test m<sub>3</sub>: needs K = r<sub>a</sub>·T<sub>b</sub> ⇒ again r<sub>a</sub>/r<sub>b</sub> (ECDLP) or ECCDH. Formally: decide if (G, S<sub>a</sub>, H′, T<sub>a</sub>) is an <b>ECDDH</b> tuple ⇒ hard. ⇒ no offline test.</p>
+<h3><span class="u">"Check m̃" for EC points (security!)</span></h3>
+<ol class="sm">
+<li>coords x, y ∈ [0, p−1] (well-formed, right length)</li>
+<li><b>on curve</b>: y² ≡ x³ − 3x + b (mod p) ⇒ stops <b>invalid-curve attack</b> (formulas never use b!)</li>
+<li><b>≠ O</b> (identity) ⇒ else K = O, key known to all</li>
+<li>n·P = O (automatic since h = 1 for P-256)</li>
+<li>≠ my own commit ⇒ stops <b>reflection</b></li>
+<li>right message type/state; drop otherwise</li>
+</ol>
+<h3><span class="u">This variant vs lab EC-SAE (Fig. 4)</span></h3>
+<table class="t">
+<tr><th></th><th>2025-style variant</th><th>lab EC-SAE</th></tr>
+<tr><td>secret</td><td>H (2nd base), G public</td><td>G itself secret</td></tr>
+<tr><td>commit</td><td>S = r·G, T = r·H</td><td>s = r+m mod q, T = −m·G</td></tr>
+<tr><td>hiding of r</td><td><b>computational</b> (ECDLP)</td><td><b>perfect</b> (one-time pad)</td></tr>
+<tr><td>key</td><td>K = r<sub>a</sub>·T̃<sub>b</sub></td><td>K = r<sub>a</sub>(s̃<sub>b</sub>G + T̃<sub>b</sub>)</td></tr>
+<tr><td>confirms</td><td>asymmetric (own first)</td><td>symmetric (A first in both) ⇒ v<sub>a</sub> = v<sub>b</sub> ⇒ reflection</td></tr>
+<tr><td>PMK</td><td>prf(k, x(S<sub>a</sub>+S<sub>b</sub>), x(T<sub>a</sub>+T<sub>b</sub>))</td><td>(from k)</td></tr>
+<tr><td>active weak.</td><td>T̃ = y·G trick (p.16 E9)</td><td>mask prevents it</td></tr>
+</table>
+<h3><span class="u">MODP ↔ EC dictionary (translate any answer)</span></h3>
+<table class="t">
+<tr><th>MODP (multiplicative)</th><th>EC (additive)</th></tr>
+<tr><td>g<sup>r</sup> mod p</td><td>r·G (scalar mult.)</td></tr>
+<tr><td>a·b mod p</td><td>A + B (point add.)</td></tr>
+<tr><td>1 (identity)</td><td>O (point at infinity)</td></tr>
+<tr><td>g<sup>−m</sup> (inverse)</td><td>−m·G; −(x,y) = (x, −y)</td></tr>
+<tr><td>(g<sup>a</sup>)<sup>b</sup> = g<sup>ab</sup></td><td>b·(a·G) = (ab)·G</td></tr>
+<tr><td>exponents mod q</td><td>scalars mod n</td></tr>
+<tr><td>safe prime p = 2q+1</td><td>prime order n, h = 1</td></tr>
+<tr><td>check 1 &lt; t &lt; p−1, t<sup>q</sup> = 1</td><td>on curve, ≠ O</td></tr>
+<tr><td>DLP / CDH / DDH</td><td>ECDLP / ECCDH / ECDDH</td></tr>
+<tr><td>3072-bit p ≈ 128-bit sec.</td><td>256-bit curve ≈ 128-bit</td></tr>
+<tr><td>square-and-multiply</td><td>double-and-add</td></tr>
+<tr><td>hash2group: H(w)<sup>(p−1)/q</sup></td><td>hash2curve (H2E / SSWU)</td></tr>
+<tr><td>sa·sb mod p in PMK</td><td>x(S<sub>a</sub>+S<sub>b</sub>) in PMK</td></tr>
+</table>
+</div>
+</div>
