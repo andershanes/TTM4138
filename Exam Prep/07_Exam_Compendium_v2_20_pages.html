@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>TTM4138 exam compendium v2 – 10 sheets / 20 pages (ECC Part III + 2025 solution)</title>
+<style>
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "DejaVu Sans", Arial, sans-serif; font-size: 7.15pt; line-height: 1.22; color: #111; }
+.page { contain: size layout paint; width: 210mm; height: 297mm; padding: 6mm 6.5mm 5mm 6.5mm; page-break-after: always; overflow: hidden; position: relative; }
+.head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1.6px solid #1d4e89; margin-bottom: 1.6mm; padding-bottom: 0.6mm; }
+.head h1 { font-size: 11.5pt; margin: 0; color: #1d4e89; }
+.head .pn { font-size: 9pt; color: #1d4e89; font-weight: bold; }
+.cols { contain: size layout paint; column-count: 2; column-gap: 4mm; column-fill: auto; height: 281mm; }
+h2 { font-size: 8.3pt; margin: 1.6mm 0 0.6mm 0; color: #fff; background: #1d4e89; padding: 0.4mm 1.2mm; break-after: avoid; }
+h3 { font-size: 7.6pt; margin: 1.2mm 0 0.3mm 0; color: #1d4e89; border-bottom: 0.6px solid #9bb5d6; break-after: avoid; }
+p { margin: 0.4mm 0; }
+ul, ol { margin: 0.3mm 0 0.5mm 0; padding-left: 3.6mm; }
+li { margin: 0.1mm 0; }
+table { border-collapse: collapse; width: 100%; margin: 0.6mm 0 0.9mm 0; break-inside: avoid; }
+td, th { border: 0.5px solid #8a8a8a; padding: 0.25mm 0.8mm; vertical-align: top; }
+th { background: #e3ecf7; text-align: left; }
+pre { font-family: "DejaVu Sans Mono", monospace; font-size: 6.15pt; line-height: 1.17; margin: 0.6mm 0; padding: 0.9mm 1.1mm; background: #f4f7fb; border: 0.6px solid #9bb5d6; white-space: pre; break-inside: avoid; overflow: hidden; }
+.box { border: 0.8px solid #1d4e89; padding: 0.8mm 1.2mm; margin: 0.8mm 0; break-inside: avoid; background: #fbfdff; }
+.warn { border-left: 2.2px solid #c0392b; background: #fdf1ef; padding: 0.5mm 1.2mm; margin: 0.7mm 0; break-inside: avoid; }
+.own { border-left: 2.2px solid #8e44ad; background: #f6effa; padding: 0.5mm 1.2mm; margin: 0.7mm 0; break-inside: avoid; }
+.ans { border-left: 2.2px solid #27ae60; background: #eef9f1; padding: 0.5mm 1.2mm; margin: 0.7mm 0; break-inside: avoid; }
+.src { color: #666; font-size: 6.2pt; }
+img { display: block; max-width: 100%; margin: 0.6mm auto; break-inside: avoid; }
+.span { column-span: all; }
+b { color: #000; }
+.k { color: #1d4e89; font-weight: bold; }
+.small { font-size: 6.4pt; }
+</style></head><body>
+
+<!-- ======================= PAGE 1 ======================= -->
+<section class="page"><div class="head"><h1>TTM4138 Wireless Network Security – personal compendium</h1><span class="pn">1 / 20 · INDEX &amp; EXAM METHOD</span></div><div class="cols">
+<h2>Index (sheet.side)</h2>
+<table><tr><th>Pg</th><th>Topic</th><th>Pg</th><th>Topic</th></tr><tr><td>1</td><td>Index, exam method, notation, answer templates</td><td>11</td><td>FSMs of the 4WHS (exam 2025 Q9/Q10) + lab FSMs</td></tr><tr><td>2</td><td>Radio physics, dB, FSPL, modulation, jamming</td><td>12</td><td>SAE/Dragonfly protocol (MP-SAE, EC-SAE), correctness</td></tr><tr><td>3</td><td>Security notions, attacks, adversary models</td><td>13</td><td>SAE security analysis, Dragonblood, WPA2 vs WPA3</td></tr><tr><td>4</td><td>Crypto toolbox: AEAD, Ascon, KDF, RNG, FS/PCS</td><td>14</td><td><b>ECC Dragonfly variant</b>: figure, P-256, EC math, toy curve</td></tr><tr><td>5</td><td>Diffie–Hellman, MODP, safe primes, EC, hard problems</td><td>15</td><td><b>ECC variant Q&amp;A</b> (E1–E16), method, PAKE bank</td></tr><tr><td>6</td><td>IFF, challenge–response (lab S7), ZK, Schnorr, commitments</td><td>16</td><td><b>Exam 2025 – full official solution Q1–Q17</b></td></tr><tr><td>7</td><td>802.11 architecture, frames, 802.1X/EAP, modes</td><td>17</td><td>Mobile: identities, EPS-AKA (4G), resync, attacks</td></tr><tr><td>8</td><td>4-way handshake: keys, protocol, every value</td><td>18</td><td>5G-AKA, SUCI/ECIES, IMSI catchers, Oslo case</td></tr><tr><td>9</td><td>4WHS analysis: offline attack, KRACK, what-ifs</td><td>19</td><td>Essays: Signal Double Ratchet + Galileo OSNMA</td></tr><tr><td>10</td><td>FSM theory and the 8-step method</td><td>20</td><td>Lab S1–S10, analysis checklist, abbreviations</td></tr></table>
+
+<h2>The exam (4 h, written, 21 Dec 2026)</h2>
+<table><tr><th>Part</th><th>Weight</th><th>Type (Bloom level)</th><th>Time</th></tr>
+<tr><td>I Misc.</td><td>35 % (≈7 Q, 5 % each)</td><td>Short "explain why" – 2–5 sentences + a number/figure</td><td>≈ 80 min</td></tr>
+<tr><td>II Known protocol</td><td>40 %</td><td>Lab protocol (2025: 4WHS) – FSMs, analysis ("apply known")</td><td>≈ 95 min</td></tr>
+<tr><td>III Variation</td><td>25 %</td><td>New variant (2025: Dragonfly MODP s=g<sup>r</sup>, t=h<sup>r</sup>) ("analyse new")</td><td>≈ 60 min</td></tr></table>
+<p class="src">Prof's guide: multiple-choice removed; "expect this year quite similar to 2025"; values explanations, analyses, evaluations. Calculator allowed.</p>
+
+<h2>Notation (lab / exam figures)</h2>
+<table>
+<tr><td><b>x ∈<sub>R</sub> X</b></td><td>x chosen uniformly at random from X (fresh)</td></tr>
+<tr><td><b>x̃</b> (tilde)</td><td>value as <i>received</i> – untrusted until checked</td></tr>
+<tr><td><b>(a, b)</b></td><td>plain message, NO protection</td></tr>
+<tr><td><b>⟨a, [x]⟩<sub>K</sub></b></td><td>AEAD under K: a authenticated (AD, visible), x encrypted+authenticated. ⟨a,[ ]⟩ = tag only</td></tr>
+<tr><td><b>{x}<sub>K</sub> / [x]<sub>K</sub></b></td><td>(L2 slides) integrity-protected / encrypted</td></tr>
+<tr><td><b>Check m̃</b></td><td>parse, type/number, sender id &amp; order, expected state, verify tag BEFORE use</td></tr>
+<tr><td><b>Verify (a =? b)</b></td><td>equality test; failure → abort/Fail</td></tr>
+<tr><td><b>Assert …</b></td><td>the security claim the role may make at that point</td></tr>
+<tr><td><b>prf(K, …)</b></td><td>keyed pseudo-random function (lab: Ascon-prf) → key or confirm value</td></tr>
+<tr><td><b>a ‖ b</b> , <b>⊕</b></td><td>concatenation , XOR</td></tr></table>
+
+<h2>Answer templates</h2>
+<div class="box"><b>Part I "Explain X":</b> (1) definition in one sentence → (2) the mechanism/WHY (formula or cause) → (3) a number/example from course → (4) security consequence. Write abbreviation in full first time.</div>
+<div class="box"><b>"Show correctness":</b> assume no modification (x̃ = x) → expand both sides with exponent/point rules → show k<sub>A</sub> = k<sub>B</sub> → therefore confirms/tags verify.</div>
+<div class="box"><b>"Show Malice cannot … (offline attack)":</b> (1) what Malice has (list transcript) → (2) guess pw ⇒ what she can compute → (3) what she would need to TEST the guess → (4) that requires DLP/CDH/DDH or an unseen random value → infeasible → (5) more runs don't help (independent randomness) → (6) only online: 1 guess/run, rate-limit.</div>
+<div class="box"><b>"Why can't Malice modify m<sub>i</sub>?":</b> m<sub>i</sub>'s values feed key derivation/transcript → changed value ⇒ different keys or transcript ⇒ the next tag/confirm fails to verify ⇒ detected (but: no detection if the field is not covered – look for unprotected fields!).</div>
+<div class="box"><b>"What if value v is constant / reused / leaked?":</b> follow v through every formula → which outputs become equal across runs, predictable, or computable → which claim (freshness, liveness, secrecy, FS, unlinkability) breaks → name the attack (replay, preplay, keystream reuse, linking).</div>
+<div class="box"><b>FSM question:</b> two separate graphs, states = "waiting for …", <b>event [guard] / action</b> on every arrow, start arrow, terminal Success/Fail, timers + retry counter k, drop self-loops, legend with external/internal events, then trace lost m1..m4 → analysis.</div>
+<div class="box"><b>"Compare A and B":</b> table: property rows (auth, freshness, FS, offline attack, insider, DoS, cost) × A, B; then one sentence conclusion.</div>
+
+<h2>Universal 11-question protocol analysis</h2>
+<ol class="small">
+<li>Draw it (roles, secrets, messages, tildes).</li>
+<li>Goals – what can each side assert at the end (who/when/same key)?</li>
+<li>Correctness by algebra.</li>
+<li>Freshness: nonce constant / short (birthday 2<sup>n/2</sup>) / predictable (preplay)?</li>
+<li>Passive: what leaks? offline password test? FS if long-term key leaks?</li>
+<li>Active: modify, replay, reflect, reorder, MitM, downgrade, DoS on unprotected msgs.</li>
+<li>Insider (legit co-user).</li>
+<li>Validation of received values (range, group, identity, number, ≠ own commit).</li>
+<li>Loss/duplicates/retransmit: deadlock? once-only action repeated (KRACK)? erasure?</li>
+<li>FSMs for both roles.</li>
+<li>What does the abstract model omit (replay counter, timing, state, clock, pw encoding)?</li></ol>
+<div class="warn"><b>Course's big lesson:</b> "A proof only covers what its model includes." KRACK (key installation), Dragonblood (pw encoding/timing/downgrade), Signal attacks (stored state), OSNMA (the clock) – all broke OUTSIDE the proved model.</div>
+<p class="src">Markers in this compendium: <span style="color:#8e44ad">purple = own analysis / rundown ‡ (not stated in lectures – present as own reasoning)</span>, <span style="color:#27ae60">green = official 2025 solution</span>, <span style="color:#c0392b">red = trap</span>.</p>
+</div></section>
+
+<!-- ======================= PAGE 2 ======================= -->
+<section class="page"><div class="head"><h1>Radio physics: dB, path loss, modulation, spread spectrum, jamming</h1><span class="pn">2 / 20 · L1, L2 s3–9, Lab S1/S6/S10</span></div><div class="cols">
+<h2>History (L1): Maskelyne 1903</h2>
+<p>Marconi's "secure tuned" telegraph demo at the Royal Institution: Nevil Maskelyne (hired by cable company Eastern Telegraph) injected "Rats" + mocking poem in Morse; earlier built a 50 m mast in Cornwall and <b>eavesdropped</b>. → The two basic wireless threats: <b>passive interception</b> by anyone with an antenna + <b>active injection</b> indistinguishable from legit traffic.</p>
+<h2>Waves</h2>
+<ul><li><b>c = λ·f</b> (c = 3·10<sup>8</sup> m/s). 2.4 GHz → λ ≈ 12.5 cm; 5 GHz → λ ≈ 6 cm. Antenna size ∝ λ (half-wave dipole 2.4 GHz ≈ 6 cm; ESP32-C6 has printed λ/4 meandered inverted-F antenna, MIFA).</li>
+<li>Baseband (info around 0 Hz) shifted up to a <b>carrier</b>.</li>
+<li>Higher f ⇒ more loss, less wall penetration; plasterboard a few dB, concrete &gt;10 dB.</li></ul>
+<h2>Decibels</h2>
+<table><tr><td><b>dB</b></td><td>ratio: 10·log<sub>10</sub>(P<sub>1</sub>/P<sub>2</sub>). +3 dB ≈ ×2, +6 ≈ ×4, +10 = ×10, +20 = ×100, −3 = ½</td></tr>
+<tr><td><b>dBm</b></td><td>absolute vs 1 mW: P[dBm] = 10·log<sub>10</sub>(P/1 mW). 0 dBm = 1 mW, 10 = 10 mW, 20 = 100 mW, 30 = 1 W, 40 = 10 W, 46 ≈ 40 W, −30 = 1 µW, −90 = 1 pW</td></tr>
+<tr><td><b>dBi</b></td><td>antenna gain relative to isotropic (equal in all directions) antenna</td></tr>
+<tr><td><b>EIRP</b></td><td>Equivalent Isotropically Radiated Power = P<sub>t</sub> + G<sub>t</sub> (what regulators limit; Wi-Fi EU 2.4 GHz ≤ 20 dBm)</td></tr>
+<tr><td><b>Link budget</b></td><td>P<sub>r</sub>[dBm] = P<sub>t</sub> + G<sub>t</sub> + G<sub>r</sub> − FSPL − other losses</td></tr></table>
+<h2>Free-space path loss (FSPL)</h2>
+<pre>Friis:  Pr = Pt·Gt·Gr·( λ / 4πd )²        power density ∝ 1/d²  (sphere area 4πd²)
+FSPL[dB] = 20·log10(d) + 20·log10(f) − 147.55     (d in m, f in Hz)
+         ≈ 40 dB @ 1 m, 2.4 GHz   ≈ 46 dB @ 1 m, 5 GHz
+ ×2 distance → +6 dB loss (¼ power)   ×10 distance → +20 dB loss (1/100)</pre>
+<div class="ans"><b>2025 Q1</b> "FSPL is −6 dB per doubling of distance": inverse-square law in dB – power spreads over sphere 4πd², P ∝ 1/d²; doubling d ⇒ ¼ power ⇒ 10·log(¼) = −6 dB (20·log 2 = 6.02).</div>
+<h3>Worked calculations (calculator!)</h3>
+<pre>Rx at 50 m, 2.4 GHz, Pt = 20 dBm, isotropic:
+ FSPL(50 m) = 40 + 20·log10(50) = 40 + 34 = 74 dB
+ Pr = 20 − 74 = −54 dBm   (still far above noise ≈ −101 dBm/20 MHz)
+Distance for given loss:  d = 10^((FSPL − 40)/20) m  (2.4 GHz)
+Attacker antenna gain G dB ⇒ range factor 10^(G/20):
+ 24 dBi → 10^1.2 ≈ 16×  → −54 dBm at 50 m becomes available at 800 m
+ +6 dB → 2×,  +20 dB → 10×</pre>
+<div class="warn"><b>Security point:</b> the network "perimeter" is decided by the ATTACKER's antenna, not your walls. Directional antenna = eavesdrop/inject from far away, undetected.</div>
+<h3>Typical powers</h3>
+<table><tr><td>Macro base station</td><td>40–46 dBm (10–40 W) per carrier/sector + 15–18 dBi antenna</td></tr>
+<tr><td>Smartphone</td><td>≤ 23 dBm (200 mW)</td></tr>
+<tr><td>Wi-Fi AP / laptop</td><td>≤ 20 dBm (100 mW) EIRP</td></tr>
+<tr><td>Bluetooth class 2</td><td>4 dBm (2.5 mW)</td></tr>
+<tr><td>Received Wi-Fi</td><td>−30 dBm (close) … −90 dBm (edge)</td></tr>
+<tr><td>Thermal noise floor 20 MHz</td><td>≈ −101 dBm (−174 dBm/Hz + 73 dB)</td></tr></table>
+<p><b>RSSI</b> (Received Signal Strength Indicator): receiver's (vendor-specific) measure, usually dBm. Mobile: UE reports measurements → network decides handover. Lab S6: walk apart until RSSI hits noise floor and frames are lost.</p>
+<h2>Modulation</h2>
+<ul><li>Symbol from constellation of M points carries <b>log<sub>2</sub>M bits</b>: BPSK 1, QPSK 2, 16-QAM 4, 64-QAM 6, 256-QAM 8, 1024-QAM 10 (802.11ax).</li>
+<li><b>Baud rate</b> = symbols/s (≈ 1 per Hz of bandwidth). <b>Bit rate = baud × log<sub>2</sub>M × code rate R</b> (FEC = forward error correction).</li>
+<li>Fixed bandwidth ⇒ more speed needs denser constellations ⇒ needs higher <b>SNR</b> (signal-to-noise ratio) ⇒ rate falls with distance.</li></ul>
+<pre>802.11a/g 54 Mbit/s: 48 data subcarriers × 6 bit (64-QAM) × ¾ / 4 µs
+                   = 216 bit / 4 µs = 54 Mbit/s
+64-QAM: bit rate = 6 × baud (before coding)</pre>
+<h2>Spread spectrum vs OFDM</h2>
+<table><tr><th></th><th>How</th><th>Property</th></tr>
+<tr><td><b>DSSS</b> Direct Sequence SS (802.11b)</td><td>each bit × 11-chip Barker code (1–2 Mbit/s), CCK 5.5/11 Mbit/s</td><td>processing gain 10·log 11 ≈ 10.4 dB; robust vs narrowband interference; slow (≤11 Mbit/s)</td></tr>
+<tr><td><b>FHSS</b> Freq. Hopping (Bluetooth)</td><td>79 × 1 MHz channels, 1600 hops/s, pseudo-random pattern</td><td>jammer w/o pattern hits only some hops; military anti-jam / LPI origin</td></tr>
+<tr><td><b>OFDM</b> Orthogonal Freq. Div. Mux (a/g/n/ac/ax, 4G, 5G)</td><td>many narrow subcarriers, spacing = 1/T<sub>symbol</sub> ⇒ orthogonal, may overlap; 802.11a/g: 64 × 312.5 kHz (48 data + 4 pilot) + guard interval</td><td>fast, handles multipath (long symbols); fragile when many subcarriers hit</td></tr></table>
+<h3>Lab S10 jamming (USRP B210, ~15 MHz noise in 20 MHz channel, UDP echo)</h3>
+<ul><li><b>OFDM</b>: much higher throughput when clean, <b>collapses abruptly</b> once many subcarriers corrupted (whole symbols lost faster than FEC repairs).</li>
+<li><b>DSSS</b>: slow but <b>degrades gracefully</b> (spreading redundancy); can't reject wideband noise fully.</li>
+<li>⇒ speed vs robustness trade-off. <b>Jamming = availability attack; no cryptography can stop it.</b></li></ul>
+<h2>Wi-Fi channels &amp; discovery</h2>
+<ul><li>2.4 GHz: 2.400–2.4835 GHz, centres 5 MHz apart, 20 MHz wide ⇒ non-overlapping only <b>1, 6, 11</b> (EU 1, 5, 9, 13). 5 GHz many, bond 40/80/160 MHz. 6 GHz (Wi-Fi 6E/7) up to 320 MHz.</li></ul>
+<div class="ans"><b>2025 Q3</b> Which channel(s) must a STA listen to for beacons? AP is configured to ONE (preset) channel and beacons only there ⇒ STA doesn't know which ⇒ must <b>scan all channels</b> (passive: listen for beacons ~100 ms each; active: send probe requests – privacy leak).</div>
+<h2>Handover</h2>
+<div class="ans"><b>2025 Q2</b> Who initiates handover in mobile networks? UE measures signal strength (RSSI/RSRP) and <b>reports</b> to the source base station; the <b>network (source BS, possibly with core)</b> decides and initiates handover to the target cell (keys must be made available there). Contrast Wi-Fi: the <b>STA decides</b> itself (disassociate → associate/authenticate anew).</div>
+<p><b>Idle mode</b> (mobile): UE itself selects/reselects cell ("camps") by C1/C2 criteria (see p.18).</p>
+<h3>Battery estimate (Lab S1)</h3>
+<pre>I_avg = Σ I_state × fraction_of_time   (TX, RX, sleep)
+e.g. TX 300 mA 1 %, RX 80 mA 4 %, sleep 0.01 mA 95 %
+I_avg = 3 + 3.2 + 0.0095 ≈ 6.2 mA → 2000 mAh / 6.2 ≈ 320 h</pre>
+<p class="small">Security cost: every handshake/retransmission/crypto op costs energy ⇒ IoT prefers lightweight (Ascon, EC) and few messages; DoS can drain batteries.</p>
+</div></section>
+
+<!-- ======================= PAGE 3 ======================= -->
+<section class="page"><div class="head"><h1>Security notions, attacks and adversary models</h1><span class="pn">3 / 20 · L2 s13–19, L4 s18–19, L8 s3–4</span></div><div class="cols">
+<h2>What is special with wireless? (L2 s15 – learn the list)</h2>
+<p>In <i>theory</i> same threat model as wired; in <i>practice</i>:</p>
+<ol><li><b>Geographically blurred perimeter</b> – broadcast medium, range set by attacker's antenna.</li>
+<li><b>Non-invasive tap</b> – listening needs no physical access, is <b>undetectable</b>; active attack low-risk (transmit and leave).</li>
+<li><b>Anonymous reception</b> – receiver can't be identified.</li>
+<li><b>Many-to-one</b> channel – one AP/BS serves many (shared medium, virtual ports).</li>
+<li><b>Dynamic participation</b> – mobility, roaming, handover, devices join/leave.</li>
+<li><b>MitM easy</b> – transmit louder than the real AP (evil twin, false BS).</li>
+<li><b>Jamming</b> – physical DoS, no crypto defence.</li></ol>
+<div class="box"><b>Wiretap vs eavesdrop:</b> <b>Wiretap</b> = physical attachment to a cable (invasive, needs access, leaves traces) – e.g. US submarine <i>Parche</i> 1979 tapping a Soviet cable in the Barents Sea (divers 2 weeks at 150 m). <b>Eavesdrop</b> = passively receive radio with just an antenna (non-invasive, undetectable, from distance) – Maskelyne's mast 1903, SIGINT antenna fields. Eavesdropping is far easier ⇒ wireless must assume all traffic is recorded.</div>
+<h2>Security services</h2>
+<table>
+<tr><td><b>Confidentiality</b></td><td>content not disclosed to unauthorised parties</td></tr>
+<tr><td><b>Integrity</b></td><td>unauthorised modification is <i>detected</i></td></tr>
+<tr><td><b>Message authentication</b></td><td>receiver verifies who produced the message (MAC/signature; includes integrity) – says nothing about WHEN</td></tr>
+<tr><td><b>Entity authentication</b></td><td>assurance the peer is <b>present and participating now</b> = <b>liveness</b>; needs a fresh challenge/nonce; a replayed authentic message proves nothing</td></tr>
+<tr><td><b>Availability</b></td><td>usable when needed (DoS, jamming)</td></tr>
+<tr><td><b>Access control / Authorisation</b></td><td>decision what an <i>authenticated</i> entity may do</td></tr>
+<tr><td><b>Credential</b></td><td>evidence of identity: know (password), have (SIM, private key), are (biometric) [L8 s3]</td></tr>
+<tr><td><b>Anonymity</b></td><td>action cannot be linked to who did it</td></tr>
+<tr><td><b>Privacy (mobile)</b></td><td>observer can't <b>identify, link or locate</b> a subscriber</td></tr>
+<tr><td><b>Non-repudiation</b></td><td>sender can't deny – needs <b>signature/TTP</b>: with a shared key either party could have made the tag</td></tr>
+<tr><td><b>Key freshness / key confirmation</b></td><td>key is new for this run / peer provably holds the same key</td></tr></table>
+<div class="box"><b>Message vs entity authentication:</b> message auth: "A made this message (sometime)". Entity auth: "A is here, now, talking to me in this run" – requires freshness (my nonce/challenge inside the peer's tagged reply). Without liveness an attacker replays old authentic messages.</div>
+<h2>Fiat–Shamir: 3 strengths of identity proof [L8 s4]</h2>
+<ol><li><b>Authentication</b>: Peggy can prove to Vic that she is Peggy.</li>
+<li><b>Identification</b>: + Vic cannot then prove to Charles that he is Peggy.</li>
+<li><b>Signature</b>: + Vic cannot even convince himself he could have produced Peggy's proof (non-repudiation).</li></ol>
+<h2>Attack vocabulary</h2>
+<table><tr><th>Attack</th><th>Meaning</th><th>Defence / example</th></tr>
+<tr><td>Eavesdropping</td><td>passive listening</td><td>encryption</td></tr>
+<tr><td>Interception</td><td>capture, maybe also prevent delivery</td><td></td></tr>
+<tr><td>Tapping</td><td>physical attach to line</td><td></td></tr>
+<tr><td>Info disclosure</td><td>content OR metadata (addresses, sizes, timing)</td><td>metadata hard to hide</td></tr>
+<tr><td>Spoofing</td><td>impersonate (MAC addr, AP, BS, GNSS sat.)</td><td>authentication</td></tr>
+<tr><td>Tampering</td><td>unauthorised modification</td><td>MAC / AEAD</td></tr>
+<tr><td><b>Replay</b></td><td>resend old valid message</td><td>freshness: nonce, counter, time</td></tr>
+<tr><td><b>Preplay</b></td><td>get response to a <i>predictable</i> challenge in advance</td><td>unpredictable random challenges</td></tr>
+<tr><td><b>Reflection</b></td><td>send a party's own message back</td><td>identities + direction / msg number inside protected data; asymmetric confirms</td></tr>
+<tr><td>MitM</td><td>relay &amp; modify between two who think they talk directly</td><td>authenticated key exchange</td></tr>
+<tr><td><b>Downgrade</b></td><td>force weaker version/cipher/group/generation</td><td>authenticate negotiation (RSN IE in M2/M3, ABBA in 5G)</td></tr>
+<tr><td>DoS</td><td>exhaust/terminate</td><td>PMF vs forged deauth; anti-clogging token vs SAE floods</td></tr>
+<tr><td>Jamming</td><td>physical-layer DoS</td><td>none by crypto (spread spectrum helps)</td></tr>
+<tr><td><b>Meaconing</b></td><td>intercept + rebroadcast navigation signals (GNSS replay/delay) ⇒ false position/time</td><td>timing check (OSNMA), signal auth</td></tr>
+<tr><td>Repudiation</td><td>deny participation</td><td>signatures</td></tr>
+<tr><td>Relay</td><td>forward challenge to real holder elsewhere</td><td>distance bounding (IFF can't stop)</td></tr></table>
+<h2>Adversary models</h2>
+<ul><li><b>Dolev–Yao: "Malice is the network"</b> [L4 s19]: reads, blocks, modifies, injects, replays every message; computes anything; but <b>cannot break the crypto primitives</b> (perfect crypto assumption).</li>
+<li><b>Passive</b> (listen, record, triangulate, fingerprint) vs <b>active</b> (also transmit).</li>
+<li><b>Outsider</b> vs <b>insider</b> (holds legit credentials – e.g. other user on same WPA2-Personal network knows the PMK).</li>
+<li><b>Online</b> dictionary attack: each guess = real protocol run with an honest party → slow, visible, rate-limitable. <b>Offline</b>: record once, test guesses on own hardware at full speed, invisible.</li>
+<li><b>Opponents' game</b>: security defined as a game challenger vs adversary with oracles; property holds if no efficient adversary wins noticeably better than guessing. Proof covers ONLY the modelled game.</li></ul>
+<h2>Crypto key periods &amp; threat models (L4 s18)</h2>
+<ul><li>Change keys per frame / session / hour / MB: limits cryptanalytic material and damage of a leak; <b>key hierarchy</b> = functional separation (KCK vs KEK vs TK).</li>
+<li>Long-term (PMK, K, password) vs session (PTK, K<sub>ASME</sub>) vs per-message (Signal MK, CCMP per-packet nonce).</li></ul>
+<h2>Requirements conflict (mobile, L9 s19)</h2>
+<p>Access control (identify for billing) ⟷ privacy (don't identify/link/locate) ⟷ usability. "Identify privately!" is the fundamental problem (p.18).</p>
+<h2>Exam verbs (prof's guide, Bloom levels)</h2>
+<table class="small"><tr><td><b>Define / state</b></td><td>exact definition, 1–2 sentences</td></tr>
+<tr><td><b>Explain / why</b></td><td>mechanism + cause → consequence ("because … therefore …")</td></tr>
+<tr><td><b>Show</b></td><td>derivation: assumptions → algebra steps → conclusion</td></tr>
+<tr><td><b>Draw / specify</b></td><td>complete FSM/figure with legend, all constraints labelled</td></tr>
+<tr><td><b>Compare</b></td><td>same criteria for both, differences + why, conclusion</td></tr>
+<tr><td><b>Analyse / discuss</b></td><td>attacker model → attacks tried → which hold/fail and why → fix</td></tr>
+<tr><td><b>Evaluate / argue</b></td><td>judgement with justified trade-offs and limits of the model</td></tr></table>
+<p class="small">Guide: "understanding over memory", "write in your own words", "verify facts in two independent sources"; partial credit for correct reasoning even with a wrong final step ⇒ always write the reasoning.</p>
+</div></section>
+
+<!-- ======================= PAGE 4 ======================= -->
+<section class="page"><div class="head"><h1>Crypto toolbox: AEAD, Ascon, KDF, randomness, FS vs PCS</h1><span class="pn">4 / 20 · L5.1, L4 s18, Lab S3/S4</span></div><div class="cols">
+<h2>Primitive zoo in WPA3 [L5.1 s2–3]</h2>
+<table><tr><th>Function</th><th>WPA3-Personal</th><th>WPA3-Ent 192-bit</th></tr>
+<tr><td>PMK establishment</td><td>SAE over P-256</td><td>EAP (EAP-TLS, ECDHE P-384)</td></tr>
+<tr><td>KDF/PRF</td><td>HMAC-SHA-256</td><td>HMAC-SHA-384</td></tr>
+<tr><td>4WHS MIC</td><td>AES-CMAC</td><td>AES-CMAC</td></tr>
+<tr><td>Data AEAD</td><td>AES-CCMP-128</td><td>GCMP-256</td></tr>
+<tr><td>GTK delivery</td><td>AES Key Wrap</td><td>AES Key Wrap</td></tr>
+<tr><td>Mgmt frames (PMF, group)</td><td>BIP-CMAC-128</td><td>BIP-CMAC-128</td></tr></table>
+<p>Lab replaces all with <b>one family: Ascon</b> ⇒ protocol structure stands out.</p>
+<h2>AEAD = Authenticated Encryption with Associated Data</h2>
+<pre>Enc(K, N, A, P) → (C, T)      Dec(K, N, A, C, T) → P  or ⊥ (reject)
+K key · N nonce · A associated data (header, sent in clear, authenticated)
+P plaintext · C ciphertext · T tag
+Lab: ⟨a, [x]⟩K  = AEAD with A = a, P = x</pre>
+<ul><li>One key, one pass: confidentiality of P + integrity/authenticity of A and P.</li>
+<li><b>Tag</b> = short value only computable with K over (N, A, C); any change ⇒ verification fails. Proves "made by K-holder, unmodified" – NOT freshness.</li>
+<li><b>AES-CCMP</b> (Counter mode with CBC-MAC Protocol, WPA2) = CTR encryption + CBC-MAC. CCMP nonce 13 B = priority(1) ‖ transmitter MAC address(6) ‖ <b>PN packet number (48 bit)</b>; counter block = flags ‖ nonce ‖ ctr(2).</li></ul>
+<div class="warn"><b>Never reuse (K, N).</b> CTR: keystream = E<sub>K</sub>(N‖1)‖E<sub>K</sub>(N‖2)…, C = P ⊕ keystream. Same (K,N) twice ⇒ C<sub>1</sub>⊕C<sub>2</sub> = P<sub>1</sub>⊕P<sub>2</sub> ⇒ known headers (LLC/IP) reveal the other plaintext; with CCMP/GCMP also forgeries. KRACK = forcing PN reset to 0. Nonce must be <b>unique, not secret</b> (can be sent in clear).</div>
+<p><b>Nonce strategies</b> (lab S7 1c / S8 cp2): never-reset counter (needs persistent state) · random 128-bit (collision after ≈2<sup>64</sup> msgs – birthday) · random session prefix ‖ counter. Your group: fresh random 128-bit AEAD nonce per frame from HW RNG (esp_fill_random), sent in clear.</p>
+<p><b>One-time pad</b>: C = P ⊕ K, K random, used once ⇒ <b>perfect secrecy</b> (every P equally likely given C). Stream ciphers imitate it; every stream-cipher-in-protocol attack hits keystream <i>uniqueness/unpredictability</i> (WEP/RC4, KRACK).</p>
+<h2>Ascon (NIST SP 800-232, 2025 lightweight standard)</h2>
+<ul><li>One <b>320-bit permutation</b> (5 × 64-bit words S0..S4); round = constant addition + 5-bit S-box (bit-sliced) + linear diffusion (rotations, XOR). p<sup>12</sup> init/final, p<sup>8</sup> between blocks.</li>
+<li>Sponge/duplex ⇒ <b>AEAD128</b> (128-bit key, <b>128-bit nonce</b>, 128-bit tag), <b>Hash256</b>, <b>XOF128</b> (extendable output), <b>CXOF128</b> (customised, domain separation); lab also non-standard <b>prf</b> and <b>auth</b> (MAC).</li>
+<li>Why lab uses it: lightweight (IoT), one construction for everything, single pass, <b>inverse-free</b> (decryption runs permutation forward only).</li></ul>
+<pre>AEAD128:  IV‖K‖N →p12→ ⊕(0‖K) → absorb A (p8) → ⊕ domain-sep bit
+          → P_i ⊕ rate = C_i (p8 between) → ⊕(K‖0) →p12→ T = state ⊕ K</pre>
+<h2>Hash, MAC, PRF, KDF, signature</h2>
+<table><tr><td><b>Hash</b> h()</td><td>public, one-way, collision resistant</td></tr>
+<tr><td><b>MAC</b> (Message Authentication Code)</td><td>keyed tag; symmetric ⇒ no non-repudiation. MIC = Wi-Fi name</td></tr>
+<tr><td><b>PRF</b></td><td>keyed function, output indistinguishable from random without key</td></tr>
+<tr><td><b>KDF</b> (Key Derivation Function)</td><td>high-entropy secret + context (ids, nonces, labels) → keys bound to session/roles (802.11: HMAC-SHA-256 PRF; lab Ascon prf; 5G X9.63)</td></tr>
+<tr><td><b>Signature</b></td><td>asymmetric; anyone verifies, only signer creates ⇒ non-repudiation; large (ECDSA P-256 = 512 bits)</td></tr></table>
+<div class="warn"><b>A password is not a key.</b> WPA2: <b>PMK = PBKDF2-HMAC-SHA1(passphrase 8–63 chars, SSID, 4096 iterations, dkLen 32 B = 256 bit)</b>. Iterations slow each guess by a <i>constant</i> factor; SSID salt makes precomputed tables per-network. Still offline-crackable. Only a <b>PAKE</b> fixes offline guessing.</div>
+<h2>Random numbers (Lab S4)</h2>
+<ul><li><b>TRNG</b> (true RNG): samples physical noise (ESP32 esp_random()/esp_fill_random(), RF noise); slow, maybe biased ⇒ used to <b>seed</b> a PRNG.</li>
+<li><b>PRNG</b> (pseudo-RNG): deterministic expansion of a seed.</li>
+<li><b>CSPRNG</b>: also <b>unpredictable</b> – no efficient algorithm predicts next bit with prob noticeably &gt; ½ (≡ indistinguishable from uniform); good designs reseed/recover. Statistical tests (NIST SP 800-22) find defects but <b>never prove unpredictability</b>.</li>
+<li><b>Uniform mod q</b>: "rand mod q" biased toward small values ⇒ <b>rejection sampling</b>: e.g. {0..99}: byte, clear top bit (0..127), accept if &lt;100 else retry (expected 1.28 tries).</li>
+<li><b>Endianness</b>: network/standards big-endian; ESP32 little-endian ⇒ byte-reverse multi-word 256-bit integers.</li></ul>
+<h2>FS vs PCS (2025 Q7)</h2>
+<table><tr><th></th><th>Definition</th><th>Mechanism</th></tr>
+<tr><td><b>Forward secrecy</b></td><td>compromise of a <b>long-term key</b> later does <b>not</b> reveal <b>past</b> session keys/traffic</td><td>ephemeral DH per session, values <b>deleted</b> after use; symmetric ratchet + deletion</td></tr>
+<tr><td><b>Post-compromise security</b></td><td>after a party's state is compromised, security is <b>restored</b> for future messages</td><td>keep injecting fresh secret randomness (DH ratchet); needs attacker <b>passive</b> afterwards</td></tr></table>
+<div class="ans"><b>2025 Q7 (official):</b> FS: knowledge of the long-term key does not reveal past session keys. PCS: restricting the consequences to communication security if one party has been compromised.</div>
+<pre>FS:   past ✔ safe ──── compromise now ────▶
+PCS:  compromise ──▶ fresh DH, attacker passive ──▶ future ✔ safe again</pre>
+<div class="warn"><b>Rekeying ≠ FS.</b> WPA2 makes a new PTK every handshake, but each is recomputable from recording + passphrase. WPA2-P: no FS. WPA3-SAE: FS. Lab S7 challenge–response: no FS (K + recording ⇒ sk). Session protocols (4WHS, TLS) have no PCS inside a session.</div>
+</div></section>
+
+<!-- ======================= PAGE 5 ======================= -->
+<section class="page"><div class="head"><h1>Diffie–Hellman, MODP groups, safe primes, elliptic curves, hard problems</h1><span class="pn">5 / 20 · L5.1, Lab S9, 2025 Q12–13</span></div><div class="cols">
+<h2>Basic Diffie–Hellman</h2>
+<pre>Public: prime p, generator g of subgroup of prime order q
+ A: a ∈R Zq, sends A = g^a mod p        B: b ∈R Zq, sends B = g^b mod p
+ A: K = B^a = g^(ab)                    B: K = A^b = g^(ab)
+Eavesdropper sees g^a, g^b – computing g^(ab) = CDH problem</pre>
+<h3>Toy example (calculator practice)</h3>
+<pre>p = 23 (safe prime, q = 11), g = 2 (order 11, since 2^11 = 2048 ≡ 1 mod 23)
+a = 6: A = 2^6 mod 23 = 64 mod 23 = 18
+b = 7: B = 2^7 mod 23 = 128 mod 23 = 13
+K_A = 13^6 mod 23 = 6       K_B = 18^7 mod 23 = 6   ✔</pre>
+<h3>Unauthenticated DH ⇒ MitM</h3>
+<pre>A ──g^a──▶ Malice ──g^m──▶ B
+A ◀─g^m'── Malice ◀─g^b─── B
+A shares g^(a·m') with Malice; B shares g^(b·m) with Malice; Malice relays/reads.
+Fix: authenticate the exchange – signatures, PSK, or a PASSWORD (= PAKE: SAE)</pre>
+<p><b>Ephemeral</b> (fresh per session, deleted ⇒ FS) vs <b>static</b> (long-term) DH keys. ECIES in SUCI = ephemeral–static (UE ephemeral, home network static).</p>
+<h2>MODP groups (multiplicative integers mod p)</h2>
+<ul><li>Z*<sub>p</sub> has order p−1 (even) ⇒ small subgroups exist. <b>Pohlig–Hellman</b>: DLP only as hard as in the <b>largest prime-order subgroup</b> ⇒ work in a prime-order-q subgroup; <b>exponents live mod q</b> because g<sup>q</sup> = 1.</li>
+<li><b>Safe prime p = 2q + 1</b> (q prime) ⇒ only subgroups of order 1, 2, q, 2q. The order-q subgroup = quadratic residues; <b>any square ≠ 1 generates it</b> (group generator: h ∈ [2, p−2], g = h<sup>2</sup> mod p, g ≠ 1 ⇒ order q).</li>
+<li><b>Validate received y</b>: 1 &lt; y &lt; p−1 and <b>y<sup>q</sup> ≡ 1 (mod p)</b> ⇒ blocks small-subgroup confinement (e.g. y = p−1 = 22 has order 2 ⇒ shared key ∈ {1, 22}, attacker guesses it).</li>
+<li>Real SAE MODP ≥ 3072 bits (up to 8192). Lab toy safe prime p = 15116998319914373459 (64 bit) – far too short.</li></ul>
+<div class="ans"><b>2025 Q13 Safe prime (official):</b> (1) generate large random odd r; (2) if r prime by probabilistic primality test ("likely prime", Miller–Rabin) set q = r else back to (1); (3) if p = 2q+1 passes primality test accept p else back to (1). <b>Advantage:</b> order of multiplicative group has a large prime factor ⇒ resists attacks like Pollard's p−1 (and Pohlig–Hellman small-subgroup reduction); subgroup validation trivial.</div>
+<h2>Elliptic curves (EC)</h2>
+<ul><li>Points (x,y) on y<sup>2</sup> = x<sup>3</sup> + ax + b over F<sub>p</sub> + point at infinity O; chord-and-tangent addition. "g<sup>x</sup>" ↔ "x·G" (scalar multiplication); "g<sup>a</sup>·g<sup>b</sup>" ↔ "A + B"; "g<sup>−m</sup>" ↔ "−m·G".</li>
+<li><b>NIST P-256</b> (secp256r1): p = 2<sup>256</sup> − 2<sup>224</sup> + 2<sup>192</sup> + 2<sup>96</sup> − 1; group order n <b>prime</b> ⇒ no small subgroups, every point ≠ O generates. Only group <b>mandatory</b> in WPA3.</li>
+<li><b>Still validate</b> received points: on the curve, ≠ O ⇒ else <b>invalid-curve attack</b> (computations confined to a weak curve, leaks the secret scalar).</li>
+<li><b>Curve25519/X25519</b>: cofactor 8 ⇒ a few low-order points exist (cf. Signal PQXDH attack p.19; SUCI profile A).</li>
+<li>Best EC attacks generic (≈√n), MODP has subexponential index calculus ⇒ <b>256-bit EC ≈ 3072-bit MODP</b>.</li></ul>
+<div class="ans"><b>2025 Q12 EC vs MODP advantages (official):</b> for similar security ECC gives (1) smaller key size, (2) faster computation, (3) shorter messages. (+ less energy, good for IoT.)</div>
+<h2>Hard problems (security assumptions)</h2>
+<table><tr><td><b>DLP</b> Discrete Log Problem</td><td>given g<sup>x</sup> find x</td></tr>
+<tr><td><b>CDH</b> Computational DH</td><td>given g<sup>a</sup>, g<sup>b</sup> compute g<sup>ab</sup></td></tr>
+<tr><td><b>DDH</b> Decisional DH</td><td>given g<sup>a</sup>, g<sup>b</sup>, z decide z = g<sup>ab</sup> or random</td></tr></table>
+<p>Solve DLP ⇒ solve CDH ⇒ solve DDH. So DDH-hard is the <i>strongest</i> assumption; DLP-hard the weakest. Offline-attack arguments: "testing a guess requires solving CDH (SAE) / DDH (2025 variant) / DLP to get r".</p>
+<h2>Exponent / point rules for proofs</h2>
+<pre>(g^a)^b = g^(ab) = (g^b)^a        g^a · g^b = g^(a+b)        g^(−m)·g^m = 1
+exponents mod q  (g^q = 1)          a·(b·G) = (ab)·G           (r+m)·G − m·G = r·G
+x̃ = x (honest run)  →  substitute  →  both sides identical</pre>
+<h2>Other DH attacks to name</h2>
+<ul><li><b>Small-subgroup attack</b>: send element of small order ⇒ key in a tiny set, or leak secret mod small factors (Pohlig–Hellman). Fix: safe prime + y<sup>q</sup> = 1 check, or prime-order curve.</li>
+<li><b>Invalid-curve attack</b>: point not on curve. Fix: on-curve check.</li>
+<li><b>Identity element</b> (1 / O) ⇒ key = 1 / O for everyone. Fix: reject.</li>
+<li><b>Bad randomness</b>: constant/predictable exponent ⇒ no freshness, no FS (2019 exam: constant masks).</li></ul>
+<div class="box"><b>Why safe prime + check together:</b> safe prime makes the only "bad" subgroups have order 1 and 2 – trivially rejected by 1 &lt; y &lt; p−1; y<sup>q</sup>=1 guarantees y is in the big prime-order subgroup.</div>
+<h2>Calculator toolkit</h2>
+<h3>Modular exponentiation by hand: square-and-multiply</h3>
+<pre>Compute 13^6 mod 23:  6 = 110₂
+13^1 = 13
+13^2 = 169 mod 23 = 169 − 161 = 8
+13^4 = 8^2 = 64 mod 23 = 18
+13^6 = 13^4 · 13^2 = 18 · 8 = 144 mod 23 = 144 − 138 = 6  ✔
+x mod n on calculator: x − n·floor(x / n)
+Inverse a⁻¹ mod q: extended Euclid, or a^(q−2) mod q (q prime)
+Negative exponent: g^(−m) = (g^m)^(−1) = g^(q−m)</pre>
+<h3>Subgroup validation in numbers (p = 23, q = 11)</h3>
+<pre>y = 18:  18^11 mod 23 = 1  → in order-11 subgroup ✔ accept
+y = 22:  22 = −1, (−1)^11 = −1 = 22 ≠ 1 → order 2 ✗ reject
+y = 5:   5^11 mod 23 = 22 ≠ 1 → non-residue (order 22) ✗ reject
+generator from h: g = h^2 mod p (≠ 1) or g = h^((p−1)/q) mod p
+hash-to-group MODP: g = H(pw, A, B)^((p−1)/q) mod p, reject g = 1</pre>
+<h3>Probability / counting formulas</h3>
+<table class="small"><tr><td>Birthday bound</td><td>n-bit random values repeat after ≈ 2<sup>n/2</sup> (32-bit → 65 536; 64-bit → 4·10<sup>9</sup>; 128-bit → 1.8·10<sup>19</sup>); P(coll) ≈ k²/2<sup>n+1</sup></td></tr>
+<tr><td>Tag forgery</td><td>random n-bit tag accepted with prob 2<sup>−n</sup> per try (40-bit OSNMA tag: 9.1·10<sup>−13</sup>; 64-bit SUCI MAC: 5.4·10<sup>−20</sup>)</td></tr>
+<tr><td>Brute-force key</td><td>2<sup>n</sup> tries worst, 2<sup>n−1</sup> average</td></tr>
+<tr><td>Dictionary time</td><td>words / rate (3.59·10<sup>6</sup> / 10<sup>4</sup> s<sup>−1</sup> ≈ 6 min)</td></tr>
+<tr><td>Password entropy</td><td>L·log<sub>2</sub>(alphabet): 8 lowercase = 37.6 bit; 8 of 94 chars = 52 bit; 4 words of 7776 = 51.7 bit</td></tr>
+<tr><td>Online guesses</td><td>SAE: 1 per run ⇒ with lock-out after k fails: k guesses total</td></tr>
+<tr><td>Generic DLP</td><td>baby-step giant-step / Pollard rho ≈ √q steps ⇒ q ≥ 256 bit for 128-bit security</td></tr></table>
+<h3>Equivalent security (NIST)</h3>
+<table class="small"><tr><th>Sym. bits</th><th>MODP p</th><th>EC n</th></tr>
+<tr><td>112</td><td>2048</td><td>224</td></tr><tr><td>128</td><td>3072</td><td>256 (P-256)</td></tr><tr><td>192</td><td>7680</td><td>384 (P-384, WPA3-Ent 192)</td></tr><tr><td>256</td><td>15360</td><td>521</td></tr></table>
+<h3>EC point arithmetic (if asked)</h3>
+<pre>P + Q (P ≠ Q): λ = (y2 − y1)/(x2 − x1)  mod p
+2P:            λ = (3x1² + a)/(2y1)      mod p
+x3 = λ² − x1 − x2      y3 = λ(x1 − x3) − y1
+−P = (x, −y);  P + (−P) = O;  k·P by double-and-add
+on-curve check: y² ≡ x³ + ax + b (mod p)</pre>
+<div class="box small"><b>Pollard p−1 (2025 Q13 word)</b>: an algorithm that succeeds when p−1 is <i>smooth</i> (only small prime factors). Same structure is what Pohlig–Hellman exploits for DLP: smooth p−1 ⇒ split DLP into small subgroups. Safe prime: p−1 = 2q has the huge prime factor q ⇒ neither works.</div>
+</div></section>
+
+<!-- ======================= PAGE 6 ======================= -->
+<section class="page"><div class="head"><h1>Entity authentication: IFF, lab challenge–response, zero-knowledge, commitments</h1><span class="pn">6 / 20 · L2 s17–19, L8, Lab S7 Fig.1</span></div><div class="cols">
+<h2>IFF – Identify Friend or Foe</h2>
+<pre>Radar (K)                         Aircraft transponder (K)
+  x ∈R {0,1}^n   ── x ──────────▶
+                 ◀── y ──────────  y = E_K(x)  (or MAC_K(x), or Sig(x))
+  accept iff ỹ = E_K(x)</pre>
+<ul><li>Diffie–Hellman's observation: verifier never decrypts ⇒ any <b>keyed one-way function</b> (MAC) suffices.</li>
+<li><b>Implicit challenge</b>: synchronized counter/clock instead of x ⇒ <b>one message</b> (rolling-code car keys, OSNMA). Security moves to keeping counter/clock honest.</li>
+<li>Symmetric: key in every friendly plane; every verifier can impersonate. Public-key (claimant signs) fixes both, costs computation.</li>
+<li>Weaknesses: repeating x ⇒ <b>replay</b>; predictable x ⇒ <b>preplay</b>; <b>relay</b> always works (forward x to a real friend elsewhere) – proves "someone with K answered", not "who is in front of radar" ⇒ distance bounding.</li></ul>
+<h2>Lab S7 mutual challenge–response (Fig. 1)</h2>
+<pre>A (initiator, K)                                  B (responder, K)
+m1 = ⟨1, A, B, "Ready?", [ ]⟩K   ───────▶  Check m̃1
+                                  ◀───────  m2 = ⟨2, B, A, "Go!", [ ]⟩K
+Check m̃2;  r1 ∈R {0,1}^32
+m3 = ⟨3, A, B, [r1]⟩K            ───────▶  Check m̃3; s1 = r̃1; r2 ∈R {0,1}^32
+                                  ◀───────  m4 = ⟨4, B, A, [s1, r2]⟩K
+Check; Assert s̃1 = r1  ⇒ B alive + holds K
+s2 = r̃2;  m5 = ⟨5, A, B, [s2]⟩K  ───────▶  Check; Assert s̃2 = r2 ⇒ A alive
+                                            sk = h(K, A, B, r1, r2)
+                                  ◀───────  m6 = ⟨6, B, A, [sk]⟩K
+sk = h(K, A, B, r̃1, r̃2); Assert equal</pre>
+<h3>Analysis points</h3>
+<ul><li><b>Check</b> = parse, msg number vs state, identities <b>and their order</b>, verify AEAD tag BEFORE using content.</li>
+<li><b>Reflection defeated</b>: ordered ids + numbers in authenticated header – A's own m3 reflected reads (3,A,B) but A expects (4,B,A).</li>
+<li><b>r1 echoed inside B's tagged m4</b> ⇒ B is live (entity auth) – r1 is A's freshness, r2 is B's.</li>
+<li><b>Constant r1</b> ⇒ old m4 replayable ⇒ A can't conclude B present; sk freshness rests on r2 only.</li>
+<li><b>32-bit challenges</b> repeat after ≈2<sup>16</sup> runs (birthday) ⇒ use 128 bit.</li>
+<li><b>m6 flaw</b>: <i>transports</i> sk under K instead of <i>proving</i> it. Better key confirmation: ⟨6, B, A, [ ]⟩<sub>sk</sub> (key never on channel, confirmation bound to key).</li>
+<li><b>No FS</b>: later leak of K + recording ⇒ decrypt r1, r2 ⇒ sk. Only ephemeral DH fixes.</li>
+<li>Your group's design: both nonces; ids in AD; reflection blocked by labels A/B; FSM with RX_OK/RX_DUP/RX_BADVAL/RX_INVALID.</li></ul>
+<h2>Zero-knowledge proofs (L8)</h2>
+<p><b>Three steps</b> (L8 s5–8): (1) <b>full-knowledge proof</b> – P sends secret w: convinces but TOTAL release (V can impersonate); (2) V computes transcript y ← h(P,V,x) alone: zero-knowledge but convinces NOBODY; (3) <b>interactive proof</b>: <b>commit → challenge → open</b>: convinces and reveals nothing. L8 s2: SAE = "symmetric knowledge of the access token g".</p>
+<h3>Schnorr identification (secret w, public x = g<sup>w</sup>, order q)</h3>
+<pre>Prover P (w)                         Verifier V (x = g^w)
+r ∈R Zq,  c = g^r   ── commit c ───▶
+                    ◀─ challenge b ─  b ∈R Zq
+a = r + b·w mod q   ── open a ─────▶  accept iff g^a = c · x^b</pre>
+<ul><li><b>Completeness</b>: g<sup>a</sup> = g<sup>r+bw</sup> = g<sup>r</sup>(g<sup>w</sup>)<sup>b</sup> = c·x<sup>b</sup>.</li>
+<li><b>Soundness</b>: two answers a, a′ to b ≠ b′ for same c ⇒ <b>w = (a−a′)/(b−b′) mod q</b> ⇒ a cheater survives only one challenge (prob ≤ 1/q).</li>
+<li><b>Zero-knowledge</b> (honest verifier): pick a, b at random, set c = g<sup>a</sup>·x<sup>−b</sup> ⇒ perfect fake transcript without w. Only the <b>order</b> (commit BEFORE challenge) makes a real run convincing.</li>
+<li><b>Fiat–Shamir transform</b>: b = H(c, m) ⇒ non-interactive <b>Schnorr signature</b> (identification → non-repudiation).</li>
+<li>SAE's s = r + m has same shape as a = r + b·w.</li></ul>
+<h2>Commitments: hiding vs binding (2025 Q16)</h2>
+<ul><li><b>Hiding</b>: commitment reveals nothing about value. <b>Binding</b>: cannot later open to a different value.</li>
+<li>Each property <b>perfect/unconditional</b> (vs unbounded adversary) or <b>computational</b>. <b>Never both perfectly hiding and perfectly binding.</b></li></ul>
+<table><tr><th>Commitment to r</th><th>Hiding</th><th>Binding</th></tr>
+<tr><td><b>s = r + m mod q</b>, m uniform (lab SAE "blinding")</td><td><b>Perfect</b> – one-time pad over Z<sub>q</sub>: every r equally likely given s</td><td>not by itself</td></tr>
+<tr><td><b>s = g<sup>r</sup> mod p</b> (2025 variant, one-way function)</td><td><b>Computational</b> – r determined by s, hidden only by DLP</td><td><b>Perfect</b></td></tr></table>
+<div class="ans"><b>2025 Q16 (official):</b> "Computational vs. perfect (alt. unconditional) commitment hiding."</div>
+<div class="own">Subtlety: full SAE also sends t = g<sup>−m</sup>, which determines m (hence r) in principle ⇒ overall secrecy of r in SAE is computational too.</div>
+<h2>Schnorr worked example (p = 23, q = 11, g = 2)</h2>
+<pre>secret w = 3, public x = 2^3 = 8
+commit:    r = 5,  c = 2^5 mod 23 = 32 − 23 = 9
+challenge: b = 4
+open:      a = r + b·w = 5 + 12 = 17 mod 11 = 6
+verify:    g^a = 2^6 = 64 mod 23 = 18
+           c·x^b = 9 · 8^4 ;  8^2 = 64 ≡ 18 ; 18^2 = 324 ≡ 2
+                 = 9 · 2 = 18   ✔ equal → accept</pre>
+<h2>ZK properties (definitions)</h2>
+<table class="small"><tr><td><b>Completeness</b></td><td>honest prover with the secret always convinces honest verifier</td></tr>
+<tr><td><b>Soundness</b></td><td>a prover without the secret convinces only with negligible probability (knowledge extractor: 2 answers ⇒ secret)</td></tr>
+<tr><td><b>Zero-knowledge</b></td><td>verifier learns nothing it could not simulate itself (transcript simulatable without the secret)</td></tr></table>
+<p class="small">Repeat a protocol with soundness error ε t times ⇒ ε<sup>t</sup> (1-bit challenge: ½ per round ⇒ 20 rounds ≈ 10<sup>−6</sup>).</p>
+<h2>Freshness mechanisms</h2>
+<table class="small"><tr><th>Mechanism</th><th>+</th><th>−</th></tr>
+<tr><td><b>Random nonce</b> (challenge)</td><td>no shared state/clock; unpredictable ⇒ no preplay</td><td>extra message (round trip); needs good RNG; birthday on short nonces</td></tr>
+<tr><td><b>Counter / sequence no.</b></td><td>one message; cheap</td><td>persistent state; reset ⇒ replay / nonce reuse (KRACK); desync (AKA ⇒ AUTS)</td></tr>
+<tr><td><b>Timestamp</b></td><td>one message; no per-peer state</td><td>needs synchronized, <b>authentic</b> clock; replay inside window (OSNMA, TESLA)</td></tr></table>
+<h2>Challenge–response variants (Part III bank)</h2>
+<table class="small"><tr><td><b>Implicit challenge</b> (counter/clock, 1 msg)</td><td>replay blocked only if receiver remembers last counter / clock sound; preplay if predictable and attacker can query; same structure as OSNMA</td></tr>
+<tr><td><b>Public-key</b> (B signs r1)</td><td>+ verifier can't impersonate, non-repudiation, no shared key distribution; − cost, PKI/cert validation, still relay</td></tr>
+<tr><td><b>sk from DH</b> (g<sup>a</sup>, g<sup>b</sup> inside tagged msgs)</td><td>+ forward secrecy (K leak doesn't give old sk); MitM still blocked because DH values are authenticated by K</td></tr>
+<tr><td><b>Ids removed</b></td><td>reflection / role confusion possible</td></tr>
+<tr><td><b>Distance bounding</b></td><td>only timing (speed of light, 1 ns ≈ 30 cm round-trip 15 cm) stops relay; crypto proves "who", not "where"</td></tr></table>
+</div></section>
+
+<!-- ======================= PAGE 7 ======================= -->
+<section class="page"><div class="head"><h1>IEEE 802.11 architecture, frames, 802.1X/EAP, Personal vs Enterprise</h1><span class="pn">7 / 20 · L4, L5.2 s2–4, L6 s3–11, Lab S5</span></div><div class="cols">
+<h2>Roles</h2>
+<ul><li><b>STA</b> (station = client) + <b>AP</b> (access point) = <b>BSS</b> (Basic Service Set), id <b>BSSID</b> = AP's MAC address. APs with same <b>SSID</b> (network name) + distribution system = <b>ESS</b> (Extended SS).</li>
+<li>Other modes: ad hoc (IBSS); <b>802.11s mesh</b> – mesh STAs peer as <b>equals</b> via AMPE (Authenticated Mesh Peering Exchange) ⇒ origin of SAE; lab: peer-to-peer bare data frames, no AP.</li>
+<li>MAC address = 3-byte OUI (manufacturer) + 3 bytes; changing it = MAC spoofing (attack) or identity masking (privacy).</li></ul>
+<h2>Frame and frame types</h2>
+<pre>| Frame Control (type/subtype, retry bit, protected bit) | Duration | Addr1 RX | Addr2 TX
+| Addr3 BSSID | Seq ctrl | (Addr4) | Body | FCS = CRC-32 |</pre>
+<table><tr><th>Category</th><th>Examples</th><th>Protection (WPA3) [L6]</th><th>Key</th></tr>
+<tr><td><b>Control</b></td><td>ACK, RTS, CTS</td><td><b>Never</b> (no integrity, no enc)</td><td>—</td></tr>
+<tr><td><b>Management</b></td><td>Beacon, probe req/resp, auth/deauth, assoc/disassoc, action</td><td>only with <b>PMF</b> (802.11w, mandatory WPA3); beacons unprotected by default</td><td>KCK (+TK enc); group mgmt BIP/IGTK</td></tr>
+<tr><td><b>Data</b> unicast</td><td>data, QoS data</td><td>integrity + enc (CCMP/GCMP)</td><td>TK</td></tr>
+<tr><td>Data broadcast/multicast</td><td></td><td>integrity + enc</td><td>GTK</td></tr></table>
+<h2>Legacy 802.11 state machine (Lab Fig. 8)</h2>
+<pre>        Authentication ok            (Re)Association ok
+State 1 ─────────────────▶ State 2 ──────────────────▶ State 3
+unauth,unassoc            auth,unassoc                auth+assoc: DATA allowed
+(class 1 frames)  ◀── Deauthentication ──  ◀── Disassociation ──
+                  ◀──────────── Deauthentication ─────────────</pre>
+<ul><li>WPA2 &amp; Enterprise: <b>Open System</b> auth (empty). WPA3-Personal: <b>SAE in the Authentication frames</b>.</li>
+<li><b>Forged deauth/disassoc</b> (no PMF) ⇒ kick anyone off (DoS) + force handshake repeat to capture it.</li></ul>
+<h2>Discovery &amp; tracking (Lab S5)</h2>
+<ul><li>Beacons (~100 ms) advertise SSID, capabilities, <b>RSN IE</b> (cipher/AKM suites: 00-0F-AC:2 = PSK, :8 = SAE). Passive scan (listen) / active scan (<b>probe requests</b> – sent unprompted, old devices listed every SSID ever joined).</li>
+<li><b>MAC randomisation</b> only partly helps: IEs, sequence numbers, burst timing, SSIDs <b>fingerprint</b> the device.</li>
+<li><b>Evil twin / rogue AP</b>: same SSID/BSSID/channel, maybe weaker security, relays. <b>Broadcast parameters authenticate nothing</b> – only the handshake (PMK possession / server certificate) authenticates the AP.</li>
+<li><b>Captive portal</b> (5 steps: associate open → DHCP → HTTP redirected to login page → login → admitted by MAC/IP): operator access control, <b>no link protection</b> for user; admitted MAC spoofable.</li>
+<li><b>VPN</b>: end-to-end IPsec/TLS to gateway, independent of the link layer.</li></ul>
+<h2>802.1X port-based access control</h2>
+<pre>Supplicant (STA)    Authenticator (AP)     Authentication Server
+       │  EAP over EAPOL  │  EAP over RADIUS  │  (RADIUS/AAA)
+       ├─────────────────▶├──────────────────▶│
+       │◀── EAP-Success ──┤◀── Accept + MSK ──┤
+  uncontrolled port: only EAP passes before success
+  controlled port: opens after EAP-Success + 4WHS
+Layers: method (TLS,TTLS,PEAP,SIM,LEAP,OTP)
+        / EAP / EAPOL / MAC (802.3, 802.11)</pre>
+<ul><li>Wired LAN: port = physical socket. WLAN: <b>each association = a virtual port</b> (many-to-one).</li>
+<li><b>EAP</b> (Extensible Authentication Protocol): framework, messages Request / Response / Success / Failure; method "filled in". AP only <b>relays</b> (EAP is STA↔AS).</li>
+<li><b>EAPOL</b> (EAP over LAN) frame types: EAPOL-Start, EAP-Packet, EAPOL-Logoff, <b>EAPOL-Key</b> (carries 4WHS).</li>
+<li><b>RADIUS</b> = AAA: Authentication, Authorisation, Accounting.</li>
+<li><b>Methods</b>: EAP-TLS (cert/cert), EAP-TTLS &amp; PEAP (server cert TLS tunnel + password inside – <b>eduroam</b>), EAP-SIM/AKA/AKA′ (SIM), LEAP (broken), OTP.</li>
+<li>Output: <b>MSK</b> (Master Session Key) to AP in RADIUS Accept; first 256 bits ⇒ <b>PMK</b>.</li></ul>
+<h2>Personal vs Enterprise [L6 table]</h2>
+<table><tr><th>Step</th><th>WPA2-Personal</th><th>WPA3-Personal</th><th>WPA2/3-Enterprise</th></tr>
+<tr><td>1</td><td>Open System auth</td><td><b>SAE Commit + Confirm</b> (2-round PAKE)</td><td>Open System auth</td></tr>
+<tr><td>2</td><td>Association</td><td>Association</td><td>Association</td></tr>
+<tr><td>3</td><td>–</td><td>–</td><td><b>802.1X/EAP</b> (multi-round, server)</td></tr>
+<tr><td>4</td><td>4-way handshake</td><td>4-way handshake</td><td>4-way handshake</td></tr>
+<tr><td>PMK</td><td>PBKDF2(pw, SSID) – <b>static forever</b></td><td>SAE output – <b>fresh per run</b></td><td>from EAP MSK – <b>per user</b></td></tr>
+<tr><td>Weakness</td><td>offline crack, insider, no FS</td><td>Dragonblood downgrade/side channel</td><td>needs server; cert validation</td></tr></table>
+<pre>Password → PMK → PTK/GTK → frame keys       [L6 "simplified view"]
+WPA2-P: PSK (pre-shared, static)   WPA3-P: SAE (fresh per session)</pre>
+<div class="box"><b>Why EAPOL-Key in Personal mode (no EAP!)?</b> The 4WHS is designed so Personal and Enterprise share EVERYTHING after the PMK ⇒ same EAPOL-Key frames, same code.</div>
+<h2>Full RSNA connection (stages)</h2>
+<ol class="small"><li>Discovery: beacon / probe resp (RSN IE).</li><li>Authentication (Open or SAE) + association (chosen RSN suite).</li><li>(Enterprise) 802.1X/EAP: EAPOL-Start / Identity → RADIUS → method → Accept(MSK) → EAP-Success.</li><li>4-way handshake (PTK, GTK).</li><li>Group key handshake (GTK update).</li><li>Protected data (CCMP/GCMP).</li></ol>
+<h3>More 802.1X / L4 details</h3>
+<ul class="small"><li><b>PAE</b> = Port Access Entity (supplicant PAE, authenticator PAE). Path: {STA} → {AP} → WLAN controller → RADIUS server.</li>
+<li>EAPOL adds management messages: <b>Start, Key, Packet, Logoff</b>; EAP: Request/Response (types 1,2,3,4… per method), Success/Failure. ≈40 EAP methods (EAP-TLS 1.3 universities, EAP-TTLS eduroam, EAP-PWD, EAP-EKE, EAP-AKA′, EAP-NOOB, …).</li>
+<li>TLS = cert/cert; TTLS and PEAP = password/cert; LEAP = password (Cisco); OTP = one-time password.</li>
+<li><b>Group key</b>: AP generates 256-bit random GTK = f(GMK, Nonce, 'AP') (encryption + integrity key 128 bits each; CCMP: one 128-bit TK); delivered by group key handshake to each STA. Used for multicast/broadcast (video stream).</li>
+<li>Captive portal (L4): 1 controller blocks IP; 2 browser redirected to controller's page; 3 login/terms/payment; 4 controller checks credentials (local ACL or auth server/RADIUS); 5 accepted ⇒ redirect to chosen URL.</li></ul>
+</div></section>
+
+<!-- ======================= PAGE 8 ======================= -->
+<section class="page"><div class="head"><h1>WPA2 4-way handshake: key hierarchy, protocol, every value</h1><span class="pn">8 / 20 · L5.2, Lab S8 Fig. 2, 2025 Part II</span></div><div class="cols">
+<h2>Idea</h2>
+<p>Both share PMK. Swap two fresh nonces, mix with PMK into fresh session key PTK, prove to each other they got the same key – never sending it. Supplicant = STA, Authenticator = AP (initiator).</p>
+<h2>Key hierarchy (WPA2-Personal) [L5.2 s14]</h2>
+<pre>PMK = PBKDF2-HMAC-SHA1(passphrase, SSID, 4096, dkLen=32)   (256 bit)
+  ▼  4-way handshake (nonce exchange + MIC check)
+PTK = KDF(PMK, ANonce, SNonce, MAC_AP, MAC_STA)      (512 bits total)
+  ├─▶ KCK  Key Confirmation Key  → computes/verifies handshake MICs
+  ├─▶ KEK  Key Encryption Key    → protects GTK (and EAPOL key data)
+  └─▶ TK   Temporal Key          → encrypts unicast data frames
+GTK = f(GMK, Nonce, 'AP')  Group Temporal Key ← sent encrypted under KEK in M3
+  ▼  install keys, start frame encryption
+Unicast: AES-CCMP-128 / GCMP-256 with TK.  Broadcast: with GTK.  PMF: KCK/TK.</pre>
+<h2>Lab version (Fig. 2, syllabus figure)</h2>
+<pre>Station S                                         Access point A
+PMK ∈R {0,1}^128                                  PMK   (possibly derived from pw)
+                                                  nA ∈R {0,1}^64
+                       ◀──── m1 ─────────────     m1 ← (A, nA, "Ascon")
+Check m̃1
+nS ∈R {0,1}^64
+KS = prf(PMK, S, A, ñA, nS)
+m2 ← ⟨S, nS, [.]⟩KS    ───── m2 ────────────▶
+                                                  Check m̃2
+                                                  KA = prf(PMK, S, A, nA, ñS)
+                                                  Verify authentic
+                       ◀──── m3 ─────────────     m3 ← ⟨A, nA, [.]⟩KA
+Check m̃3
+Assert authentic key KS
+m4 ← ⟨S, [.]⟩KS        ───── m4 ────────────▶
+                                                  Check m̃4
+                                                  Assert authentic key KA</pre>
+<p><b>2025 exam version adds</b>: message numbers m1 = (<b>1</b>, A, nA, "Ascon"), ⟨<b>2</b>,…⟩, ⟨<b>3</b>,…⟩, ⟨<b>4</b>,…⟩; "Verify m̃3 authentic"; "Assert authentic <b>fresh</b> key"; "<b>Install keys</b>" on both sides. Standard nonces are 256 bit (lab 64).</p>
+<h2>Every value</h2>
+<table><tr><th>Value</th><th>By</th><th>Secret?</th><th>Purpose</th></tr>
+<tr><td>PMK</td><td>pre-shared</td><td><b>yes, never sent</b></td><td>root secret = membership proof</td></tr>
+<tr><td>S, A</td><td>MAC addr</td><td>no</td><td>bind key to this STA–AP pair</td></tr>
+<tr><td>nA (ANonce)</td><td>AP, fresh</td><td>no</td><td>AP's freshness/challenge</td></tr>
+<tr><td>nS (SNonce)</td><td>STA, fresh</td><td>no</td><td>STA's freshness</td></tr>
+<tr><td>"Ascon"</td><td>AP</td><td>no</td><td>cipher suite</td></tr>
+<tr><td>KS / KA</td><td>each computes</td><td><b>yes</b></td><td>session key (PTK role)</td></tr>
+<tr><td>AEAD nonce</td><td>sender, per frame</td><td>no (128 bit, clear)</td><td>Ascon input – unique per key</td></tr>
+<tr><td>tag</td><td>sender m2–m4</td><td>no, unforgeable</td><td>proof of key possession + integrity</td></tr></table>
+<p class="small">Two kinds of nonce: protocol nonces nA/nS (freshness, go into key) vs AEAD nonce (technical cipher input).</p>
+<h2>Message by message</h2>
+<ul><li><b>m1</b> unprotected – <b>no key exists yet</b> (needs nS). S: parse, sender A, state, store ñA (tilde: can't know if modified).</li>
+<li><b>KS inputs</b>: PMK (only members), S,A (binding), ñA (AP freshness), nS (own freshness – each side trusts only its own randomness).</li>
+<li><b>m2</b> wire (your group): <code>type 1B | id=S 6B | wnonce=nS 8B | AEAD nonce 16B | tag 16B</code>, AD = type|id|wnonce. nS must be in clear (AP needs it to compute key). <b>AP must derive KA BEFORE it can verify the tag</b>. Valid ⇒ AP knows: S holds PMK (who), made after m1 (when, nA in key), KA = KS.</li>
+<li><b>m3</b>: nA repeated <b>under tag</b> ⇒ authenticates m1 after the fact + ties to this run. S: tag (→RX_INVALID) then nA match (→RX_BADVAL, replayed old m3). Valid ⇒ AP holds PMK, after m2, same key. Real: + RSN IE + {GTK}<sub>KEK</sub>.</li>
+<li><b>m4</b>: "got m3, keys accepted"; no nonce (format differs from m2). AP: install keys, open port. Needed because AP must know S is ready before sending encrypted data. <b>Last-message problem</b>: S never knows m4 arrived.</li></ul>
+<h2>Real EAPOL-Key frame (L5.2)</h2>
+<pre>LLC/SNAP EtherType 0x888E | EAPOL hdr (version 2, type 3 = Key) | Descriptor type 2 (RSN)
+| Key Information (msg #, install, ACK, MIC bits) | Key Length | Replay Counter (8 B)
+| Key Nonce (32 B) | Key IV | Key RSC | Key MIC (KCK) | Key Data Length | Key Data</pre>
+<table><tr><th>Field</th><th>M1</th><th>M2</th><th>M3</th><th>M4</th></tr>
+<tr><td>Replay counter</td><td>r</td><td>r (copied)</td><td>r+1</td><td>r+1</td></tr>
+<tr><td>Key Nonce</td><td>ANonce</td><td>SNonce</td><td>ANonce</td><td>—</td></tr>
+<tr><td>MIC (KCK)</td><td>—</td><td>✔</td><td>✔</td><td>✔</td></tr>
+<tr><td>Key Data</td><td>—</td><td>RSN IE (STA)</td><td>RSN IE (AP) + {GTK}KEK</td><td>—</td></tr></table>
+<p>Replay counter: AP increments per EAPOL-Key it sends, STA copies; covered by MIC ⇒ stops replay/reordering, keeps FSMs in step. <b>Missing in lab Fig. 2</b> (L5.2 points this out). RSN IE under MIC ⇒ downgrade detection.</p>
+<table><tr><th>Real</th><th>Lab Fig. 2</th></tr>
+<tr><td>ANonce/SNonce 256 bit</td><td>nA/nS 64 bit</td></tr><tr><td>PTK = KCK+KEK+TK</td><td>KS = KA one key</td></tr><tr><td>MIC under KCK</td><td>Ascon tag</td></tr><tr><td>Replay counter</td><td><b>missing</b></td></tr><tr><td>RSN IE under MIC</td><td><b>missing</b> ("Ascon" only in unprotected m1)</td></tr><tr><td>{GTK}KEK in M3</td><td>missing (empty [.])</td></tr></table>
+<div class="own">Own analysis: "Ascon" in m1 is never repeated under a tag ⇒ in the lab version a change of the suite field is undetected (irrelevant with one algorithm; real 802.11 repeats RSN IE under MIC).</div>
+</div></section>
+
+<!-- ======================= PAGE 9 ======================= -->
+<section class="page"><div class="head"><h1>4-way handshake analysis: properties, offline attack, KRACK, what-ifs</h1><span class="pn">9 / 20 · L5.2, 2025 Q10–11, Lab S8</span></div><div class="cols">
+<h2>The 5 security properties (IEEE, L5.2 s8)</h2>
+<ol><li><b>Authentication of supplicant to authenticator</b>: AP verifies STA holds PMK (m2 MIC).</li>
+<li><b>Authentication of authenticator to supplicant</b>: STA verifies AP holds PMK (m3 MIC) ⇒ mutual possession of PMK without sending it.</li>
+<li><b>Derivation of a fresh PTK</b>: random ANonce, SNonce + MAC addresses ⇒ freshness, protects against replay of earlier sessions.</li>
+<li><b>Verification of key synchronisation</b>: both confirm same PTK (MIC validation) ⇒ prevents mismatched keys.</li>
+<li><b>Installation and activation of temporal keys</b> (PTK, GTK) for unicast + broadcast protection.</li></ol>
+<h2>Analysis</h2>
+<ul><li><b>Correctness</b>: same inputs (PMK, S, A, nA, nS) into same prf ⇒ KS = KA ⇒ tags verify.</li>
+<li><b>Freshness</b>: each side's own nonce is in the key ⇒ each side knows the peer's tag was made after its own nonce.</li>
+<li><b>Constant nonce</b>: one constant ⇒ freshness rests on the other side only. Both constant ⇒ same PTK every run ⇒ old m2/m3/m4 replay valid, keystream/nonce reuse across sessions.</li>
+<li><b>Unprotected m1</b>: forged m1s can DoS a supplicant (He–Mitchell memory exhaustion) ⇒ fix: one pending handshake, reuse SNonce. Changing nA ⇒ just a different key ⇒ detected at m2.</li>
+<li><b>Integrity ≠ replay protection</b> (Lab S8 task 2): an old frame still has a VALID tag; only <i>state</i> (counter, my nonce) detects replay. Your group: two checks – tag (integrity) then nA = mine (freshness).</li>
+<li><b>No forward secrecy</b>: PMK + recording ⇒ every PTK. ("Does this provide FS?" – No.)</li>
+<li><b>Re-run</b>: every new run ⇒ new nonces ⇒ new PTK (but same PMK).</li></ul>
+<div class="ans"><b>2025 Q11 Chosen-message attack via unprotected m1? (official) No.</b> If attacker modifies nA in m1, A detects it when checking the tag on m2, because KS ≠ KA. The tagged m2 does not repeat values from a potentially forged m1. A generates m3 with its own original values. Tags only ever cover values the tagger chose/verified – attacker can't get a chosen message tagged.</div>
+<div class="ans"><b>2025 Q15-type "Why can't Malice modify m1/m2?":</b> modification changes key inputs ⇒ different keys ⇒ the next tag (m2/m3/m4) fails to verify.</div>
+<h2>Offline dictionary attack (WPA2-Personal)</h2>
+<pre>1 Capture m1 + m2 (force reconnect with forged deauth; handshake passes in clear)
+   → have: SSID, A, S, nA, nS, m2 data, MIC₂   (only the password is missing)
+2 for each guess w' in dictionary:
+     PMK' = PBKDF2(w', SSID, 4096, 256)
+     PTK' = KDF(PMK', A, S, nA, nS)  → KCK'
+     MIC' = MIC(KCK', m2)
+3 if MIC' = MIC₂ → password found (certain – deterministic test)
+Speed: 3.59 M RockYou passwords at 10 000 guesses/s ≈ 359 s ≈ 6 min</pre>
+<ul><li>Works because the guess determines the PMK and <b>every other MIC input is public</b> ⇒ each captured tag = a guess test (m3, m4 give extra tests).</li>
+<li>Lab S8: your group cracked <b>"Solveig123"</b> from a captured run (ks = ebb6c5c648b0312f742bd26273462f9c, ≈30 ms per check), verified with all tags.</li>
+<li>Defence: long random passphrase (8–63 chars), or WPA3-SAE (PAKE).</li></ul>
+<h2>Insider problem</h2>
+<p>All users of a WPA2-Personal network know the PMK ⇒ an insider who captures your handshake (nonces public) computes YOUR PTK ⇒ decrypts your traffic. Enterprise (per-user PMK) and WPA3-SAE (fresh PMK) fix it.</p>
+<h2>KRACK – Key Reinstallation Attack (Vanhoef &amp; Piessens 2017)</h2>
+<pre>STA                           MitM (channel-based)               AP
+   ◀────────── M3 ───────────────────────────────────────────────
+   install PTK, PN := 0, send M4 ──▶  BLOCK M4
+   send data, PN = 1, 2, …            (AP times out, resends M3)
+   ◀────────── M3 (retransmitted, valid MIC, new replay ctr) ─────
+   REINSTALL same PTK, PN := 0 again
+   data encrypted with SAME (TK, nonce) as before ⇒ keystream reuse
+   ⇒ C1 ⊕ C2 = P1 ⊕ P2 ⇒ decrypt (and with GCMP/TKIP forge)</pre>
+<ul><li>"Installing" a key = load key into driver, <b>initialise PN (nonce counter)</b>, start using it.</li>
+<li>Standard required accepting retransmitted M3 (lost M4 must be recoverable) but didn't say "don't reinstall".</li>
+<li><b>Fix</b> (pseudocode, L5.2): <code>if MIC_valid and PTK_not_installed_yet: install_PTK() else: ignore_message() </code> – still answer with M4, never reset PN.</li></ul>
+<div class="warn"><b>Lesson: "security is hard to get right"</b>: the 4WHS was proven secure and AES-CCMP was proven secure – but together they broke, because the proofs didn't model <b>key installation</b> (state/implementation outside the model).</div>
+<h2>Lost-message behaviour (2025 Q10)</h2>
+<div class="ans"><b>Q10 (official):</b> m2 lost ⇒ Authenticator resends m1, but the Supplicant (waiting for m3, no timeout) <b>discards m1</b> as unexpected. <b>Stuck!</b> Two solutions: (a) introduce timeout + resend in the Supplicant, carefully matching timeout values of both roles; (b) the Supplicant starts over whenever it receives an m1.</div>
+<div class="own">Own analysis: fix (b) must never reinstall keys and opens DoS (m1 unauthenticated). m4 lost ⇒ AP resends m3; supplicant in Success must answer with m4 again WITHOUT reinstalling – otherwise AP ends Fail while STA Success (inconsistent ending).</div>
+<h2>What-if quick list</h2>
+<table><tr><td>nA constant</td><td>AP loses liveness of STA (old m2 valid if nS same); key fresh only via nS</td></tr>
+<tr><td>nS constant</td><td>STA relies on nA for freshness; old m3 replay possible if nA repeats</td></tr>
+<tr><td>both constant</td><td>same PTK every run ⇒ full replay, nonce reuse across sessions</td></tr>
+<tr><td>nonces 64 bit vs 256</td><td>birthday collisions after 2<sup>32</sup> runs</td></tr>
+<tr><td>no S, A in prf</td><td>key not bound to pair ⇒ cross-session/role confusion</td></tr>
+<tr><td>m4 omitted</td><td>AP can't know STA installed key; STA could miss data</td></tr>
+<tr><td>PMK random 128 bit</td><td>offline attack hopeless (only password-derived PMK weak)</td></tr></table>
+<h2>4WHS variant bank (Part III)</h2>
+<table class="small"><tr><td>+ ephemeral DH in m1/m2, PTK = prf(PMK, g<sup>ab</sup>, …)</td><td>FS ✔ (a, b erased). <b>Passive</b> offline test blocked (KCK needs g<sup>ab</sup>). But <b>active</b>: fake AP picks a itself, gets one m2 ⇒ knows g<sup>ab</sup> ⇒ tests all guesses offline ⇒ PSK + DH is <b>not a PAKE</b></td></tr>
+<tr><td>m1 MAC'ed with PMK-key</td><td>stops forged-m1 DoS by outsiders; gives an <i>extra</i> offline test</td></tr>
+<tr><td>m4 removed</td><td>AP can't know STA installed key / got m3 ⇒ no key confirmation from STA after m3</td></tr>
+<tr><td>timestamps for nonces</td><td>freshness depends on clock sync + authentic time; replay in window</td></tr>
+<tr><td>replay counter added</td><td>FSM: store/compare counter; drop ≤ last; resend with +1</td></tr></table>
+</div></section>
+
+<!-- ======================= PAGE 10 ======================= -->
+<section class="page"><div class="head"><h1>FSM theory and the 8-step method (protocol → FSM → C)</h1><span class="pn">10 / 20 · Lab App. C.1–C.2, Fig. 6/7</span></div><div class="cols">
+<h2>What and why</h2>
+<p>A protocol figure shows ONE perfect run. Radio loses, duplicates, delays frames; attackers inject/replay. Each role becomes a <b>finite state machine (FSM)</b> that defines what to do for EVERY event in EVERY state. "The correct sequence of steps has direct great consequence for the security properties" (KRACK!). In 2025: 30 of 40 points in Part II.</p>
+<h2>Building blocks</h2>
+<table><tr><td><b>State</b></td><td>circle with a NAME only ("what am I waiting for?")</td></tr>
+<tr><td><b>Event</b></td><td>something happens: recv(m2), timeout, start</td></tr>
+<tr><td><b>Guard [ ]</b></td><td>Boolean condition selecting between arrows with same event</td></tr>
+<tr><td><b>Action</b></td><td>after "/": send, resend, drop, compute key, start timer, install</td></tr>
+<tr><td><b>Transition</b></td><td>arrow s → s′ (self-loop = stay)</td></tr>
+<tr><td>Start</td><td>black dot + arrow into Idle</td></tr>
+<tr><td>Terminal</td><td>double circle: Success/Done, Fail/Error</td></tr></table>
+<pre>              e [guard] / a
+     (s) ─────────────────────▶ (s′)      quadruple (S × E × A × S)
+"in s, when e happens and guard holds: perform a, then enter s′"</pre>
+<h2>Mealy (course) vs Moore (not used)</h2>
+<ul><li><b>Mealy</b> = transition-assigned action: action on the EDGE; "nothing happens within a node". Natural for asynchronous protocols.</li>
+<li><b>Moore</b> = state-assigned action: output determined by state; for synchronous circuits; needs a state per action ⇒ far more states. Equivalent expressive power.</li></ul>
+<h2>EFSM (Extended FSM)</h2>
+<p>Pure FSM: 3 retries = 3 extra states ⇒ <b>state explosion</b>. EFSM adds memory variables (current state, retries k, timer, sequence, counter, nonces, keys, last_msg, installed flag). Still finite if variable domains finite. "When we write FSM we actually mean EFSM."</p>
+<h2>Events</h2>
+<ul><li><b>External</b>: frame received (valid / malformed / unexpected / bad tag / duplicate / replayed), assoc, user start.</li>
+<li><b>Internal</b>: timer expired, retry limit, check result (classification), error in computation, keys installed.</li>
+<li>Your lab: external RECEIVED_FRAME; internal START, TIMEOUT, RX_OK, RX_DUP (repeat of peer's previous), RX_BADVAL (authentic but stale/wrong value), RX_INVALID (bad tag, wrong sender/type/length).</li></ul>
+<h2>Two drawing styles (both from the course)</h2>
+<table><tr><th>Fig. 6 – classify (pure event/action)</th><th>Fig. 7 – guards</th></tr>
+<tr><td>frame_received / check_frame → transient HANDLE_FRAME state → emits internal event (accept, duplicate_drop, replay_drop, invalid_drop) picked up next</td><td>recv(x, a<sub>R</sub>) [x = n+1 ∧ k &lt; t−1] / … directly from waiting state</td></tr>
+<tr><td>clean; maps to code with classify()</td><td><b>fewer states – fastest on exam</b>; can get entangled in big graphs</td></tr></table>
+<pre>Lab Fig. 7 – P2P ping-pong Initiator (guard style)
+           start / send(n, aI); last_msg ← (n, aI); start_timer(W)
+ (0 Idle) ──────────────────────────────────────────▶ (1 Wait for R)
+  timeout / resend(last_msg); restart_timer(W)          ↺ self-loop
+  recv(x, aR) [x ≤ n] / drop                            ↺ (old/duplicate)
+  recv(x, y) [y ≠ aR ∨ x ≠ n+1] / drop                  ↺ (wrong)
+  recv(x, aR) [x = n+1 ∧ k &lt; t−1] / n ← x+1; k ← k+1; send(n, aI); restart ↺
+  recv(x, aR) [x = n+1 ∧ k = t−1] / k ← k+1; stop_timer ──▶ (2 Done)</pre>
+<h2>THE 8-STEP METHOD</h2>
+<ol><li><b>Split</b> figure into columns – one FSM per role, always two graphs.</li>
+<li><b>States</b>: every time the role sends and must wait ⇒ new state "Wait_mX"; + Idle, Success, Fail.</li>
+<li><b>Happy path</b>: each column line becomes the action on the forward arrow.</li>
+<li><b>Error edges</b> – ask for EACH waiting state the 5 questions (below).</li>
+<li><b>Constraints</b> of the exam (a)(b)(c)… – write the letter beside the edge.</li>
+<li><b>Legend box</b>: variables + initial values, external events, internal events, actions.</li>
+<li><b>Trace</b>: happy run; m1/m2/m3/m4 lost; duplicates ⇒ stuck? inconsistent ending?</li>
+<li><b>Analysis text</b> under the drawing (comparison, weaknesses, fixes).</li></ol>
+<div class="box"><b>5 questions per waiting state:</b><br>
+① wrong/unexpected/malformed? → recv(x)[malformed ∨ x ≠ expected] / drop (self-loop)<br>
+② tag fails? → / drop (self-loop) OR → Fail (per constraint)<br>
+③ authentic but stale (valid tag, wrong nonce)? → / drop (RX_BADVAL)<br>
+④ nothing arrives? → timeout [k &lt; N] / resend(last); k←k+1 ; timeout [k ≥ N] → Fail<br>
+⑤ peer's previous message again (my reply lost)? → / resend(last_msg)<br>
++ in Success: duplicate of last trigger → answer again, <b>never reinstall keys</b>.</div>
+<h2>Errors vs attacks; deadlock vs livelock</h2>
+<ul><li>Design: (1) error-free run → (2) add timeouts, retries, restart → (3) for each attack decide recover / restart / abort.</li>
+<li><b>Deadlock</b>: both wait forever. <b>Livelock</b>: both busy (resending) without progress. <b>Inconsistent end</b>: one Success, other Fail.</li></ul>
+<h2>Why the MAC layer ARQ isn't enough (App. C.3)</h2>
+<ul><li>802.11 ARQ (Automatic Repeat reQuest): FCS CRC-32; receiver sends ACK after SIFS; no NACK; sender retransmits after AckTimeout (≈45 µs) with retry bit; limits ≈7 short / 4 long (6/3 retries); then silently gives up.</li>
+<li>ACK and CRC are <b>not cryptographic</b>: MitM can block a frame and fake the ACK ⇒ "classical communication conundrum" – sender can't know delivery. Only timers inside the security protocol finish/abort cleanly.</li>
+<li>Layering: SAE in MAC management (auth) frames; 4WHS in EAPOL-Key data frames.</li></ul>
+<h2>FSM → C (App. C.2): nested switch</h2>
+<pre>switch (state) {            // outer: where am I?
+ case WAIT_M2:
+  switch (event) {          // inner: what happened?
+   case RX_OK:   derive_key(); send_m3(); k = 0;
+                 restart_timer(); state = WAIT_M4; break;
+   case TIMEOUT: if (k &lt; N) { resend(last); k++;
+                 restart_timer(); } else state = FAIL; break;
+   default:      /* drop */ break;
+  } break; … }</pre>
+<p>Every event visible under every state (forgotten events obvious); guards → if/else; compiler jump table ⇒ O(1) dispatch. Around it: rx callback (frame → event queue), timers (→ TIMEOUT), verbose logging. Alternative spec: 2-D matrix rows = states, columns = events, cell = action + next state.</p>
+<h2>Common mistakes</h2>
+<p class="small">action inside circle · one graph for both roles · no legend/event list · retries as extra states · missing drop loops · timeout without limit · no Fail/start arrow · reinstall on duplicate m3 (KRACK) · AP checks m2 tag before deriving KA · no lost-message trace.</p>
+</div></section>
+
+<!-- ======================= PAGE 11 ======================= -->
+<section class="page"><div class="head"><h1>FSMs for the 4-way handshake (exam 2025 Q8–Q10) and your lab FSMs</h1><span class="pn">11 / 20 · 2025 Part II, report §9 Fig. 33/34</span></div><div class="cols">
+<h2>2025 Q9 constraints</h2>
+<p class="small"><b>Authenticator</b>: (a) start Idle, listen for assoc; (b) malformed/unexpected dropped; (c) resend if expected msg doesn't arrive after waiting time, retry counter k; (d) k &gt; 3 ⇒ Fail; (e) m2 integrity fails ⇒ Fail; (f) m4 integrity fails ⇒ Fail, else accept m4, install keys, Success. <b>Supplicant</b>: (a) unexpected/malformed dropped; (b) m3 integrity fails ⇒ Fail; (c) m3 verifies and keys not installed ⇒ install, Success; (d) no internal timeout events.</p>
+<img src="figures/fsm_4whs_authenticator.png" style="width:96%">
+<img src="figures/fsm_4whs_supplicant.png" style="width:66%">
+<h2>Same, as transition table (quick to copy)</h2>
+<table class="small"><tr><th>State</th><th>event [guard]</th><th>/ action → next</th></tr>
+<tr><td colspan="3"><b>Authenticator</b></td></tr>
+<tr><td>Idle</td><td>recv(assoc)</td><td>nA∈R; send m1; k←0; start T → Wait_m2 (a)</td></tr>
+<tr><td>Wait_m2</td><td>recv(m2)[tag ok]</td><td>KA←prf(…,ñS); send m3; k←0; restart T → Wait_m4</td></tr>
+<tr><td>Wait_m2</td><td>timeout[k≤3]</td><td>resend m1; k++ ↺ (c)</td></tr>
+<tr><td>Wait_m2</td><td>timeout[k&gt;3] ∨ recv(m2)[tag fails]</td><td>→ Fail (d)(e)</td></tr>
+<tr><td>Wait_m4</td><td>recv(m4)[tag ok]</td><td>stop T; install keys → Success (f)</td></tr>
+<tr><td>Wait_m4</td><td>timeout[k≤3] / [k&gt;3] ∨ bad tag</td><td>resend m3; k++ ↺ / → Fail</td></tr>
+<tr><td>any Wait</td><td>recv(x)[malformed ∨ unexpected]</td><td>drop ↺ (b)</td></tr>
+<tr><td colspan="3"><b>Supplicant</b></td></tr>
+<tr><td>Idle</td><td>recv(m1)[ok]</td><td>nS∈R; KS←prf(…); send m2 → Wait_m3</td></tr>
+<tr><td>Wait_m3</td><td>recv(m3)[tag ok ∧ nA ok ∧ ¬installed]</td><td>send m4; install; installed←true → Success (c)</td></tr>
+<tr><td>Wait_m3</td><td>recv(m3)[tag fails]</td><td>→ Fail (b)</td></tr>
+<tr><td>any</td><td>recv(x)[malformed ∨ unexpected]</td><td>drop ↺ (a)</td></tr></table>
+<p class="small">Counter semantics: k starts 0, guard [k ≤ 3] ⇒ literal reading of (d) – state your interpretation.</p>
+<h2>Trace lost messages (→ analysis)</h2>
+<table class="small"><tr><th>Lost</th><th>What happens (Q9 model)</th></tr>
+<tr><td>m1</td><td>A resends m1 after timeout ✔</td></tr>
+<tr><td>m2</td><td>A resends m1, S in Wait_m3 drops it ⇒ A Fail, S <b>stuck forever</b> (Q10)</td></tr>
+<tr><td>m3</td><td>A resends m3 ✔ (S still Wait_m3)</td></tr>
+<tr><td>m4</td><td>A resends m3, S in Success drops it ⇒ A Fail, S Success: <b>inconsistent</b></td></tr></table>
+<h2>Your group's lab FSMs (recall for Q8!)</h2>
+<pre>AP (initiator) – report Fig. 33
+AP_IDLE  (other frames ignored)
+ START / nA := rand; send m1; start timer        → AP_WAIT_M2
+AP_WAIT_M2   RECEIVED_FRAME / classify(m2)
+ RX_DUP, RX_BADVAL, RX_INVALID / drop            ↺
+ TIMEOUT [retries &lt; N] / retries++; resend m1    ↺
+ TIMEOUT [retries = N] / log                     → AP_ERROR
+ RX_OK [tag ok] / nS := from m2;
+   ks := prf(PMK,S,A,nA,nS); send m3             → AP_WAIT_M4
+AP_WAIT_M4
+ RX_DUP (m2 again) / resend m3                   ↺
+ RX_BADVAL, RX_INVALID / drop                    ↺
+ TIMEOUT [&lt; N] / resend m3 ;  [= N]              → AP_ERROR
+ RX_OK [tag ok] / stop timer; accept ks          → AP_DONE</pre>
+<pre>STA (responder) – report Fig. 34
+STA_IDLE   RX_INVALID / drop                     ↺
+ RX_OK [m1 well formed] / nA := from m1; nS := rand;
+   ks := prf(…); send m2; start timer            → STA_WAIT_M3
+STA_WAIT_M3
+ RX_DUP (m1 again) / resend m2                   ↺
+ RX_BADVAL (stale nA = replay) / drop            ↺
+ RX_INVALID / drop                               ↺
+ TIMEOUT [idle &lt; N] / idle++; restart            ↺
+ TIMEOUT [idle = N] / wipe                       → STA_IDLE
+ RX_OK [tag ok ∧ nA matches] / send m4;
+   start linger timer                            → STA_DONE
+STA_DONE   RX_DUP (m3 again) / resend m4 (no reinstall) ↺
+ others / drop;  linger over / wipe state</pre>
+<p class="small">Events list: external RECEIVED_FRAME; internal START, TIMEOUT, RX_OK, RX_DUP, RX_BADVAL, RX_INVALID. Design: Mealy, nested switch, AP = initiator, STA = responder; random 128-bit AEAD nonce per frame.</p>
+<h2>Comparison lab vs Q9 model (Q9 second half)</h2>
+<ul class="small"><li>Structure: lab = classify style (Fig. 6) → internal events; exam drawing = guard style (Fig. 7). Different internals, equivalent external behaviour (official solution).</li>
+<li>Integrity failure: lab drops and keeps waiting (timer runs); Q9 ⇒ Fail. <span style="color:#8e44ad">Own: Q9 rule enables trivial DoS – one forged frame with garbage tag kills the handshake.</span></li>
+<li>Freshness: lab separate RX_BADVAL (nA match) – integrity ≠ replay protection.</li>
+<li>Lost m2: lab STA resends m2 on duplicate m1 + idle timer ⇒ no deadlock; Q9 ⇒ stuck.</li>
+<li>Lost m4: lab STA_DONE answers duplicate m3 with m4 (linger) without reinstall ⇒ KRACK-safe and consistent; Q9 ⇒ inconsistent ending. Constraint (c) "keys not installed" = the KRACK guard.</li>
+<li>Last-message problem: S never learns if m4 arrived – soften by lingering.</li></ul>
+<div class="box small"><b>Q10 extension to draw:</b> Supplicant Wait_m3: recv(m1)[well formed] / nS'∈R (or reuse); KS←prf(…,ñA,nS); send m2 ↺ (restart) – or add timeout[k≤N] / resend m2 with timeouts matched to A's (A's total resend window &gt; S's).</div>
+</div></section>
+
+<!-- ======================= PAGE 12 ======================= -->
+<section class="page"><div class="head"><h1>WPA3 SAE / Dragonfly: placement, PAKE, protocols (MP-SAE, EC-SAE), correctness</h1><span class="pn">12 / 20 · L6, L7, L8 s2, Lab S9 Fig. 4/5</span></div><div class="cols">
+<h2>What and where</h2>
+<ul><li><b>SAE</b> = Simultaneous Authentication of Equals (Harkins 2008) = <b>Dragonfly Key Exchange</b> (RFC 7664, 2015). WPA3-Personal (2018–) + 802.11s mesh (peers are "equals" ⇒ roles A and B, any can initiate; in WPA3-P the STA initiates).</li>
+<li>"Placed at stage 2 replacing open authentication req/resp" [L6]: in the Authentication frames. Input: shared password. <b>Output: PMK</b> → normal 4-way handshake.</li>
+<li>WPA2 PBKDF2 hash replaced by password → secret group element (password element) g or G.</li></ul>
+<h2>PAKE requirements [L6]</h2>
+<ul><li>Problem: password entropy ≪ 128-bit random key ⇒ dictionary search.</li>
+<li><b>Offline dictionary attacks must not be feasible by passive listening.</b></li>
+<li><b>Online dictionary attacks must not be faster than trying one at a time.</b></li>
+<li>Idea EKE (Bellovin et al. 1992): ephemeral random key pair; use shared password to encrypt the public key sent. SAE is one of many in this line.</li>
+<li>SAE gives (dlog assumption + randomisation): <b>forward secrecy</b>, <b>offline attack infeasible</b>, <b>active attack not better than single guess</b>.</li></ul>
+<h2>Idea in one sentence</h2>
+<p>Diffie–Hellman where the generator g is <b>secret (derived from the password)</b>: knowing the password "unmasks" the commits into a normal DH exchange; without it they look random and a guess can't be tested without solving CDH.</p>
+<h2>MP-SAE (MODP, lab Fig. 5)</h2>
+<pre>A  (g secret, from password)                       B  (g)
+ra ∈R Z*,  ma ∈R Z*
+sa = (ra + ma)   [mod q]
+ta = g^(−ma) mod p
+ma = 0   ← erase mask!
+c1 ← (sa, ta)          ──── COMMIT c1 ───▶   Check c̃1
+                                             rb, mb ∈R;  sb = (rb + mb)
+                                             tb = g^(−mb) mod p;  mb = 0
+Check c̃2               ◀─── COMMIT c2 ────   c2 ← (sb, tb)
+ka = (g^s̃b · t̃b)^ra mod p
+va = prf(ka, sa, ta, s̃b, t̃b)
+c3 ← va                ──── CONFIRM c3 ──▶   Check c̃3
+                                             kb = (g^s̃a · t̃a)^rb mod p
+                                             vb = prf(kb, s̃a, t̃a, sb, tb)
+                                             Verify (vb =? ṽa)
+Check c̃4               ◀─── CONFIRM c4 ───   c4 ← vb
+Verify (va =? ṽb)</pre>
+<div class="own">Own observation: Fig. 5 writes r, m ∈ Z*<sub>p</sub> and "mod p" for s; exponent arithmetic must be mod q (order of g) – rundown: "exponents may be reduced modulo q because g has order q".</div>
+<h2>EC-SAE (lab Fig. 4, NIST P-256 – your group implemented this)</h2>
+<pre>A (G secret EC generator point from pw)            B (G)
+ra, ma ∈R Z*q;  sa = (ra + ma) mod q
+Ta = −ma·G;  ma = 0
+c1 ← (sa, Ta)          ────────────────▶   Check c̃1; rb, mb; sb = (rb+mb) mod q
+                                           Tb = −mb·G; mb = 0
+Check c̃2               ◀────────────────   c2 ← (sb, Tb)
+Ka = ra·(s̃b·G + T̃b);  ka = e(Ka)
+va = prf(ka, sa, Ta, s̃b, T̃b)
+c3 ← va                ────────────────▶   Kb = rb·(s̃a·G + T̃a); kb = e(Kb)
+                                           vb = prf(kb, s̃a, T̃a, sb, Tb); Verify vb =? ṽa
+Verify va =? ṽb        ◀────────────────   c4 ← vb
+UPPER case = points, lower = scalars, e(Q) = x-coordinate of Q</pre>
+<h2>Values</h2>
+<table class="small"><tr><th>Symbol</th><th>Name</th><th>Secret?</th><th>Role</th></tr>
+<tr><td>g / G</td><td>password element</td><td>yes, never sent</td><td>secret base</td></tr>
+<tr><td>r</td><td>private random</td><td>yes, erased after</td><td>DH secret ⇒ FS</td></tr>
+<tr><td>m</td><td>mask</td><td>yes, <b>erased at once</b></td><td>blinds r</td></tr>
+<tr><td>s = r+m</td><td>scalar (commit)</td><td>no</td><td>masked r (perfect hiding)</td></tr>
+<tr><td>t = g<sup>−m</sup> / T = −m·G</td><td>element (commit)</td><td>no</td><td>lets holder of g remove mask</td></tr>
+<tr><td>k</td><td>shared secret g<sup>ra·rb</sup></td><td>yes</td><td>→ PMK</td></tr>
+<tr><td>v</td><td>confirm</td><td>no</td><td>proof of same k (key confirmation)</td></tr></table>
+<h2>Correctness (Lab S9 task 2 – write this!)</h2>
+<pre>Honest run: s̃b = sb, t̃b = tb, s̃a = sa, t̃a = ta.
+MODP:  g^sb · tb = g^(rb+mb) · g^(−mb) = g^rb        (mask cancels)
+       ka = (g^rb)^ra = g^(ra·rb)
+       kb = (g^sa · ta)^rb = (g^ra)^rb = g^(ra·rb)   ⇒ ka = kb
+EC:    sb·G + Tb = (rb+mb)·G − mb·G = rb·G
+       Ka = ra·rb·G = rb·ra·G = Kb  ⇒ ka = e(Ka) = e(Kb) = kb
+Confirm: vb computed with same key over same 4 values in same order as va
+       ⇒ Verify (vb =? ṽa) succeeds (and va =? ṽb).</pre>
+<p><b>Why the mask</b>: with right g, g<sup>s</sup>·t = g<sup>r</sup>; with guess g′, g′<sup>s</sup>·t is just another random-looking element. Knowing m later + public s ⇒ r = s − m ⇒ session key ⇒ <b>erase m</b> (ma = 0). Your code: memset(m,0); memset(my_r,0) after use (FS).</p>
+<h2>Password element</h2>
+<ul><li>Standard: pw + both MAC addresses → element. Old <b>hunting-and-pecking</b>: hash(pw, addrs, counter) → candidate x / value, increment until valid ⇒ password-dependent iteration count ⇒ timing/cache leak (Dragonblood). New <b>H2E</b> (hash-to-element, RFC 9380 hash-to-curve): constant time.</li>
+<li>Lab: H2E skipped (task 4): EC uses standard P-256 base point G; MODP students build own pw → generator map (task 5: e.g. g = H(pw)<sup>2</sup> mod p).</li></ul>
+<h2>Lab S9 checkpoints</h2>
+<p class="small">1 Why Session 8 offline attack won't work on SAE (p.13). 2 FSMs both parties (p.14). 3 group parameters (P-256: p field prime, n prime order, G = (Gx, Gy); MODP: p, q = (p−1)/2, g). 4 run on two ESP32s.</p>
+</div></section>
+
+<!-- ======================= PAGE 13 ======================= -->
+<section class="page"><div class="head"><h1>SAE security analysis, validation, DoS, reflection, Dragonblood, WPA2 vs WPA3</h1><span class="pn">13 / 20 · L6, rundown ch. 8, Lab S9 cp1</span></div><div class="cols">
+<h2>Why NO offline dictionary attack (model answer)</h2>
+<ol><li><b>Malice has</b> a full recording: sa, ta, sb, tb, va, vb (+ addresses).</li>
+<li><b>Wants</b> to test guess w′ ⇒ candidate generator g′.</li>
+<li>Only password-dependent checkable values are the <b>confirms</b>, which need k = g<sup>ra·rb</sup>.</li>
+<li>With g′ she computes X′ = g′<sup>sa</sup>·ta and Y′ = g′<sup>sb</sup>·tb (= g<sup>ra</sup>, g<sup>rb</sup> if right).</li>
+<li>Getting g<sup>ra·rb</sup> from g<sup>ra</sup>, g<sup>rb</sup> is exactly <b>CDH</b> (or find ra/rb = <b>DLP</b>) – hard in order-q subgroup / P-256. ra, rb never leave the parties and are erased.</li>
+<li>⇒ recording gives no test of the guess. <b>More runs don't help</b> – each uses independent fresh randomness.</li>
+<li>Contrast WPA2: guess determines PMK and every other MIC input is public ⇒ direct test.</li></ol>
+<div class="box"><b>Active attacker</b>: runs protocol with honest party using guess g′ (commits with own randoms), learns from honest confirm whether g′ = g ⇒ <b>one password per run</b>; commit sent before anything learnt ⇒ can't adapt to several guesses ⇒ rate-limit failed attempts ⇒ hopeless for reasonable password.</div>
+<h2>Other properties</h2>
+<ul><li><b>Forward secrecy</b>: key from ephemeral ra, rb (erased). Later password leak ⇒ attacker gets g, still faces DH problem for old shares ⇒ past keys safe. (WPA2-P lacks.)</li>
+<li><b>Mutual authentication + key confirmation</b>: (if confirms differ) valid confirm only by someone who computed k ⇒ needs g and an ephemeral ⇒ peer knows password and holds same key.</li>
+<li><b>MitM modifying a commit</b> ⇒ the two sides compute different keys ⇒ confirms fail (2025 Q15 official: "Modifications of m1 or m2 will fail to verify in the checking of m3 or m4").</li>
+<li><b>Fresh PMK per run</b> ⇒ insider who knows password but not ephemerals can't compute your key from a recording.</li></ul>
+<h2>Check c̃ = validation of received commit (security-critical)</h2>
+<table><tr><th>Check</th><th>Prevents</th></tr>
+<tr><td>scalar 1 &lt; s &lt; q</td><td>degenerate/invalid values</td></tr>
+<tr><td>EC: point on curve, ≠ O (infinity)</td><td>invalid-curve attack</td></tr>
+<tr><td>MODP: 1 &lt; t &lt; p, t<sup>q</sup> = 1</td><td>small-subgroup attack</td></tr>
+<tr><td>commit ≠ my own commit</td><td>reflection</td></tr></table>
+<p>Missing check ⇒ leaks info on ephemeral secret, then password. <b>Your group</b>: checked 0 &lt; s &lt; n and rejected identity (0,0) as RX_BADVAL, but <b>no on-curve check</b> (ecc lib lacked coefficient b / square-root test) – "a forged off-curve non-identity point would pass" – documented limitation.</p>
+<h2>DoS and anti-clogging token</h2>
+<p>A commit costs scalar multiplications/exponentiations ⇒ flood of forged commits from spoofed MAC addresses exhausts AP. AP under load demands an <b>anti-clogging token</b> (cookie tied to sender MAC address) that the STA must echo BEFORE the AP does expensive work (like TCP SYN cookies).</p>
+<h2>‡ Reflection flaw in lab abstraction (rundown own analysis)</h2>
+<div class="own">Both confirms list A's commit first ⇒ honest run gives <b>va = vb</b> (your report: "byte-identical"). Attack: Malice impersonating B sends arbitrary c2, waits for A's c3, <b>reflects it back as c4</b>; A checks va =? ṽb ⇒ equal ⇒ wrongly concludes peer knows the password. Malice gets no key (4WHS would fail) but SAE's authentication claim is broken. <b>Fix</b>: asymmetric confirms – each side puts its OWN commit first (IEEE standard + send-confirm counter; 2025 variant: m3 = prf(ka, sa, ta, sb, tb), m4 = prf(kb, sb, tb, sa, ta)), or a role identifier in the prf input.</div>
+<h2>Dragonblood (Vanhoef &amp; Ronen 2019)</h2>
+<table><tr><th>Attack</th><th>How</th></tr>
+<tr><td><b>Transition-mode downgrade</b></td><td>network allows WPA2+WPA3 with same password; rogue WPA2-only AP ⇒ WPA3-capable client starts WPA2 handshake ⇒ capture ⇒ WPA2 offline attack</td></tr>
+<tr><td><b>Security-group downgrade</b></td><td>reject client's commits until it falls back to a weaker group</td></tr>
+<tr><td><b>Timing side channel</b> (MODP)</td><td>hunting-and-pecking iteration count depends on password, visible via timing</td></tr>
+<tr><td><b>Cache side channel</b> (EC)</td><td>cache access patterns leak which iteration succeeded</td></tr>
+<tr><td>(DoS)</td><td>commit flooding (cost)</td></tr></table>
+<p>Each leak partitions the dictionary; enough observations ⇒ password offline. <b>Responses</b>: H2E, constant-time code, restrictions on transition mode and group negotiation. <b>Lesson (as KRACK)</b>: abstract protocol has security argument + formal analysis; attacks came from what the figure doesn't show – password encoding, group/mode negotiation, timing, load.</p>
+<h2>WPA2-Personal vs WPA3-Personal</h2>
+<table><tr><th>Property</th><th>WPA2-P</th><th>WPA3-P</th></tr>
+<tr><td>PMK</td><td>PBKDF2(pw, SSID) static</td><td>SAE output, fresh per session</td></tr>
+<tr><td>Offline dictionary attack on recording</td><td><b>possible</b> (minutes)</td><td>infeasible (DH problem)</td></tr>
+<tr><td>Online guessing</td><td>–</td><td>≤ 1 guess per run</td></tr>
+<tr><td>Forward secrecy</td><td>none</td><td>yes</td></tr>
+<tr><td>Insider reads others' traffic</td><td>possible from recorded handshake</td><td>not possible</td></tr>
+<tr><td>Mgmt frame protection</td><td>optional</td><td>mandatory PMF</td></tr>
+<tr><td>Known weaknesses</td><td>KRACK, offline cracking</td><td>Dragonblood side channels + downgrades</td></tr>
+<tr><td>Groups</td><td>–</td><td>P-256 mandatory, others optional</td></tr></table>
+<h2>What-ifs for SAE (practice)</h2>
+<table class="small"><tr><td>m not erased, later leaked</td><td>r = s − m ⇒ k computable ⇒ that session broken (and its PMK)</td></tr>
+<tr><td>masks constant (=VAL) (2019 Q31)</td><td>s − VAL = r public ⇒ anyone with commits + guess can compute k ⇒ offline test returns: compute g′<sup>s</sup>t… and confirms ⇒ dictionary attack; no FS</td></tr>
+<tr><td>r constant</td><td>same k every run with same peer ⇒ no freshness, replay of confirms</td></tr>
+<tr><td>DLP easy (2019 Q30)</td><td>from t = g<sup>−m</sup> get m (for guessed g) ⇒ r = s−m ⇒ test guesses offline ⇒ widely-used password recovered ⇒ K disclosed</td></tr>
+<tr><td>no validation</td><td>small-subgroup / invalid-curve / reflection</td></tr>
+<tr><td>symmetric confirms</td><td>reflection (above)</td></tr></table>
+</div></section>
+
+<!-- ======================= PAGE 14 ======================= -->
+<section class="page"><div class="head"><h1>PART III PREDICTION: Dragonfly variant in an ECC group (2025 Fig. 2 translated to NIST P-256)</h1><span class="pn">14 / 20 · own transl. of exam 2025 Fig. 2, Lab S9</span></div><div class="cols">
+<div class="span"><svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" style="width:100%;display:block">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1d4e89"/></marker></defs>
+<rect x="1" y="1" width="998" height="598" fill="#fbfdff" stroke="#1d4e89" stroke-width="1.5" rx="6"/>
+<text x="18" y="28" font-size="16" text-anchor="start" fill="#1d4e89" font-weight="bold" font-family="DejaVu Sans">A  (initiator, e.g. STA)</text>
+<text x="982" y="28" font-size="16" text-anchor="end" fill="#1d4e89" font-weight="bold" font-family="DejaVu Sans">B  (responder, e.g. AP)</text>
+<text x="500" y="24" font-size="12.5" text-anchor="middle" fill="#111" font-weight="normal" font-family="DejaVu Sans">Shared PUBLIC: curve E: y² = x³ − 3x + b (mod p) = NIST P-256,</text>
+<text x="500" y="40" font-size="12.5" text-anchor="middle" fill="#111" font-weight="normal" font-family="DejaVu Sans">base point G, prime order n (cofactor 1), prf().  Shared SECRET: password w</text>
+<line x1="10" y1="50" x2="990" y2="50" stroke="#1d4e89" stroke-width="1"/>
+<text x="18" y="72" font-size="13.5" text-anchor="start" fill="#111" font-weight="normal" font-family="DejaVu Sans"><tspan fill="#c0392b" font-weight="bold">H</tspan> = hash2curve(w, A, B)   ← secret point</text>
+<text x="982" y="72" font-size="13.5" text-anchor="end" fill="#111" font-weight="normal" font-family="DejaVu Sans"><tspan fill="#c0392b" font-weight="bold">H</tspan> = hash2curve(w, A, B)</text>
+<text x="500" y="72" font-size="11" text-anchor="middle" fill="#555" font-weight="normal" font-family="DejaVu Sans" font-style="italic">password element (point on E, never sent)</text>
+<text x="18" y="98" font-size="13.5" text-anchor="start" fill="#111" font-weight="normal" font-family="DejaVu Sans"><tspan fill="#c0392b" font-weight="bold">r<tspan baseline-shift="sub" font-size="75%">a</tspan></tspan> ∈<tspan baseline-shift="sub" font-size="75%">R</tspan> [1, n−1]   (= Z*<tspan baseline-shift="sub" font-size="75%">n</tspan>)</text>
+<text x="18" y="119" font-size="13.5" text-anchor="start" fill="#111" font-weight="normal" font-family="DejaVu Sans"><tspan fill="#1d4e89" font-weight="bold">S<tspan baseline-shift="sub" font-size="75%">a</tspan></tspan> = r<tspan baseline-shift="sub" font-size="75%">a</tspan> · G         (point)</text>
+<text x="18" y="140" font-size="13.5" text-anchor="start" fill="#111" font-weight="normal" font-family="DejaVu Sans"><tspan fill="#1d4e89" font-weight="bold">T<tspan baseline-shift="sub" font-size="75%">a</tspan></tspan> = r<tspan baseline-shift="sub" font-size="75%">a</tspan> · H         (point)</text>
+<text x="18" y="170" font-size="13.5" text-anchor="start" fill="#111" font-weight="bold" font-family="DejaVu Sans">m<tspan baseline-shift="sub" font-size="75%">1</tspan> ← (S<tspan baseline-shift="sub" font-size="75%">a</tspan>, T<tspan baseline-shift="sub" font-size="75%">a</tspan>)</text>
+<line x1="300" y1="165" x2="690" y2="165" stroke="#1d4e89" stroke-width="1.8" marker-end="url(#ah)"/>
+<text x="495" y="159" font-size="11" text-anchor="middle" fill="#1d4e89" font-weight="normal" font-family="DejaVu Sans">m1  =  2 points  (2 × 65 B uncompressed / 2 × 33 B compressed)</text>
+<text x="982" y="170" font-size="13.5" text-anchor="end" fill="#111" font-weight="normal" font-family="DejaVu Sans">Check m̃<tspan baseline-shift="sub" font-size="75%">1</tspan> : S̃<tspan baseline-shift="sub" font-size="75%">a</tspan>, T̃<tspan baseline-shift="sub" font-size="75%">a</tspan> on E, ≠ O</text>
+<text x="982" y="192" font-size="13.5" text-anchor="end" fill="#111" font-weight="normal" font-family="DejaVu Sans"><tspan fill="#c0392b" font-weight="bold">r<tspan baseline-shift="sub" font-size="75%">b</tspan></tspan> ∈<tspan baseline-shift="sub" font-size="75%">R</tspan> [1, n−1]</text>
+<text x="982" y="213" font-size="13.5" text-anchor="end" fill="#111" font-weight="normal" font-family="DejaVu Sans"><tspan fill="#1d4e89" font-weight="bold">S<tspan baseline-shift="sub" font-size="75%">b</tspan></tspan> = r<tspan baseline-shift="sub" font-size="75%">b</tspan> · G</text>
+<text x="982" y="234" font-size="13.5" text-anchor="end" fill="#111" font-weight="normal" font-family="DejaVu Sans"><tspan fill="#1d4e89" font-weight="bold">T<tspan baseline-shift="sub" font-size="75%">b</tspan></tspan> = r<tspan baseline-shift="sub" font-size="75%">b</tspan> · H</text>
+<text x="18" y="262" font-size="13.5" text-anchor="start" fill="#111" font-weight="normal" font-family="DejaVu Sans">Check m̃<tspan baseline-shift="sub" font-size="75%">2</tspan> : S̃<tspan baseline-shift="sub" font-size="75%">b</tspan>, T̃<tspan baseline-shift="sub" font-size="75%">b</tspan> on E, ≠ O</text>
+<line x1="700" y1="257" x2="310" y2="257" stroke="#1d4e89" stroke-width="1.8" marker-end="url(#ah)"/>
+<text x="505" y="251" font-size="11" text-anchor="middle" fill="#1d4e89" font-weight="normal" font-family="DejaVu Sans">m2  =  2 points</text>
+<text x="982" y="262" font-size="13.5" text-anchor="end" fill="#111" font-weight="bold" font-family="DejaVu Sans">m<tspan baseline-shift="sub" font-size="75%">2</tspan> ← (S<tspan baseline-shift="sub" font-size="75%">b</tspan>, T<tspan baseline-shift="sub" font-size="75%">b</tspan>)</text>
+<text x="18" y="284" font-size="13.5" text-anchor="start" fill="#111" font-weight="normal" font-family="DejaVu Sans"><tspan fill="#c0392b" font-weight="bold">K<tspan baseline-shift="sub" font-size="75%">a</tspan></tspan> = r<tspan baseline-shift="sub" font-size="75%">a</tspan> · T̃<tspan baseline-shift="sub" font-size="75%">b</tspan>     (point)</text>
+<text x="18" y="305" font-size="13.5" text-anchor="start" fill="#111" font-weight="normal" font-family="DejaVu Sans"><tspan fill="#c0392b" font-weight="bold">k<tspan baseline-shift="sub" font-size="75%">a</tspan></tspan> = x(K<tspan baseline-shift="sub" font-size="75%">a</tspan>)          (256-bit x-coordinate)</text>
+<text x="18" y="335" font-size="13.5" text-anchor="start" fill="#111" font-weight="bold" font-family="DejaVu Sans">m<tspan baseline-shift="sub" font-size="75%">3</tspan> ← prf(k<tspan baseline-shift="sub" font-size="75%">a</tspan>, S<tspan baseline-shift="sub" font-size="75%">a</tspan>, T<tspan baseline-shift="sub" font-size="75%">a</tspan>, S̃<tspan baseline-shift="sub" font-size="75%">b</tspan>, T̃<tspan baseline-shift="sub" font-size="75%">b</tspan>)</text>
+<line x1="330" y1="330" x2="690" y2="330" stroke="#1d4e89" stroke-width="1.8" marker-end="url(#ah)"/>
+<text x="510" y="324" font-size="11" text-anchor="middle" fill="#1d4e89" font-weight="normal" font-family="DejaVu Sans">m3 = confirm (e.g. 256 bit)</text>
+<text x="982" y="335" font-size="13.5" text-anchor="end" fill="#111" font-weight="normal" font-family="DejaVu Sans">Check m̃<tspan baseline-shift="sub" font-size="75%">3</tspan></text>
+<text x="982" y="356" font-size="13.5" text-anchor="end" fill="#111" font-weight="normal" font-family="DejaVu Sans"><tspan fill="#c0392b" font-weight="bold">K<tspan baseline-shift="sub" font-size="75%">b</tspan></tspan> = r<tspan baseline-shift="sub" font-size="75%">b</tspan> · T̃<tspan baseline-shift="sub" font-size="75%">a</tspan> ;   <tspan fill="#c0392b" font-weight="bold">k<tspan baseline-shift="sub" font-size="75%">b</tspan></tspan> = x(K<tspan baseline-shift="sub" font-size="75%">b</tspan>)</text>
+<text x="982" y="377" font-size="13.5" text-anchor="end" fill="#111" font-weight="normal" font-family="DejaVu Sans">Verify ( m̃<tspan baseline-shift="sub" font-size="75%">3</tspan> =? prf(k<tspan baseline-shift="sub" font-size="75%">b</tspan>, S̃<tspan baseline-shift="sub" font-size="75%">a</tspan>, T̃<tspan baseline-shift="sub" font-size="75%">a</tspan>, S<tspan baseline-shift="sub" font-size="75%">b</tspan>, T<tspan baseline-shift="sub" font-size="75%">b</tspan>) )</text>
+<text x="18" y="420" font-size="13.5" text-anchor="start" fill="#111" font-weight="normal" font-family="DejaVu Sans">Check m̃<tspan baseline-shift="sub" font-size="75%">4</tspan></text>
+<line x1="700" y1="415" x2="140" y2="415" stroke="#1d4e89" stroke-width="1.8" marker-end="url(#ah)"/>
+<text x="430" y="409" font-size="11" text-anchor="middle" fill="#1d4e89" font-weight="normal" font-family="DejaVu Sans">m4 = confirm</text>
+<text x="982" y="420" font-size="13.5" text-anchor="end" fill="#111" font-weight="bold" font-family="DejaVu Sans">m<tspan baseline-shift="sub" font-size="75%">4</tspan> ← prf(k<tspan baseline-shift="sub" font-size="75%">b</tspan>, S<tspan baseline-shift="sub" font-size="75%">b</tspan>, T<tspan baseline-shift="sub" font-size="75%">b</tspan>, S̃<tspan baseline-shift="sub" font-size="75%">a</tspan>, T̃<tspan baseline-shift="sub" font-size="75%">a</tspan>)</text>
+<text x="18" y="442" font-size="13.5" text-anchor="start" fill="#111" font-weight="normal" font-family="DejaVu Sans">Verify ( m̃<tspan baseline-shift="sub" font-size="75%">4</tspan> =? prf(k<tspan baseline-shift="sub" font-size="75%">a</tspan>, S̃<tspan baseline-shift="sub" font-size="75%">b</tspan>, T̃<tspan baseline-shift="sub" font-size="75%">b</tspan>, S<tspan baseline-shift="sub" font-size="75%">a</tspan>, T<tspan baseline-shift="sub" font-size="75%">a</tspan>) )</text>
+<rect x="230" y="461" width="540" height="26" fill="#eef9f1" stroke="#27ae60" rx="4"/>
+<text x="500" y="478" font-size="13.5" text-anchor="middle" fill="#111" font-weight="bold" font-family="DejaVu Sans">Both:  PMK = prf( k,  x(S<tspan baseline-shift="sub" font-size="75%">a</tspan> + S<tspan baseline-shift="sub" font-size="75%">b</tspan>),  x(T<tspan baseline-shift="sub" font-size="75%">a</tspan> + T<tspan baseline-shift="sub" font-size="75%">b</tspan>) )     [k = k<tspan baseline-shift="sub" font-size="75%">a</tspan> = k<tspan baseline-shift="sub" font-size="75%">b</tspan>]</text>
+<line x1="10" y1="494" x2="990" y2="494" stroke="#1d4e89" stroke-width="0.8"/>
+<text x="18" y="514" font-size="11.2" text-anchor="start" fill="#111" font-weight="normal" font-family="DejaVu Sans">UPPER = point (x, y) on E · lower = scalar mod n or bit string · x(P) = x-coordinate of P · O = point at infinity (identity)</text>
+<text x="18" y="533" font-size="11.2" text-anchor="start" fill="#111" font-weight="normal" font-family="DejaVu Sans">r · P = scalar multiplication = P + P + … + P (r times, double-and-add) · + = point addition (chord-and-tangent) · x̃ = received, unchecked</text>
+<text x="18" y="552" font-size="11.2" text-anchor="start" fill="#111" font-weight="normal" font-family="DejaVu Sans"><tspan fill="#c0392b" font-weight="bold">red</tspan> = secret (r<tspan baseline-shift="sub" font-size="75%">a</tspan>, r<tspan baseline-shift="sub" font-size="75%">b</tspan>, H, K, k – erase r after use) · <tspan fill="#1d4e89" font-weight="bold">blue</tspan> = public / sent on air · "Check" = parse + expected msg + point validation</text>
+<text x="18" y="571" font-size="11.2" text-anchor="start" fill="#111" font-weight="normal" font-family="DejaVu Sans">Same as 2025 Fig. 2 with:  g<tspan baseline-shift="super" font-size="75%">r</tspan> mod p → r·G ,  h<tspan baseline-shift="super" font-size="75%">r</tspan> mod p → r·H ,  t<tspan baseline-shift="super" font-size="75%">r</tspan> mod p → r·T ,  s<tspan baseline-shift="sub" font-size="75%">a</tspan>·s<tspan baseline-shift="sub" font-size="75%">b</tspan> mod p → S<tspan baseline-shift="sub" font-size="75%">a</tspan> + S<tspan baseline-shift="sub" font-size="75%">b</tspan> ,  Z*<tspan baseline-shift="sub" font-size="75%">q</tspan> → Z*<tspan baseline-shift="sub" font-size="75%">n</tspan></text>
+</svg></div>
+<h2>P-256 domain parameters (secp256r1) – values checked</h2>
+<pre>p  = 2^256 − 2^224 + 2^192 + 2^96 − 1  (field prime)
+   = ffffffff 00000001 00000000 00000000
+     00000000 ffffffff ffffffff ffffffff
+a  = −3  (mod p)
+b  = 5ac635d8 aa3a93e7 b3ebbd55 769886bc
+     651d06b0 cc53b0f6 3bce3c3e 27d2604b
+n  = ffffffff 00000000 ffffffff ffffffff
+     bce6faad a7179e84 f3b9cac2 fc632551
+Gx = 6b17d1f2 e12c4247 f8bce6e5 63a440f2
+     77037d81 2deb33a0 f4a13945 d898c296
+Gy = 4fe342e2 fe1a7f9b 8ee7eb4a 7c0f9e16
+     2bce3357 6b315ece cbb64068 37bf51f5
+h  = #E / n = 1  ⇒  #E = n is PRIME
+     ⇒ every point ≠ O generates all of E
+Hasse: |#E − (p+1)| ≤ 2√p  (p + 1 − n ≈ 2^126)
+scalar 32 B · point x‖y 64 B (+ prefix 04 = 65 B)
+compressed 02/03‖x = 33 B · security ≈ 128 bit
+(best attack Pollard rho ≈ √n = 2^128 steps)</pre>
+<h2>MODP ↔ EC dictionary (translate every 2025 answer)</h2>
+<table class="small"><tr><th>MODP (multiplicative, mod p)</th><th>EC (additive, points)</th></tr>
+<tr><td>g<sup>r</sup> mod p</td><td>r·G (scalar multiplication)</td></tr>
+<tr><td>a·b mod p</td><td>A + B (point addition)</td></tr>
+<tr><td>1 (identity)</td><td>O (point at infinity)</td></tr>
+<tr><td>g<sup>−m</sup> (inverse)</td><td>−m·G ; −(x, y) = (x, −y)</td></tr>
+<tr><td>(g<sup>a</sup>)<sup>b</sup> = g<sup>ab</sup></td><td>b·(a·G) = (ab)·G</td></tr>
+<tr><td>exponents mod q</td><td>scalars mod n</td></tr>
+<tr><td>safe prime p = 2q+1, subgroup order q</td><td>prime order n, cofactor h = 1</td></tr>
+<tr><td>check 1 &lt; t &lt; p, t<sup>q</sup> = 1</td><td>check on curve, ≠ O, (n·P = O)</td></tr>
+<tr><td>DLP / CDH / DDH</td><td>ECDLP / ECCDH / ECDDH</td></tr>
+<tr><td>3072-bit p for 128-bit security</td><td>256-bit curve for 128-bit security</td></tr>
+<tr><td>square-and-multiply</td><td>double-and-add</td></tr>
+<tr><td>hash2groupelement: H(w)<sup>(p−1)/q</sup> mod p</td><td>hash2curve: hunting-and-pecking, or SSWU = H2E (RFC 9380)</td></tr></table>
+<h2>Group law (chord-and-tangent)</h2>
+<div style="break-inside:avoid;width:80%;margin:0.5mm auto"><svg viewBox="0 0 420 200" xmlns="http://www.w3.org/2000/svg" style="width:100%;display:block">
+<rect width="100%" height="100%" fill="#fbfdff" stroke="#9bb5d6"/>
+<line x1="0" y1="107" x2="420" y2="107" stroke="#bbb"/><line x1="210" y1="0" x2="210" y2="200" stroke="#bbb"/>
+<path d="M362.2,24.9 L361.6,25.5 L361.0,26.0 L360.4,26.6 L359.8,27.2 L359.2,27.7 L358.6,28.3 L358.0,28.9 L357.4,29.4 L356.8,30.0 L356.2,30.5 L355.6,31.1 L355.0,31.6 L354.4,32.2 L353.8,32.8 L353.2,33.3 L352.6,33.9 L352.0,34.4 L351.4,35.0 L350.8,35.5 L350.2,36.0 L349.6,36.6 L349.0,37.1 L348.4,37.7 L347.8,38.2 L347.2,38.7 L346.6,39.3 L346.0,39.8 L345.4,40.3 L344.8,40.9 L344.2,41.4 L343.6,41.9 L343.0,42.4 L342.4,43.0 L341.8,43.5 L341.2,44.0 L340.6,44.5 L340.0,45.0 L339.4,45.5 L338.8,46.1 L338.2,46.6 L337.6,47.1 L337.0,47.6 L336.4,48.1 L335.8,48.6 L335.2,49.1 L334.6,49.6 L334.0,50.1 L333.4,50.6 L332.8,51.1 L332.2,51.6 L331.6,52.1 L331.0,52.5 L330.4,53.0 L329.8,53.5 L329.2,54.0 L328.6,54.5 L328.0,55.0 L327.4,55.4 L326.8,55.9 L326.2,56.4 L325.6,56.8 L325.0,57.3 L324.4,57.8 L323.8,58.2 L323.2,58.7 L322.6,59.1 L322.0,59.6 L321.4,60.1 L320.8,60.5 L320.2,60.9 L319.6,61.4 L319.0,61.8 L318.4,62.3 L317.8,62.7 L317.2,63.1 L316.6,63.6 L316.0,64.0 L315.4,64.4 L314.8,64.8 L314.2,65.3 L313.6,65.7 L313.0,66.1 L312.4,66.5 L311.8,66.9 L311.2,67.3 L310.6,67.7 L310.0,68.1 L309.4,68.5 L308.8,68.9 L308.2,69.3 L307.6,69.6 L307.0,70.0 L306.4,70.4 L305.8,70.8 L305.2,71.1 L304.6,71.5 L304.0,71.9 L303.4,72.2 L302.8,72.6 L302.2,72.9 L301.6,73.3 L301.0,73.6 L300.4,73.9 L299.8,74.3 L299.2,74.6 L298.6,74.9 L298.0,75.2 L297.4,75.5 L296.8,75.8 L296.2,76.1 L295.6,76.4 L295.0,76.7 L294.4,77.0 L293.8,77.3 L293.2,77.6 L292.6,77.8 L292.0,78.1 L291.4,78.3 L290.8,78.6 L290.2,78.8 L289.6,79.1 L289.0,79.3 L288.4,79.5 L287.8,79.7 L287.2,80.0 L286.6,80.2 L286.0,80.4 L285.4,80.6 L284.8,80.7 L284.2,80.9 L283.6,81.1 L283.0,81.3 L282.4,81.4 L281.8,81.6 L281.2,81.7 L280.6,81.8 L280.0,82.0 L279.4,82.1 L278.8,82.2 L278.2,82.3 L277.6,82.4 L277.0,82.5 L276.4,82.6 L275.8,82.7 L275.2,82.7 L274.6,82.8 L274.0,82.8 L273.4,82.9 L272.8,82.9 L272.2,83.0 L271.6,83.0 L271.0,83.0 L270.4,83.0 L269.8,83.0 L269.2,83.0 L268.6,83.0 L268.0,83.0 L267.4,82.9 L266.8,82.9 L266.2,82.9 L265.6,82.8 L265.0,82.8 L264.4,82.7 L263.8,82.6 L263.2,82.6 L262.6,82.5 L262.0,82.4 L261.4,82.3 L260.8,82.2 L260.2,82.1 L259.6,82.0 L259.0,81.9 L258.4,81.8 L257.8,81.6 L257.2,81.5 L256.6,81.4 L256.0,81.2 L255.4,81.1 L254.8,81.0 L254.2,80.8 L253.6,80.7 L253.0,80.5 L252.4,80.3 L251.8,80.2 L251.2,80.0 L250.6,79.8 L250.0,79.7 L249.4,79.5 L248.8,79.3 L248.2,79.1 L247.6,78.9 L247.0,78.8 L246.4,78.6 L245.8,78.4 L245.2,78.2 L244.6,78.0 L244.0,77.8 L243.4,77.6 L242.8,77.4 L242.2,77.2 L241.6,77.0 L241.0,76.7 L240.4,76.5 L239.8,76.3 L239.2,76.1 L238.6,75.9 L238.0,75.7 L237.4,75.5 L236.8,75.2 L236.2,75.0 L235.6,74.8 L235.0,74.6 L234.4,74.4 L233.8,74.1 L233.2,73.9 L232.6,73.7 L232.0,73.5 L231.4,73.3 L230.8,73.0 L230.2,72.8 L229.6,72.6 L229.0,72.4 L228.4,72.1 L227.8,71.9 L227.2,71.7 L226.6,71.5 L226.0,71.2 L225.4,71.0 L224.8,70.8 L224.2,70.6 L223.6,70.3 L223.0,70.1 L222.4,69.9 L221.8,69.7 L221.2,69.5 L220.6,69.2 L220.0,69.0 L219.4,68.8 L218.8,68.6 L218.2,68.3 L217.6,68.1 L217.0,67.9 L216.4,67.7 L215.8,67.5 L215.2,67.3 L214.6,67.0 L214.0,66.8 L213.4,66.6 L212.8,66.4 L212.2,66.2 L211.6,66.0 L211.0,65.8 L210.4,65.6 L209.8,65.4 L209.2,65.1 L208.6,64.9 L208.0,64.7 L207.4,64.5 L206.8,64.3 L206.2,64.1 L205.6,63.9 L205.0,63.7 L204.4,63.5 L203.8,63.3 L203.2,63.1 L202.6,62.9 L202.0,62.8 L201.4,62.6 L200.8,62.4 L200.2,62.2 L199.6,62.0 L199.0,61.8 L198.4,61.6 L197.8,61.4 L197.2,61.3 L196.6,61.1 L196.0,60.9 L195.4,60.7 L194.8,60.6 L194.2,60.4 L193.6,60.2 L193.0,60.0 L192.4,59.9 L191.8,59.7 L191.2,59.5 L190.6,59.4 L190.0,59.2 L189.4,59.1 L188.8,58.9 L188.2,58.7 L187.6,58.6 L187.0,58.4 L186.4,58.3 L185.8,58.1 L185.2,58.0 L184.6,57.8 L184.0,57.7 L183.4,57.6 L182.8,57.4 L182.2,57.3 L181.6,57.1 L181.0,57.0 L180.4,56.9 L179.8,56.8 L179.2,56.6 L178.6,56.5 L178.0,56.4 L177.4,56.3 L176.8,56.1 L176.2,56.0 L175.6,55.9 L175.0,55.8 L174.4,55.7 L173.8,55.6 L173.2,55.5 L172.6,55.4 L172.0,55.3 L171.4,55.2 L170.8,55.1 L170.2,55.0 L169.6,54.9 L169.0,54.8 L168.4,54.7 L167.8,54.6 L167.2,54.5 L166.6,54.5 L166.0,54.4 L165.4,54.3 L164.8,54.2 L164.2,54.2 L163.6,54.1 L163.0,54.0 L162.4,54.0 L161.8,53.9 L161.2,53.9 L160.6,53.8 L160.0,53.8 L159.4,53.7 L158.8,53.7 L158.2,53.6 L157.6,53.6 L157.0,53.5 L156.4,53.5 L155.8,53.5 L155.2,53.5 L154.6,53.4 L154.0,53.4 L153.4,53.4 L152.8,53.4 L152.2,53.4 L151.6,53.3 L151.0,53.3 L150.4,53.3 L149.8,53.3 L149.2,53.3 L148.6,53.3 L148.0,53.4 L147.4,53.4 L146.8,53.4 L146.2,53.4 L145.6,53.4 L145.0,53.5 L144.4,53.5 L143.8,53.5 L143.2,53.6 L142.6,53.6 L142.0,53.6 L141.4,53.7 L140.8,53.7 L140.2,53.8 L139.6,53.9 L139.0,53.9 L138.4,54.0 L137.8,54.1 L137.2,54.1 L136.6,54.2 L136.0,54.3 L135.4,54.4 L134.8,54.5 L134.2,54.6 L133.6,54.7 L133.0,54.8 L132.4,54.9 L131.8,55.0 L131.2,55.1 L130.6,55.2 L130.0,55.4 L129.4,55.5 L128.8,55.6 L128.2,55.8 L127.6,55.9 L127.0,56.1 L126.4,56.2 L125.8,56.4 L125.2,56.6 L124.6,56.7 L124.0,56.9 L123.4,57.1 L122.8,57.3 L122.2,57.5 L121.6,57.7 L121.0,57.9 L120.4,58.1 L119.8,58.3 L119.2,58.6 L118.6,58.8 L118.0,59.0 L117.4,59.3 L116.8,59.5 L116.2,59.8 L115.6,60.1 L115.0,60.3 L114.4,60.6 L113.8,60.9 L113.2,61.2 L112.6,61.5 L112.0,61.8 L111.4,62.2 L110.8,62.5 L110.2,62.8 L109.6,63.2 L109.0,63.6 L108.4,63.9 L107.8,64.3 L107.2,64.7 L106.6,65.1 L106.0,65.5 L105.4,65.9 L104.8,66.4 L104.2,66.8 L103.6,67.3 L103.0,67.7 L102.4,68.2 L101.8,68.7 L101.2,69.2 L100.6,69.8 L100.0,70.3 L99.4,70.9 L98.8,71.5 L98.2,72.1 L97.6,72.7 L97.0,73.3 L96.4,74.0 L95.8,74.7 L95.2,75.4 L94.6,76.2 L94.0,76.9 L93.4,77.7 L92.8,78.6 L92.2,79.4 L91.6,80.4 L91.0,81.3 L90.4,82.3 L89.8,83.4 L89.2,84.6 L88.6,85.8 L88.0,87.1 L87.4,88.5 L86.8,90.1 L86.2,91.8 L85.6,93.8 L85.0,96.2 L84.4,99.3 L83.8,106.9 L83.8,107.1 L84.4,114.7 L85.0,117.8 L85.6,120.2 L86.2,122.2 L86.8,123.9 L87.4,125.5 L88.0,126.9 L88.6,128.2 L89.2,129.4 L89.8,130.6 L90.4,131.7 L91.0,132.7 L91.6,133.6 L92.2,134.6 L92.8,135.4 L93.4,136.3 L94.0,137.1 L94.6,137.8 L95.2,138.6 L95.8,139.3 L96.4,140.0 L97.0,140.7 L97.6,141.3 L98.2,141.9 L98.8,142.5 L99.4,143.1 L100.0,143.7 L100.6,144.2 L101.2,144.8 L101.8,145.3 L102.4,145.8 L103.0,146.3 L103.6,146.7 L104.2,147.2 L104.8,147.6 L105.4,148.1 L106.0,148.5 L106.6,148.9 L107.2,149.3 L107.8,149.7 L108.4,150.1 L109.0,150.4 L109.6,150.8 L110.2,151.2 L110.8,151.5 L111.4,151.8 L112.0,152.2 L112.6,152.5 L113.2,152.8 L113.8,153.1 L114.4,153.4 L115.0,153.7 L115.6,153.9 L116.2,154.2 L116.8,154.5 L117.4,154.7 L118.0,155.0 L118.6,155.2 L119.2,155.4 L119.8,155.7 L120.4,155.9 L121.0,156.1 L121.6,156.3 L122.2,156.5 L122.8,156.7 L123.4,156.9 L124.0,157.1 L124.6,157.3 L125.2,157.4 L125.8,157.6 L126.4,157.8 L127.0,157.9 L127.6,158.1 L128.2,158.2 L128.8,158.4 L129.4,158.5 L130.0,158.6 L130.6,158.8 L131.2,158.9 L131.8,159.0 L132.4,159.1 L133.0,159.2 L133.6,159.3 L134.2,159.4 L134.8,159.5 L135.4,159.6 L136.0,159.7 L136.6,159.8 L137.2,159.9 L137.8,159.9 L138.4,160.0 L139.0,160.1 L139.6,160.1 L140.2,160.2 L140.8,160.3 L141.4,160.3 L142.0,160.4 L142.6,160.4 L143.2,160.4 L143.8,160.5 L144.4,160.5 L145.0,160.5 L145.6,160.6 L146.2,160.6 L146.8,160.6 L147.4,160.6 L148.0,160.6 L148.6,160.7 L149.2,160.7 L149.8,160.7 L150.4,160.7 L151.0,160.7 L151.6,160.7 L152.2,160.6 L152.8,160.6 L153.4,160.6 L154.0,160.6 L154.6,160.6 L155.2,160.5 L155.8,160.5 L156.4,160.5 L157.0,160.5 L157.6,160.4 L158.2,160.4 L158.8,160.3 L159.4,160.3 L160.0,160.2 L160.6,160.2 L161.2,160.1 L161.8,160.1 L162.4,160.0 L163.0,160.0 L163.6,159.9 L164.2,159.8 L164.8,159.8 L165.4,159.7 L166.0,159.6 L166.6,159.5 L167.2,159.5 L167.8,159.4 L168.4,159.3 L169.0,159.2 L169.6,159.1 L170.2,159.0 L170.8,158.9 L171.4,158.8 L172.0,158.7 L172.6,158.6 L173.2,158.5 L173.8,158.4 L174.4,158.3 L175.0,158.2 L175.6,158.1 L176.2,158.0 L176.8,157.9 L177.4,157.7 L178.0,157.6 L178.6,157.5 L179.2,157.4 L179.8,157.2 L180.4,157.1 L181.0,157.0 L181.6,156.9 L182.2,156.7 L182.8,156.6 L183.4,156.4 L184.0,156.3 L184.6,156.2 L185.2,156.0 L185.8,155.9 L186.4,155.7 L187.0,155.6 L187.6,155.4 L188.2,155.3 L188.8,155.1 L189.4,154.9 L190.0,154.8 L190.6,154.6 L191.2,154.5 L191.8,154.3 L192.4,154.1 L193.0,154.0 L193.6,153.8 L194.2,153.6 L194.8,153.4 L195.4,153.3 L196.0,153.1 L196.6,152.9 L197.2,152.7 L197.8,152.6 L198.4,152.4 L199.0,152.2 L199.6,152.0 L200.2,151.8 L200.8,151.6 L201.4,151.4 L202.0,151.2 L202.6,151.1 L203.2,150.9 L203.8,150.7 L204.4,150.5 L205.0,150.3 L205.6,150.1 L206.2,149.9 L206.8,149.7 L207.4,149.5 L208.0,149.3 L208.6,149.1 L209.2,148.9 L209.8,148.6 L210.4,148.4 L211.0,148.2 L211.6,148.0 L212.2,147.8 L212.8,147.6 L213.4,147.4 L214.0,147.2 L214.6,147.0 L215.2,146.7 L215.8,146.5 L216.4,146.3 L217.0,146.1 L217.6,145.9 L218.2,145.7 L218.8,145.4 L219.4,145.2 L220.0,145.0 L220.6,144.8 L221.2,144.5 L221.8,144.3 L222.4,144.1 L223.0,143.9 L223.6,143.7 L224.2,143.4 L224.8,143.2 L225.4,143.0 L226.0,142.8 L226.6,142.5 L227.2,142.3 L227.8,142.1 L228.4,141.9 L229.0,141.6 L229.6,141.4 L230.2,141.2 L230.8,141.0 L231.4,140.7 L232.0,140.5 L232.6,140.3 L233.2,140.1 L233.8,139.9 L234.4,139.6 L235.0,139.4 L235.6,139.2 L236.2,139.0 L236.8,138.8 L237.4,138.5 L238.0,138.3 L238.6,138.1 L239.2,137.9 L239.8,137.7 L240.4,137.5 L241.0,137.3 L241.6,137.0 L242.2,136.8 L242.8,136.6 L243.4,136.4 L244.0,136.2 L244.6,136.0 L245.2,135.8 L245.8,135.6 L246.4,135.4 L247.0,135.2 L247.6,135.1 L248.2,134.9 L248.8,134.7 L249.4,134.5 L250.0,134.3 L250.6,134.2 L251.2,134.0 L251.8,133.8 L252.4,133.7 L253.0,133.5 L253.6,133.3 L254.2,133.2 L254.8,133.0 L255.4,132.9 L256.0,132.8 L256.6,132.6 L257.2,132.5 L257.8,132.4 L258.4,132.2 L259.0,132.1 L259.6,132.0 L260.2,131.9 L260.8,131.8 L261.4,131.7 L262.0,131.6 L262.6,131.5 L263.2,131.4 L263.8,131.4 L264.4,131.3 L265.0,131.2 L265.6,131.2 L266.2,131.1 L266.8,131.1 L267.4,131.1 L268.0,131.0 L268.6,131.0 L269.2,131.0 L269.8,131.0 L270.4,131.0 L271.0,131.0 L271.6,131.0 L272.2,131.0 L272.8,131.1 L273.4,131.1 L274.0,131.2 L274.6,131.2 L275.2,131.3 L275.8,131.3 L276.4,131.4 L277.0,131.5 L277.6,131.6 L278.2,131.7 L278.8,131.8 L279.4,131.9 L280.0,132.0 L280.6,132.2 L281.2,132.3 L281.8,132.4 L282.4,132.6 L283.0,132.7 L283.6,132.9 L284.2,133.1 L284.8,133.3 L285.4,133.4 L286.0,133.6 L286.6,133.8 L287.2,134.0 L287.8,134.3 L288.4,134.5 L289.0,134.7 L289.6,134.9 L290.2,135.2 L290.8,135.4 L291.4,135.7 L292.0,135.9 L292.6,136.2 L293.2,136.4 L293.8,136.7 L294.4,137.0 L295.0,137.3 L295.6,137.6 L296.2,137.9 L296.8,138.2 L297.4,138.5 L298.0,138.8 L298.6,139.1 L299.2,139.4 L299.8,139.7 L300.4,140.1 L301.0,140.4 L301.6,140.7 L302.2,141.1 L302.8,141.4 L303.4,141.8 L304.0,142.1 L304.6,142.5 L305.2,142.9 L305.8,143.2 L306.4,143.6 L307.0,144.0 L307.6,144.4 L308.2,144.7 L308.8,145.1 L309.4,145.5 L310.0,145.9 L310.6,146.3 L311.2,146.7 L311.8,147.1 L312.4,147.5 L313.0,147.9 L313.6,148.3 L314.2,148.7 L314.8,149.2 L315.4,149.6 L316.0,150.0 L316.6,150.4 L317.2,150.9 L317.8,151.3 L318.4,151.7 L319.0,152.2 L319.6,152.6 L320.2,153.1 L320.8,153.5 L321.4,153.9 L322.0,154.4 L322.6,154.9 L323.2,155.3 L323.8,155.8 L324.4,156.2 L325.0,156.7 L325.6,157.2 L326.2,157.6 L326.8,158.1 L327.4,158.6 L328.0,159.0 L328.6,159.5 L329.2,160.0 L329.8,160.5 L330.4,161.0 L331.0,161.5 L331.6,161.9 L332.2,162.4 L332.8,162.9 L333.4,163.4 L334.0,163.9 L334.6,164.4 L335.2,164.9 L335.8,165.4 L336.4,165.9 L337.0,166.4 L337.6,166.9 L338.2,167.4 L338.8,167.9 L339.4,168.5 L340.0,169.0 L340.6,169.5 L341.2,170.0 L341.8,170.5 L342.4,171.0 L343.0,171.6 L343.6,172.1 L344.2,172.6 L344.8,173.1 L345.4,173.7 L346.0,174.2 L346.6,174.7 L347.2,175.3 L347.8,175.8 L348.4,176.3 L349.0,176.9 L349.6,177.4 L350.2,178.0 L350.8,178.5 L351.4,179.0 L352.0,179.6 L352.6,180.1 L353.2,180.7 L353.8,181.2 L354.4,181.8 L355.0,182.4 L355.6,182.9 L356.2,183.5 L356.8,184.0 L357.4,184.6 L358.0,185.1 L358.6,185.7 L359.2,186.3 L359.8,186.8 L360.4,187.4 L361.0,188.0 L361.6,188.5 L362.2,189.1" fill="none" stroke="#1d4e89" stroke-width="2.2"/>
+<line x1="78.0" y1="51.903229900993566" x2="293.57881808547006" y2="84.50972976185894" stroke="#c0392b" stroke-width="1.4"/>
+<line x1="278.57881808547006" y1="82.24096559357655" x2="278.57881808547006" y2="131.75903440642344" stroke="#c0392b" stroke-dasharray="4 3" stroke-width="1.3"/>
+<circle cx="120.0" cy="58.255769572184235" r="4.5" fill="#111"/>
+<text x="104.0" y="50.255769572184235" font-size="14" text-anchor="start" fill="#111" font-weight="bold" font-family="DejaVu Sans">P</text>
+<circle cx="240.0" cy="76.4058829184433" r="4.5" fill="#111"/>
+<text x="236.0" y="66.4058829184433" font-size="14" text-anchor="start" fill="#111" font-weight="bold" font-family="DejaVu Sans">Q</text>
+<circle cx="278.57881808547006" cy="82.24096559357655" r="4.5" fill="#111"/>
+<text x="286.57881808547006" y="78.24096559357655" font-size="14" text-anchor="start" fill="#111" font-weight="bold" font-family="DejaVu Sans">−R</text>
+<circle cx="278.57881808547006" cy="131.75903440642344" r="4.5" fill="#111"/>
+<text x="286.57881808547006" y="145.75903440642344" font-size="14" text-anchor="start" fill="#111" font-weight="bold" font-family="DejaVu Sans">R = P + Q</text>
+<text x="8" y="16" font-size="11.5" text-anchor="start" fill="#555" font-weight="normal" font-family="DejaVu Sans">y² = x³ − 3x + 3 over ℝ (picture; P-256 is over F<tspan baseline-shift="sub" font-size="75%">p</tspan>)</text>
+</svg></div>
+<pre>Line through P, Q hits E in a 3rd point −R; mirror in x-axis ⇒ R = P+Q
+P = (x1, y1), Q = (x2, y2), all arithmetic mod p
+P ≠ ±Q :  λ = (y2 − y1) / (x2 − x1)
+P = Q  :  λ = (3·x1² + a) / (2·y1)        (a = −3 for P-256)
+x3 = λ² − x1 − x2 ;   y3 = λ·(x1 − x3) − y1
+−P = (x1, −y1) ;  P + (−P) = O ;  P + O = P
+division = × inverse: u⁻¹ = u^(p−2) mod p (Fermat)
+Rules: A+B = B+A · (A+B)+C = A+(B+C)
+   a·(b·P) = (ab)·P = b·(a·P) · (a+b)·P = a·P + b·P
+   n·P = O ⇒ scalars live mod n</pre>
+<h3>Double-and-add (scalar multiplication)</h3>
+<p>13·G, 13 = 1101₂: G →dbl 2G →+G 3G →dbl 6G →dbl 12G →+G 13G = 3 doublings + 2 additions. 256-bit scalar ≈ 256 doublings + ≈128 additions. Constant-time (Montgomery ladder) against timing side channels. Easy direction: r → r·G. Hard direction: r·G → r (ECDLP).</p>
+<h2>Correctness of the EC variant (= 2025 Q14 in EC)</h2>
+<pre>(1) honest run:  S̃a = Sa,  T̃a = Ta,  S̃b = Sb,  T̃b = Tb
+(2) Ka = ra·T̃b = ra·Tb = ra·(rb·H) = (ra·rb)·H
+(3) Kb = rb·T̃a = rb·Ta = rb·(ra·H) = (rb·ra)·H = (ra·rb)·H
+(2),(3) ⇒ Ka = Kb ⇒ ka = x(Ka) = x(Kb) = kb = k
+m3: B computes prf(kb, S̃a, T̃a, Sb, Tb)
+          = prf(k, Sa, Ta, Sb, Tb) = m3 ✓
+m4: A computes prf(ka, S̃b, T̃b, Sa, Ta)
+          = prf(k, Sb, Tb, Sa, Ta) = m4 ✓
+PMK: Sa + Sb = Sb + Sa (commutative) ⇒ both get
+     PMK = prf(k, x(Sa + Sb), x(Ta + Tb))
+  Sa+Sb = (ra+rb)·G, Ta+Tb = (ra+rb)·H : binds both commits</pre>
+<h2>Toy curve – calculator practice (own example, NOT P-256)</h2>
+<p><b>E: y² = x³ + 2x + 2 (mod 17)</b>, G = (5, 1), #E = 19 (prime ⇒ cofactor 1, like P-256).</p>
+<table class="small"><tr><th>k</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td></tr>
+<tr><th>k·G</th><td>5,1</td><td>6,3</td><td>10,6</td><td>3,1</td><td>9,16</td><td>16,13</td><td>0,6</td><td>13,7</td><td>7,6</td><td>7,11</td></tr>
+<tr><th>k</th><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td><td>17</td><td>18</td><td>19</td><td></td></tr>
+<tr><th>k·G</th><td>13,10</td><td>0,11</td><td>16,4</td><td>9,1</td><td>3,16</td><td>10,11</td><td>6,14</td><td>5,16</td><td>O</td><td></td></tr></table>
+<pre>2G: λ = (3·5² + 2)/(2·1) = 77/2 ≡ 9·2⁻¹ = 9·9 = 81 ≡ 13
+    x3 = 13² − 5 − 5 = 159 ≡ 6
+    y3 = 13·(5 − 6) − 1 = −14 ≡ 3        ⇒ 2G = (6, 3)
+3G = 2G + G: λ = (1 − 3)/(5 − 6) = 2
+    x3 = 2² − 6 − 5 = −7 ≡ 10
+    y3 = 2·(6 − 10) − 3 = −11 ≡ 6         ⇒ 3G = (10, 6)
+on curve? (6,3): 3² = 9 ; 6³+2·6+2 = 230 ≡ 9 ✓
+k·G and (19−k)·G: same x, y ↔ −y (negatives)
+Run: H = 7G = (0,6), ra = 3, rb = 5
+  [toy only – really nobody knows log_G(H)]
+ Sa = 3G = (10,6)     Ta = 3H = 21G = 2G = (6,3)
+ Sb = 5G = (9,16)     Tb = 5H = 35G = 16G = (10,11)
+ Ka = 3·Tb = 48G = 10G = (7,11)
+ Kb = 5·Ta = 10G = (7,11)   ⇒ k = x = 7 ✓
+ check: ra·rb·7 = 105 ≡ 10 (mod 19) ⇒ 10G ✓
+ Sa+Sb = 8G = (13,7) ;  Ta+Tb = 18G = (5,16)
+ PMK = prf(7, 13, 5)</pre>
+</div></section>
+
+
+<!-- ======================= PAGE 15 ======================= -->
+<section class="page"><div class="head"><h1>ECC variant: likely questions with model answers (EC versions of 2025 Q12–Q17 + more)</h1><span class="pn">15 / 20 · official 2025 logic in EC + own analysis</span></div><div class="cols">
+<div class="ans"><b>E1 (≈Q12) Three advantages of an ECC group vs MODP?</b> Official 2025: for similar security ECC gives <b>1) smaller key size 2) faster computation 3) shorter messages</b>. Numbers: 128-bit security = 256-bit curve vs 3072-bit p; m1 = 2 points = 130 B (66 B compressed) vs 2 × 384 = 768 B in MODP-3072; 256-bit scalar mult much cheaper than 3072-bit exponentiation ⇒ less memory/energy on small devices (lab ESP32), fits in one frame.</div>
+<table class="small"><tr><th>Security (bit)</th><td>80</td><td>112</td><td>128</td><td>192</td><td>256</td></tr><tr><th>ECC key (bit)</th><td>160</td><td>224</td><td>256</td><td>384</td><td>521</td></tr><tr><th>MODP / RSA (bit)</th><td>1024</td><td>2048</td><td>3072</td><td>7680</td><td>15360</td></tr></table>
+<div class="ans"><b>E2 (≈Q13) What replaces the safe prime in EC? How are good curve parameters made?</b> Want <b>prime group order n</b> (cofactor small; P-256: h = 1) ⇒ no small subgroups except {O} ⇒ Pohlig–Hellman (splitting DLP over factors of the order) useless – same goal as the safe prime's large prime factor q. <i class="small">Sketch (my analysis):</i> (1) choose field prime p (2) choose a, b (NIST: b from SHA-1 of a seed = "verifiably random"; a = −3 for speed) (3) count points #E (Schoof/SEA) (4) accept if #E = h·n with n prime and h tiny, else back to (2) (5) reject weak curves: n = p (anomalous) or small embedding degree (MOV) (6) G = any point ≠ O of order n. P-256 is a <b>fixed standard</b> – implementations don't generate, they <b>validate</b> received points.</div>
+<div class="ans"><b>E3 (≈Q14) Show correctness.</b> Write the proof on p. 14: honest values (1) ⇒ Ka = ra·rb·H = Kb ⇒ same k, both confirms verify, same PMK (point addition commutative).</div>
+<div class="ans"><b>E4 (≈Q15) Why can't Malice modify m1 or m2 undetected?</b> Official logic: modifications of m1 or m2 will fail to verify in the checking of m3 or m4 – changed S or T gives a different K on one side and/or a different transcript inside prf; a matching confirm needs k (needs password-element H and an r). <i>(Caveat: see E9.)</i></div>
+<div class="ans"><b>E5 (≈Q16) Lab EC-SAE s = r + m mod n vs here S = r·G?</b> <b>Perfect (unconditional) vs computational</b> commitment hiding. r + m with uniform secret m is a one-time pad over Z<sub>n</sub> – no information about r even for unlimited computing power. r·G determines r uniquely (perfectly binding) but hides it only as long as <b>ECDLP</b> is hard.</div>
+<div class="ans"><b>E6 (≈Q17) Show a recorded run gives no offline dictionary attack.</b> Malice knows Sa, Ta, Sb, Tb, m3, m4. Lucky guess w′ ⇒ she computes the right H′ = hash2curve(w′, A, B). To CHECK it: Ta = ra·H′? needs ra – from Sa = ra·G that is <b>ECDLP</b> (or guess a 256-bit random: infeasible). Testing via m3/m4 needs k = x(ra·rb·H′) – again ra or rb (ECDLP) or ECCDH. Formally: decide whether (G, Sa, H′, Ta) is an <b>ECDDH</b> tuple. Many recordings don't help: fresh independent ra, rb per run. ⇒ Malice is stumped. Active Malice: one password guess per run with a victim ⇒ limit retries/time.</div>
+<div class="ans"><b>E7 Why must Check m̃ validate points (on curve, ≠ O)?</b> <b>Invalid-curve attack</b>: the addition formulas never use b ⇒ a point on a weak curve y² = x³ − 3x + b′ with small order ℓ is processed; Kb = rb·T̃ lands in a group of size ℓ ⇒ confirm outcome reveals rb mod ℓ; several ℓ + Chinese remainder ⇒ rb ⇒ then Tb = rb·H lets her test guesses offline (rb·H′ =? Tb). <b>Identity</b>: T̃a = O ⇒ Kb = O ⇒ k known to attacker. Check list: coordinates in [0, p−1], y² ≡ x³ − 3x + b, P ≠ O, (n·P = O automatic when h = 1), not equal to my own commit (reflection). Your lab group: no on-curve check (documented limitation).</div>
+<div class="ans"><b>E8 Forward secrecy? What if r is not erased?</b> Password leaks later ⇒ H known; old K = ra·rb·H from Ta = ra·H, Tb = rb·H is ECCDH with base H ⇒ still hard ⇒ old PMKs safe <b>if r erased</b>. If ra leaks: that session's K = ra·T̃b broken <b>and</b> offline password test: Ta =? ra·hash2curve(w′, A, B) for every w′ in dictionary ⇒ erase r after computing K.</div>
+<div class="own"><b>E9 ‡ Active impersonation (my analysis – NOT in the official solution; holds equally for the 2025 MODP variant).</b> B's key uses only the received T̃a: Kb = rb·T̃a. Malice, without the password, picks y and sends m1 = (any S, T̃a = y·G). Then Kb = rb·(y·G) = y·(rb·G) = <b>y·Sb</b> – computable from public Sb in m2 ⇒ she makes a valid m3, B accepts and B's PMK is known to her. Mirror: T̃b = y·G ⇒ Ka = y·Sa. Both directions ⇒ undetected MitM. MODP: ta = g<sup>y</sup> ⇒ kb = sb<sup>y</sup>. Checked numerically (toy curve, y = 4: Kb = (5,1) = 4·Sb). <b>Root cause</b>: S = r·G with public G hands out r·G, a second base with known relation; B can't check that T̃a is a multiple of H. <b>Fix</b>: SPEKE-style – send only T = r·H (base H only), k = r·T̃ ⇒ attacker must guess H ⇒ one guess per run; or the lab's masked commit (s = r+m, T = −m·G with secret G). <b>Exam tactic</b>: write the official answer first, then add this as a remark if asked about active attacks/authentication.</div>
+<div class="ans"><b>E10 Why k = x(K)?</b> prf needs a bit string; x determines K up to sign (±K share x) ⇒ 256-bit shared secret (standard ECDH output; SAE: k = F(K) = x).<br><b>E11 Why A, B inside hash2curve?</b> Per-pair password element ⇒ no precomputation across pairs, key bound to identities, transcript of one pair useless for another. Hunting-and-pecking: x = H(w, A, B, counter) until x³ − 3x + b is a square mod p ⇒ number of loops depends on password ⇒ timing/cache leak (Dragonblood) ⇒ H2E (SSWU, constant time).<br><b>E12 Cost per role:</b> 3 scalar multiplications (S, T, K) + 2 point validations + 2 prf calls (MODP: 3 exponentiations of 3072 bit).<br><b>E13 r constant / reused:</b> S, T constant ⇒ runs linkable (privacy); one leak breaks every session + offline test (E8). Both sides constant ⇒ same PMK every run ⇒ replayed m3/m4 accepted ⇒ no freshness.<br><b>E14 H public</b> (no w): key independent of password ⇒ plain unauthenticated ECDH ⇒ MitM.<br><b>E15 Cofactor ≠ 1</b> (Curve25519 h = 8): low-order points ⇒ multiply by cofactor or reject (Signal PQXDH replay bug); P-256 h = 1 ⇒ only O to reject.</div>
+<h2>E16 FSMs for the variant (event / response)</h2>
+<pre>A: Idle ─start / send m1 (k=0)──▶ W_m2
+   W_m2: m2 valid / Ka, ka; send m3 ──▶ W_m4
+         m2 invalid (off-curve, O, unexpected) / drop  (stay)
+         timeout[k≤3] / resend m1, k++ · timeout[k&gt;3] / ──▶ Fail
+   W_m4: m4 ok / PMK ──▶ Success · m4 fail / error ──▶ Fail
+         not m4 / drop · timeout[k≤3] / resend m3 · [k&gt;3] ──▶ Fail
+B: Idle: m1 valid / rb, Sb, Tb; send m2 ──▶ W_m3 · m1 invalid / drop
+   W_m3: m3 ok / send m4, PMK ──▶ Success · m3 fail / error ──▶ Fail
+         timeout[k≤3] / resend m2 · [k&gt;3] ──▶ Fail
+   Success: m3 again / resend m4  (handles lost m4 – cf. 2025 Q10)</pre>
+<h2>Part III method (any new variant)</h2>
+<ol class="small"><li>Circle every difference from lab version (public/secret, masked?, order inside prf, MODP vs EC).</li><li>Correctness: substitute honest values, simplify both sides to same expression.</li><li>Modification: which value feeds key/transcript ⇒ which verify fails.</li><li>Passive offline: transcript → with guess compute what? → test needs which unknown → name problem (ECDLP/ECCDH/ECDDH).</li><li>Active: one guess per run? key computable from public values (E9)? identity/invalid point? reflection?</li><li>FS: r erased ⇒ later password leak doesn't give k.</li><li>Compare with lab: commitment type, symmetric/asymmetric confirms, erasure.</li></ol>
+<h2>PAKE variant answer bank</h2>
+<table class="small"><tr><td><b>SPEKE</b>: g = H(w)² mod p, send g<sup>r</sup></td><td>correct (g<sup>rb</sup>)<sup>ra</sup> = (g<sup>ra</sup>)<sup>rb</sup>; squaring forces order-q subgroup, else Legendre symbol leaks 1 bit/run ⇒ partition attack</td></tr>
+<tr><td><b>EKE</b>: E<sub>w</sub>(g<sup>r</sup>)</td><td>trial decryption with w′ must give valid-looking element for every w′, else partition attack</td></tr>
+<tr><td><b>Augmented</b>: server stores v = g<sup>H(w)</sup></td><td>server theft ⇒ offline dictionary on v; can impersonate server, not client</td></tr>
+<tr><td><b>SAE without mask</b> (s = r)</td><td>commit reveals r ⇒ guess g′ ⇒ compute k′ ⇒ test vs confirm ⇒ offline attack</td></tr>
+<tr><td><b>one confirm removed</b></td><td>that side gets no key confirmation / no proof peer knows pw</td></tr>
+<tr><td><b>symmetric confirms</b></td><td>reflection: replay A's confirm back to A</td></tr>
+<tr><td><b>Old 2019 EC variant</b> (P = f(PWD))</td><td>Q29 same K (algebra) · Q30 ECDLP easy ⇒ m from E = −m·P′ ⇒ r = s − m ⇒ test offline ⇒ K disclosed · Q31 masks constant = VAL ⇒ r = s − VAL public ⇒ dictionary attack, no FS</td></tr></table>
+<h2>Lab S9 SAE FSMs (your report Fig. 37–38) – if Part II is SAE</h2>
+<pre class="small">A (initiator) – your Fig. 37 (classify style, HANDLE transient states)
+0 Idle  ─START / make commit; send c1──▶ 1 Wait_c2
+1 Wait_c2: TIMEOUT[retries&lt;N] / resend c1 ; TIMEOUT[=N] → 6 Error
+           RECEIVED_FRAME / classify(c2) → 2 HANDLE
+2 HANDLE:  RX_DUP, RX_BADVAL, RX_INVALID / drop → 1
+           RX_OK[commit valid] / compute ka, va; send c3 → 3 Wait_c4
+3 Wait_c4: RECEIVED_FRAME / classify(c4) → 4 HANDLE ; RX_DUP / resend c3
+           TIMEOUT[&lt;N] / resend c3 ; [=N] → Error
+4 HANDLE:  RX_OK[va = ṽb] / accept ka → 5 Done ; RX_OK[va ≠ ṽb] → 6 Error
+B (responder) – Fig. 38
+0 Idle: RECEIVED_FRAME / classify(c1) → 1 HANDLE: RX_BADVAL,RX_INVALID / drop
+        RX_OK[commit valid] / make commit; send c2 → 2 Wait_c3
+2 Wait_c3: RX_DUP / resend c2 ; RX_INVALID / drop ; TIMEOUT[&lt;N] restart; [=N] / wipe → Idle
+        RECEIVED_FRAME / classify(c3) → 3 HANDLE (computes kb, vb first)
+3 HANDLE: RX_OK[ṽa = vb] / send c4 → 4 Done ; RX_OK[ṽa ≠ vb] → 5 Error
+4 Done: c3 again / resend c4 ; TIMEOUT(L linger) / wipe state
+RX_BADVAL for commits = scalar out of range or identity point</pre>
+</div></section>
+
+
+<!-- ======================= PAGE 16 ======================= -->
+<section class="page"><div class="head"><h1>EXAM 2025 (24 Nov) – complete official solution, all 17 questions (+ what to add for full marks)</h1><span class="pn">16 / 20 · official solution sheet (sfm) + own additions</span></div><div class="cols">
+<div class="span"><p style="margin:0 0 0.5mm 0"><b>Q9 official FSMs (redrawn from the solution sheet, label: Event/Response).</b> "FSMs may have different internal structures but produce equivalent external behaviour." <span class="src">Own note: the sheet omits constraint (d) timeout[k&gt;3] → Fail for the Authenticator – add it: count k in states 1 and 3.</span></p><svg viewBox="0 0 1000 232" xmlns="http://www.w3.org/2000/svg" style="width:100%;display:block">
+<defs><marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#111"/></marker></defs>
+<circle cx="40" cy="104" r="30" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<text x="40" y="109" font-size="13" text-anchor="middle" fill="#111" font-weight="bold" font-family="DejaVu Sans">Idle</text>
+<circle cx="215" cy="104" r="30" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<text x="215" y="109" font-size="15" text-anchor="middle" fill="#111" font-weight="bold" font-family="DejaVu Sans">1</text>
+<circle cx="365" cy="104" r="30" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<text x="365" y="109" font-size="15" text-anchor="middle" fill="#111" font-weight="bold" font-family="DejaVu Sans">2</text>
+<circle cx="515" cy="104" r="30" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<text x="515" y="109" font-size="15" text-anchor="middle" fill="#111" font-weight="bold" font-family="DejaVu Sans">3</text>
+<circle cx="665" cy="104" r="30" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<text x="665" y="109" font-size="15" text-anchor="middle" fill="#111" font-weight="bold" font-family="DejaVu Sans">4</text>
+<circle cx="885" cy="52" r="36" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<circle cx="885" cy="52" r="32" fill="none" stroke="#111" stroke-width="1"/>
+<text x="885" y="57" font-size="13" text-anchor="middle" fill="#111" font-weight="bold" font-family="DejaVu Sans">Success</text>
+<circle cx="885" cy="172" r="36" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<circle cx="885" cy="172" r="32" fill="none" stroke="#111" stroke-width="1"/>
+<text x="885" y="177" font-size="13" text-anchor="middle" fill="#111" font-weight="bold" font-family="DejaVu Sans">Fail</text>
+<line x1="0" y1="104" x2="9" y2="104" stroke="#111" stroke-width="1.6" marker-end="url(#fa)"/>
+<line x1="70" y1="104" x2="185" y2="104" stroke="#111" stroke-width="1.4" marker-end="url(#fa)"/>
+<text x="127.5" y="96.0" font-size="12" text-anchor="middle" fill="#111" font-weight="normal" font-family="DejaVu Sans">PMKready / assoc</text>
+<path d="M201,78 C173,34 257,34 229,78" fill="none" stroke="#111" stroke-width="1.3" marker-end="url(#fa)" stroke-dasharray="6 4"/>
+<text x="215" y="34" font-size="12" text-anchor="middle" fill="#111" font-weight="normal" font-family="DejaVu Sans">timeout / assoc</text>
+<path d="M201,130 C173,174 257,174 229,130" fill="none" stroke="#111" stroke-width="1.3" marker-end="url(#fa)"/>
+<text x="215" y="184" font-size="12" text-anchor="middle" fill="#111" font-weight="normal" font-family="DejaVu Sans">not m1 / drop</text>
+<line x1="245" y1="104" x2="335" y2="104" stroke="#111" stroke-width="1.4" marker-end="url(#fa)"/>
+<text x="290.0" y="96.0" font-size="12" text-anchor="middle" fill="#111" font-weight="normal" font-family="DejaVu Sans">m1 / process</text>
+<line x1="395" y1="104" x2="485" y2="104" stroke="#111" stroke-width="1.4" marker-end="url(#fa)"/>
+<text x="440.0" y="96.0" font-size="12" text-anchor="middle" fill="#111" font-weight="normal" font-family="DejaVu Sans">m1 ok / m2</text>
+<path d="M501,78 C473,34 557,34 529,78" fill="none" stroke="#111" stroke-width="1.3" marker-end="url(#fa)" stroke-dasharray="6 4"/>
+<text x="515" y="34" font-size="12" text-anchor="middle" fill="#111" font-weight="normal" font-family="DejaVu Sans">timeout / resend m2</text>
+<path d="M501,130 C473,174 557,174 529,130" fill="none" stroke="#111" stroke-width="1.3" marker-end="url(#fa)"/>
+<text x="515" y="184" font-size="12" text-anchor="middle" fill="#111" font-weight="normal" font-family="DejaVu Sans">not m3 / drop</text>
+<line x1="545" y1="104" x2="635" y2="104" stroke="#111" stroke-width="1.4" marker-end="url(#fa)"/>
+<text x="590.0" y="96.0" font-size="12" text-anchor="middle" fill="#111" font-weight="normal" font-family="DejaVu Sans">m3 / process</text>
+<line x1="694" y1="97" x2="850" y2="60" stroke="#111" stroke-width="1.4" marker-end="url(#fa)"/>
+<text x="772.0804461616708" y="66.69007636178691" font-size="12" text-anchor="middle" fill="#111" font-weight="normal" font-family="DejaVu Sans">m3 ok / m4, install keys</text>
+<line x1="694" y1="113" x2="851" y2="161" stroke="#111" stroke-width="1.4" marker-end="url(#fa)"/>
+<text x="772.1337920770513" y="155.11408118745223" font-size="12" text-anchor="middle" fill="#111" font-weight="normal" font-family="DejaVu Sans">m3 fail / error</text>
+<text x="995" y="226" font-size="11.5" text-anchor="end" fill="#555" font-weight="normal" font-family="DejaVu Sans">SUPPLICANT · label: event / response · dashed = timeouts (not allowed by Q9 (d), = Q10 fix)</text>
+</svg><svg viewBox="0 0 1000 232" xmlns="http://www.w3.org/2000/svg" style="width:100%;display:block">
+<defs><marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#111"/></marker></defs>
+<circle cx="40" cy="104" r="30" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<text x="40" y="109" font-size="13" text-anchor="middle" fill="#111" font-weight="bold" font-family="DejaVu Sans">Idle</text>
+<circle cx="215" cy="104" r="30" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<text x="215" y="109" font-size="15" text-anchor="middle" fill="#111" font-weight="bold" font-family="DejaVu Sans">1</text>
+<circle cx="365" cy="104" r="30" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<text x="365" y="109" font-size="15" text-anchor="middle" fill="#111" font-weight="bold" font-family="DejaVu Sans">2</text>
+<circle cx="515" cy="104" r="30" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<text x="515" y="109" font-size="15" text-anchor="middle" fill="#111" font-weight="bold" font-family="DejaVu Sans">3</text>
+<circle cx="665" cy="104" r="30" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<text x="665" y="109" font-size="15" text-anchor="middle" fill="#111" font-weight="bold" font-family="DejaVu Sans">4</text>
+<circle cx="885" cy="52" r="36" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<circle cx="885" cy="52" r="32" fill="none" stroke="#111" stroke-width="1"/>
+<text x="885" y="57" font-size="13" text-anchor="middle" fill="#111" font-weight="bold" font-family="DejaVu Sans">Success</text>
+<circle cx="885" cy="172" r="36" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<circle cx="885" cy="172" r="32" fill="none" stroke="#111" stroke-width="1"/>
+<text x="885" y="177" font-size="13" text-anchor="middle" fill="#111" font-weight="bold" font-family="DejaVu Sans">Fail</text>
+<line x1="0" y1="104" x2="9" y2="104" stroke="#111" stroke-width="1.6" marker-end="url(#fa)"/>
+<line x1="70" y1="104" x2="185" y2="104" stroke="#111" stroke-width="1.4" marker-end="url(#fa)"/>
+<text x="127.5" y="96.0" font-size="12" text-anchor="middle" fill="#111" font-weight="normal" font-family="DejaVu Sans">assoc / m1</text>
+<path d="M201,78 C173,34 257,34 229,78" fill="none" stroke="#111" stroke-width="1.3" marker-end="url(#fa)"/>
+<text x="215" y="34" font-size="12" text-anchor="middle" fill="#111" font-weight="normal" font-family="DejaVu Sans">not m2 / drop</text>
+<path d="M201,130 C173,174 257,174 229,130" fill="none" stroke="#111" stroke-width="1.3" marker-end="url(#fa)"/>
+<text x="215" y="184" font-size="12" text-anchor="middle" fill="#111" font-weight="normal" font-family="DejaVu Sans">timeout / resend m1</text>
+<line x1="245" y1="104" x2="335" y2="104" stroke="#111" stroke-width="1.4" marker-end="url(#fa)"/>
+<text x="290.0" y="96.0" font-size="12" text-anchor="middle" fill="#111" font-weight="normal" font-family="DejaVu Sans">m2 / process</text>
+<line x1="395" y1="104" x2="485" y2="104" stroke="#111" stroke-width="1.4" marker-end="url(#fa)"/>
+<text x="440.0" y="96.0" font-size="12" text-anchor="middle" fill="#111" font-weight="normal" font-family="DejaVu Sans">m2 ok / m3</text>
+<path d="M501,78 C473,34 557,34 529,78" fill="none" stroke="#111" stroke-width="1.3" marker-end="url(#fa)"/>
+<text x="515" y="34" font-size="12" text-anchor="middle" fill="#111" font-weight="normal" font-family="DejaVu Sans">not m4 / drop</text>
+<path d="M501,130 C473,174 557,174 529,130" fill="none" stroke="#111" stroke-width="1.3" marker-end="url(#fa)"/>
+<text x="515" y="184" font-size="12" text-anchor="middle" fill="#111" font-weight="normal" font-family="DejaVu Sans">timeout / resend m3</text>
+<line x1="545" y1="104" x2="635" y2="104" stroke="#111" stroke-width="1.4" marker-end="url(#fa)"/>
+<text x="590.0" y="96.0" font-size="12" text-anchor="middle" fill="#111" font-weight="normal" font-family="DejaVu Sans">m4 / process</text>
+<line x1="694" y1="97" x2="850" y2="60" stroke="#111" stroke-width="1.4" marker-end="url(#fa)"/>
+<text x="772.0804461616708" y="66.69007636178691" font-size="12" text-anchor="middle" fill="#111" font-weight="normal" font-family="DejaVu Sans">m4 ok / install keys</text>
+<line x1="694" y1="113" x2="851" y2="161" stroke="#111" stroke-width="1.4" marker-end="url(#fa)"/>
+<text x="772.1337920770513" y="155.11408118745223" font-size="12" text-anchor="middle" fill="#111" font-weight="normal" font-family="DejaVu Sans">MIC fail / error</text>
+<path d="M372,134 C390,228 760,228 852,190" fill="none" stroke="#111" stroke-width="1.4" marker-end="url(#fa)"/>
+<text x="640" y="226" font-size="12" text-anchor="middle" fill="#111" font-weight="normal" font-family="DejaVu Sans">MIC fail (m2) / error</text>
+<text x="995" y="16" font-size="11.5" text-anchor="end" fill="#555" font-weight="normal" font-family="DejaVu Sans">AUTHENTICATOR · label: event / response</text>
+</svg></div>
+<h2>Part I – Miscellaneous (35 %, 5 % each)</h2>
+<div class="ans"><b>Q1</b> "FSPL is −6 dB for every doubling of distance." <b>Official:</b> This is a formulation of the inverse square law of free space path power loss for radio waves, see Lecture 1.</div>
+<div class="own">+ Power spreads over a sphere 4πd² ⇒ S = P<sub>t</sub>/(4πd²); 2d ⇒ area ×4 ⇒ power ÷4 ⇒ 10·log<sub>10</sub>(1/4) = −6.02 dB. FSPL = (4πdf/c)² ; dB: 20log d<sub>km</sub> + 20log f<sub>MHz</sub> + 32.44. Doubling f also +6 dB loss (isotropic antenna aperture).</div>
+<div class="ans"><b>Q2</b> Who initiates handover in 5G? <b>Official:</b> A mobile device measures the signal power and reports this to the source base station, which decides when to perform a handover to a target base station, which may involve the core network.</div>
+<div class="own">+ Network-controlled, mobile-assisted (connected mode). Contrast idle mode: UE reselects cell itself (C1/C2) – the root of IMSI-catcher attraction.</div>
+<div class="ans"><b>Q3</b> Which channels must a STA listen to for beacons? <b>Official:</b> An AP is configured to a preset physical channel, hence the STA must scan all possible channels for beacons.</div>
+<div class="own">+ Beacon ≈ every 102.4 ms (100 TU) on the AP's own channel; passive scan = dwell on each channel; active scan = Probe Request per channel. 2.4 GHz ch. 1–13 (EU), 5 MHz spacing, non-overlapping 1/6/11; 5 GHz (and 6 GHz) many more.</div>
+<div class="ans"><b>Q4</b> Why are IMSI-catchers still a privacy problem in non-standalone 5G? <b>Official:</b> Non-standalone 5G cooperates with 4G LTE, therefore IMSI-catchers can do a downgrade attack on UEs. The UE will accept 4G radio-access where IMSI is sent in clear.</div>
+<div class="own">+ SUCI, mandatory GUTI refresh, paging by 5G-S-TMSI exist only in SA (4G core in NSA).</div>
+<div class="ans"><b>Q5</b> Why is OSNMA not sufficient against spoofing? <b>Official:</b> An advanced signal spoofer is able to copy the authenticated data coming from the satellites while slowly drifting the signal amplitude, delay, and phase resulting in receivers actively giving false positions. In short, the physical signal is not included in the authentication.</div>
+<div class="own">+ Authenticates data, not distance (travel time); TESLA needs a correct receiver clock – a retarded clock accepts forged/replayed data (essay p. 19).</div>
+<div class="ans"><b>Q6</b> BlueBorne (2017): which stack data is overwritten? <b>Official:</b> The BlueBorne exploit is able to overwrite return addresses on the stack, catching the program execution.</div>
+<div class="own">+ Buffer copied without length check overflows into the saved return address ⇒ function "returns" into attacker code ⇒ remote code execution over the air, no pairing.</div>
+<div class="ans"><b>Q7</b> Define forward secrecy and post-compromise security. <b>Official:</b> <b>Forward secrecy</b>: knowledge of long-term key (masterkey) at some point in time will not reveal session keys back in time, therefore past messages are protected. <b>Post-compromise security</b>: restricting the consequences to communication security if one party has been compromised.</div>
+<div class="own">+ Example: Signal symmetric ratchet (one-way KDF + deletion) ⇒ FS; DH ratchet (fresh DH mixed in) ⇒ PCS after one round trip. WPA2-P: no FS; SAE: FS.</div>
+<h2>Part II – 4-way handshake (40 %)</h2>
+<div class="ans"><b>Q8 (5 %)</b> Draw your lab FSMs + list events. <b>Official:</b> Expect individual answer. We expect a drawing of an FSM diagram relevant to the lab realization of the 4-way key handshake protocol, with a list of the external and internal events considered. The graph must be labelled with states and transitions, preferrably in the notation of Event/Response.</div>
+<div class="own">+ Events – <b>external</b>: assoc, m1/m2/m3/m4 received (valid, malformed, unexpected, duplicate), timeout. <b>Internal</b>: MIC/tag ok, MIC fail, keys derived, keys installed, retry counter k &gt; 3. Recall your group's FSMs (p. 11).</div>
+<div class="ans"><b>Q9 (15 %)</b> Two FSM graphs satisfying constraints + comparison with lab. <b>Official:</b> FSMs may have different internal structures but produce equivalent external behaviour. Two labelled graphs corresponding to supplicant and authenticator (figures above).</div>
+<div class="own">+ Comparison (lab vs Q9): states/events, timeout + retry counter, where integrity is checked, drop of unexpected messages, end states, key installation once (KRACK) – see p. 11.</div>
+<div class="ans"><b>Q10 (10 %)</b> m2 lost – what happens, extension? <b>Official:</b> The Supplicant will discard m1 because it expects m3. Stuck! Two solutions: Introduce timeout and resend in the supplicant carefully matching timeout values of both roles. Alternatively, the Supplicant will start over whenever it receives an m1 message.</div>
+<div class="own">+ Trace: A resends m1 after timeout ×3 → Fail; S in "wait m3" drops m1 (constraint a) ⇒ deadlock. Fix 2 = transition in S: m1 / new nS, recompute KS, send m2 (state 3 → 2).</div>
+<div class="ans"><b>Q11 (10 %)</b> Chosen message attack via unprotected m1? <b>Official:</b> If the attacker modifies nA in m1 this will be detected by A when checking the authenticity tag on the received m2 because KS will be different from KA. The tagged m2 does not repeat values from a potentially forged m1. A will generate m3 with values copied from the original m1. Therefore, the protocol does not open for chosen message attack.</div>
+<h2>Part III – Dragonfly MODP variant (25 %)</h2>
+<div class="ans"><b>Q12 (2 %)</b> ECC advantages. <b>Official:</b> For similar security ECC provides 1) Smaller key size 2) Faster computation 3) Shorter messages.</div>
+<div class="ans"><b>Q13 (3 %)</b> Safe prime. <b>Official:</b> Safe primes are used in MODP exponentiation one-way functions, typically Diffie–Hellman key exchange, because they ensure that the order of the multiplicative group has a large prime factor, which helps resist certain factoring attacks like the Pollard's p − 1 algorithm. Outline: (1) Generate a large random odd integer r (2) If r is prime by a probabilistic primality test ("likely prime") then set q = r else return to (1) (3) If (primality test on p = 2·q + 1 is true) then accept(p) else return to (1).</div>
+<div class="ans"><b>Q14 (4 %)</b> Correctness. <b>Official:</b> Show the equality of the PMK computation in A and B if one run is executed according to the specified protocol.
+<br>(1) s<sub>a</sub> = s̃<sub>a</sub>, s<sub>b</sub> = s̃<sub>b</sub>, t<sub>a</sub> = t̃<sub>a</sub>, t<sub>b</sub> = t̃<sub>b</sub>
+<br>(2) (1) ⇒ k<sub>a</sub> = t̃<sub>b</sub><sup>ra</sup> = t<sub>b</sub><sup>ra</sup> = (h<sup>rb</sup>)<sup>ra</sup> = h<sup>ra·rb</sup>
+<br>(3) (1) ⇒ k<sub>b</sub> = t̃<sub>a</sub><sup>rb</sup> = t<sub>a</sub><sup>rb</sup> = (h<sup>ra</sup>)<sup>rb</sup> = h<sup>ra·rb</sup>
+<br>(2) and (3) ⇒ k<sub>a</sub> = k<sub>b</sub> = k. Therefore both roles compute the same PMK = prf(k, s<sub>a</sub>·s<sub>b</sub> mod p, t<sub>a</sub>·t<sub>b</sub> mod p).</div>
+<div class="ans"><b>Q15 (4 %)</b> Why can't Malice modify m1 or m2 undetected? <b>Official:</b> Modifications of m1 or m2 will fail to verify in the checking of m3 or m4.</div>
+<div class="ans"><b>Q16 (5 %)</b> s = r + m mod q vs one-way function commitment. <b>Official:</b> Computational vs. perfect (alt. unconditional) commitment hiding.</div>
+<div class="ans"><b>Q17 (7 %)</b> Show no offline dictionary attack. <b>Official:</b> Malice knows the content of the four messages in one exchange instance of the protocol. Now assume that Malice is lucky and guesses the correct password w, then she can compute the correct h. Now she must check whether she has made a lucky guess or not. How? She knows the values of messages m1 and m2, and how they are constructed t<sub>a</sub> = h<sup>x</sup>, t<sub>b</sub> = h<sup>y</sup> but she needs one of the exponents x or y in order to check that h is correct. This brings her to another guessing: the value of the random exponent, which is infeasible. Alternatively, she computes the discrete log in the subgroup of order q, but this is a computational hard problem. Furthermore, if she cannot compute x or y then neither m3 nor m4 can be used for testing whether the guessed h is correct, because that requires either computing k<sub>a</sub> or k<sub>b</sub> first, ending in the same discrete log problem. Accumulating many protocol runs will not help because the independently chosen random values ensure independence of runs. Therefore, offline verification of a guessed/dictionary password requires solving the DH-problem. Malice is stumped! <i>Not part of the question:</i> an active Malice can try out her dictionary passwords in online interactions, but that is limited to one guess for each round with a victim. Too slow, and that can be mitigated by setting a limit on retries/time.</div>
+<div class="own">Precise form: testing h′ = deciding whether (g, s<sub>a</sub>, h′, t<sub>a</sub>) is a DH tuple ⇒ DDH. ‡ Active impersonation caveat (t = g<sup>y</sup> ⇒ k = s<sup>y</sup>): p. 15 E9.</div>
+</div></section>
+
+
+<!-- ======================= PAGE 17 ======================= -->
+<section class="page"><div class="head"><h1>Mobile networks: identities, EPS-AKA (4G), resynchronisation, attacks</h1><span class="pn">17 / 20 · L2 s20–21, L3, L9 s18–23</span></div><div class="cols">
+<h2>Requirements &amp; root of trust (L9 s19)</h2>
+<ol class="small"><li>Access control: identify subscription (billing).</li><li>Confidentiality + integrity of voice, data, signalling on radio link.</li><li>Privacy: no identify / link / locate.</li><li>Usability.</li></ol>
+<p>Root of trust: long-term <b>K</b> (128/256 bit) in tamper-resistant <b>(U)SIM</b> (K never leaves; also eSIM/iSIM) and in home <b>HSS/AuC</b> (4G) / <b>UDM/ARPF</b> (5G). All AKAs = symmetric challenge–response SIM ↔ home, relayed by a (maybe foreign) serving network.</p>
+<table><tr><th>Gen</th><th>Authentication</th></tr>
+<tr><td>2G GSM</td><td><b>one-way</b> (only subscriber) + weak A5 ciphers ⇒ false BS = full MitM</td></tr>
+<tr><td>3G UMTS</td><td>+ <b>network authentication</b> (AUTN with SQN)</td></tr>
+<tr><td>4G LTE</td><td>+ key hierarchy bound to serving network</td></tr>
+<tr><td>5G</td><td>+ home control, SUPI concealment (SUCI), UP integrity</td></tr></table>
+<h2>Identities</h2>
+<ul><li><b>IMSI</b> (International Mobile Subscriber Identity) ≤ 15 digits = <b>MCC</b> (3, country; 242 = Norway) ‖ <b>MNC</b> (2–3, operator) ‖ <b>MSIN</b> (≤10, subscriber). Identifies subscription – not device (IMEI) or phone number.</li>
+<li><b>TMSI</b> (2G/3G) / <b>GUTI</b> (4G): temporary id assigned over encrypted link; IMSI only on first use, network lost mapping, roaming – or when ASKED (Identity Request).</li>
+<li>5G: <b>SUPI</b> (permanent, contains IMSI, never in clear), <b>SUCI</b> (encrypted), <b>5G-GUTI</b> (must be refreshed).</li></ul>
+<h2>EPS-AKA (4G) – lecture figure L2 s20</h2>
+<pre>SIM/UE (IMSI, K)        eNB      MME (serving)            HSS (IMSI, K)
+  ── IMSI/GUTI ───────────────────▶
+                                  ── IMSI, SNid ─────────────▶
+                                                     fresh RAND, next SQN
+                                                     AUTN = [SQN⊕AK, MAC]
+                                  ◀── RAND, AUTN, XRES, KM ───
+  ◀── RAND, AUTN ─────────────────
+ SQN check, MAC "Authentic?"
+ compute RES, KM
+  ── RES ─────────────────────────▶   XRES = RES ?
+  ◀── {NAS Security Mode (Alg)}KM ─
+  ── {Security Mode Complete[ ]}KM ▶
+            KB (eNB key) computed both sides
+  ◀── {AS Security Mode (Alg)}KB ──  (via eNB)
+  ── {Security Mode Complete}KB ───▶
+  [data]Ku           {.} integrity protection   [.] encryption</pre>
+<h3>Functions (rundown / TS 33.401; slide names KM = K<sub>ASME</sub>, KB = K<sub>eNB</sub>)</h3>
+<pre>MAC  = f1(K, SQN, RAND, AMF)  network's authenticity seal
+XRES = f2(K, RAND)   expected response (UE: RES = f2(K,RAND))
+CK = f3(K, RAND)   IK = f4(K, RAND)
+AK = f5(K, RAND)   anonymity key (hides SQN)
+AUTN = (SQN ⊕ AK) ‖ AMF ‖ MAC
+     = "hidden counter + control field + authenticity seal"
+K_ASME = KDF(CK, IK, SNid, SQN ⊕ AK)
+  → NAS keys (MME) + K_eNB → AS keys (RRC enc/int, UP enc)</pre>
+<h3>UE side</h3>
+<ol class="small"><li>AK = f5(K, RAND) ⇒ unmask SQN.</li><li>Verify MAC = f1(…) ⇒ <b>network authentic</b> (has K).</li><li>SQN fresh (greater than last accepted, within window) ⇒ <b>not a replay</b>.</li><li>RES = f2(K, RAND); derive CK, IK, K<sub>ASME</sub>. MME: RES = XRES ⇒ <b>subscriber authentic</b>.</li></ol>
+<p><b>SQN</b> gives the network's freshness WITHOUT a challenge from the UE. AMF = Authentication Management Field.</p>
+<h2>Resynchronisation (L2 s21)</h2>
+<pre>USIM                         Visited network                AuC/HSS
+◀── RAND, AUTN ──────────
+SQN check fails
+AUTS = (SQN_MS ⊕ AK*) ‖ MAC-S
+── AUTS ─────────────────▶   ── RAND, AUTS ──────────────▶
+                                               check MAC-S, reset to received SQN
+                             ◀── fresh {AV} ───────────────
+AK* = f5*(K, RAND), MAC-S = f1*(K, SQN_MS, RAND, AMF)
+AUTS not interchangeable with AUTN because f1*, f5* ≠ f1, f5</pre>
+<h2>4G weaknesses</h2>
+<ul><li>IMSI can be requested in clear (Identity Request) ⇒ IMSI catchers.</li>
+<li>Serving network receives XRES and K<sub>ASME</sub> ⇒ home must trust visited network's report (roaming billing fraud).</li>
+<li><b>User plane encrypted but NOT integrity protected</b> ⇒ <b>ALTER</b> attack: bit-flip encrypted DNS packets ⇒ redirect traffic.</li>
+<li>Paging occasion derived from IMSI ⇒ passive observer learns ~10 bits of IMSI.</li>
+<li>GUTI refresh optional ⇒ same GUTI for days.</li></ul>
+<h2>Old exam 2021 what-ifs (own answers)</h2>
+<table class="small"><tr><td>f2 = f3 = f4 = f5</td><td>RES = CK = IK = AK, RES sent in clear ⇒ session keys + AK public ⇒ total break</td></tr>
+<tr><td>RAND constant r</td><td>RES = f2(K, r) constant ⇒ replay RES passes RES = XRES (impersonation of authentication), but attacker lacks K ⇒ can't compute keys, fails at integrity-protected SMC</td></tr>
+<tr><td>RAND constant: keys?</td><td>CK, IK identical every time; K<sub>ASME</sub> still differs (SQN⊕AK changes)</td></tr>
+<tr><td>+ SQN constant</td><td>K<sub>ASME</sub> identical ⇒ key reuse; but correct USIM rejects non-fresh SQN ⇒ sync failure/AUTS ⇒ authentication fails</td></tr>
+<tr><td>why verify AUTN</td><td>authenticate network (stop false BS) + freshness (SQN) – compute AK, unmask, check MAC f1, check SQN window</td></tr>
+<tr><td>f2 properties</td><td>unpredictable without K (no RES forgery for new RAND); one-way / no K leak from observed (RAND, RES) pairs</td></tr></table>
+<h2>Mobile variant bank</h2>
+<table class="small"><tr><td>AKA without SQN</td><td>UE can't tell fresh from old (RAND, AUTN) ⇒ false BS replays old vector ⇒ UE "authenticates" network ⇒ no network authentication (3G+ benefit lost)</td></tr>
+<tr><td>SUCI with symmetric key</td><td>network needs identity to choose key ⇒ circularity; one shared key for all ⇒ one extracted SIM decrypts all</td></tr>
+<tr><td>SUCI without MAC</td><td>malleable CTR ciphertext ⇒ flip bits ⇒ probe SIDF reactions</td></tr>
+<tr><td>pseudonym list from home</td><td>evaluate: IMSI catcher sees only pseudonyms; desync if UE/home disagree ⇒ fallback to IMSI</td></tr></table>
+</div></section>
+
+<!-- ======================= PAGE 18 ======================= -->
+<section class="page"><div class="head"><h1>5G-AKA, SUCI (ECIES), IMSI catchers, Oslo case, linking attacks</h1><span class="pn">18 / 20 · L3 s21–34, L9 s35–38, s56</span></div><div class="cols">
+<h2>5G-AKA (L3 s32)</h2>
+<pre>UE (K)          SEAF (serving)        AUSF (home)        UDM/ARPF/SIDF (home, K)
+── SUCI or 5G-GUTI ─▶
+                ── SUCI/5G-GUTI, SNid ─▶
+                                      ── SUCI/5G-GUTI, SNid ─▶
+                                                   SUCI → SUPI; compute 5G AKA AV
+                                      ◀── RAND, AUTN, XRES*, K_AUSF, SUPI ──
+                                      keep XRES*, SUPI; HXRES* = SHA-256(RAND‖XRES*)
+                ◀── RAND, AUTN, HXRES* ─
+◀── RAND, AUTN ──
+verify AUTN (MAC, SQN) as 4G
+compute RES*
+── RES* ────────▶  HRES* = H(RAND‖RES*) =? HXRES*  (local check)
+                ── RES* ──────────────▶  Verify RES* = XRES*  (HOME decides)
+                ◀── Result, SUPI, K_SEAF ─  (only now!)
+        encrypted + integrity with keys</pre>
+<table class="small"><tr><td><b>UE</b></td><td>User Equipment (phone + USIM with K)</td></tr>
+<tr><td><b>SEAF</b></td><td>Security Anchor Function (in AMF, serving network)</td></tr>
+<tr><td><b>AUSF</b></td><td>Authentication Server Function (home "judge")</td></tr>
+<tr><td><b>UDM/ARPF</b></td><td>Unified Data Management / Auth. credential Repository and Processing Function (holds K)</td></tr>
+<tr><td><b>SIDF</b></td><td>Subscription Identifier De-concealing Function (decrypts SUCI)</td></tr>
+<tr><td>AMF / SMF / UPF</td><td>Access &amp; Mobility Mgmt / Session Mgmt / User Plane Function</td></tr>
+<tr><td>AS / NAS</td><td>Access Stratum (radio) / Non-Access Stratum (signalling to core)</td></tr></table>
+<h3>Why (increased home control)</h3>
+<ul><li>4G: home gave XRES to visited network and trusted its report ⇒ billing fraud by dishonest roaming partner.</li>
+<li>5G: home verifies RES* itself; releases <b>SUPI + K<sub>SEAF</sub> only after success</b>; HXRES* still lets serving network reject wrong answers locally without fake-success ability.</li>
+<li>XRES* and keys bound to <b>serving network name</b> ⇒ no cross-network reuse.</li></ul>
+<h3>5G security features (L3 s27) – exist only in SA</h3>
+<table class="small"><tr><th>Feature</th><th>NSA</th><th>SA</th></tr>
+<tr><td>Encrypted SUPI (SUCI)</td><td>✗</td><td>✔</td></tr><tr><td>Mandatory fresh 5G-GUTI reallocation</td><td>✗</td><td>✔</td></tr>
+<tr><td>Paging only by 5G-S-TMSI (refresh after paging)</td><td>✗</td><td>✔</td></tr><tr><td>ABBA (Anti-Bidding down Between Architectures)</td><td>✗</td><td>✔</td></tr>
+<tr><td>User-plane integrity protection</td><td>✗</td><td>✔</td></tr><tr><td>UE-assisted network-based IMSI-catcher detection (measurement reports)</td><td>✗</td><td>✔</td></tr>
+<tr><td>Secure UE capabilities transfer</td><td>✗</td><td>✔</td></tr></table>
+<div class="ans"><b>2025 Q4</b> Why are IMSI catchers still a problem in NSA 5G? Non-standalone 5G radio is anchored in a <b>4G core</b> ⇒ 4G identity handling: phone can be downgraded/asked for IMSI in clear; GUTI not mandatorily refreshed (one operator: same GUTI 10+ days across reboot/flight mode). SUCI etc. only in SA.</div>
+<h2>SUCI – the problem (L9 s37 "Fundamental problem")</h2>
+<pre>Identify privately! ◀── needs ── set up secure radio link ◀── generate & exchange keys
+       ▲                                                              │
+       └──────────────── for which subscriber? ◀──────────────────────┘</pre>
+<p>Must identify BEFORE keys exist. Symmetric encryption can't solve it (network must know who you are to pick key = circle). <b>Public key</b> breaks the circle: one home public key serves all subscribers.</p>
+<h2>SUCI computation (ECIES, TS 33.501 Annex C.3, L9 s38)</h2>
+<pre>Provisioned in USIM: PK_HN, HNPKI (key id), protection-scheme id, routing indicator
+UE (ECIES encryption)                       SIDF (home) decryption
+1 input M = MSIN (concealed part of SUPI)   1 select SK_HN by HNPKI
+2 fresh ephemeral (sk_eph, PK_eph)          2 parse PK_eph, C, T
+3 Z = DH(sk_eph, PK_HN)                     3 Z = DH(SK_HN, PK_eph)   (same Z)
+4 K = ANSI-X9.63-KDF(Z, PK_eph)             4 same KDF
+5 K = EK(16 B) ‖ ICB(16 B) ‖ MK(32 B)       5 split EK, ICB, MK
+6 C = AES-128-CTR(EK, ICB, M)               6 verify T = MSB64(HMAC(MK, C))
+7 T = MSB64(HMAC-SHA-256(MK, C))            7 if valid M = AES-CTR-Dec(EK, ICB, C)
+8 SchemeOutput = PK_eph ‖ C ‖ T             8 SUPI = clear HNID + M
+9 SUCI = {SUPI type, HNID (MCC‖MNC), routing ind., scheme id, HNPKI, SchemeOutput}
+Visited net (SEAF/AMF): routes on MCC/MNC, CANNOT recover SUPI</pre>
+<p>Same Z: sk<sub>eph</sub>·(SK<sub>HN</sub>·G) = SK<sub>HN</sub>·(sk<sub>eph</sub>·G); eavesdropper faces CDH. EK = encryption key, ICB = initial counter block, MK = MAC key.</p>
+<table class="small"><tr><th>Part</th><th>Why</th></tr>
+<tr><td>fresh ephemeral key per SUCI</td><td>two SUCIs of same user unlinkable (fixed key ⇒ same ciphertext = new ID)</td></tr>
+<tr><td>DH with home static key</td><td>only SIDF can decrypt</td></tr><tr><td>KDF</td><td>separate enc + MAC keys</td></tr><tr><td>encrypt-then-MAC</td><td>integrity of ciphertext</td></tr></table>
+<p><b>Profiles</b>: A = Curve25519/X25519, no point compression; B = secp256r1, EC cofactor DH, point compression. Common: X9.63 KDF SHA-256, AES-128-CTR, HMAC-SHA-256, tag 8 B. <b>Null scheme</b> = no encryption (operator option).</p>
+<h2>What still leaks / open issues (L3 s31, L9 s56)</h2>
+<ul class="small"><li><b>MCC + MNC in clear</b> (routing) ⇒ home operator revealed; foreign SUCIs stand out when roaming.</li><li>Null scheme.</li><li><b>Downgrade to LTE</b>, ask for IMSI.</li><li>"Shortcut" ECIES; <b>catch GUTI or SUCI, then ask the operator for the SUPI</b> (legal channel).</li><li>AKA linkability still works ("SUCI catchers", Chlosta et al. 2021).</li><li>Physical transceiver fingerprints (signal timing).</li><li>Conclusion L9: privacy of radio link holds neither in GSM, UMTS nor LTE; 5G improves, doesn't close every route.</li></ul>
+<div class="own">What-if: reuse the ephemeral key ⇒ same Z ⇒ same EK/ICB ⇒ same C for same MSIN ⇒ SUCIs linkable (and CTR keystream reuse).</div>
+<h2>Idle mode – root of the problem</h2>
+<ul><li><b>CONNECTED</b>: network controls handover. <b>IDLE</b>: UE (re)selects cell from beacon (MCC, MNC, <b>LAC</b>, CellID, neighbours) by <b>C1</b> (path-loss criterion) and <b>C2</b> = C1 + CRO (cell reselection offset) − … ⇒ best C2.</li>
+<li><b>Location update</b> (switch-on, periodic, <b>new LAC</b>, paging) precedes AKA and carries TMSI – or <b>IMSI if Identity Request asks</b>. TMSI defeats passive, not active false base station.</li></ul>
+<h2>IMSI catcher stages (L9 s35)</h2>
+<pre>MS                          false BS
+        ◀── beacon: strong, NEW false LAC, high CRO
+reselect (~1 min) ── Location Update Request (TMSI) ──▶
+        ◀── Identity Request (IMSI)
+── Identity Response (IMSI [+IMEI]) ──▶ store (seconds)
+        ◀── Location Update Reject ⇒ back to real net (or keep: MitM)</pre>
+<ul class="small"><li>1 <b>Attract</b> (power, false LAC) 2 <b>Identify</b> (IMSI, IMEI) 3 <b>Keep</b> (forward calls/SMS, OTA reconfigure).</li>
+<li><b>2G</b>: no network auth ⇒ full MitM, can disable encryption. <b>3G+</b>: no valid AUTN ⇒ identity capture only; interception needs <b>downgrade to 2G</b>.</li>
+<li><b>LTE</b> (Mjølsnes &amp; Olimid 2017): eNodeB_Jammer detaches UE; eNodeB_Collector imitates cell on 2nd-priority frequency with more power ⇒ attach ⇒ IMSI. USRP B200mini/HackRF + OpenAirInterface.</li>
+<li class="small">Uses: monitoring (mass registration, link person–phone–IMSI, trace known IMSI, who enters a building); interception (eavesdrop, fake calls/SMS, DoS). &gt;130 vendors (StingRay…).</li><li>Police use catchers, not HLR: HLR knows only location area of idle phone; warrant leaves record.</li></ul>
+<h2>Oslo IMSI-catcher case (Dec 2014 – 2015)</h2>
+<ul><li>Aftenposten measured with counter-surveillance equipment near government buildings (Storting, ministries) – signs of catchers. <b>PST</b> (Police Security Service) first denied, then found indications; parliamentary intelligence oversight committee investigated; <b>2015 revised budget</b> funded detection (6 MNOK purchase + 6 MNOK/yr).</li>
+<li>Data: ≈42 000 lines, 3 rounds Dec 2014 + 1 April 2015, three operators; analysed in Retterstøl's 2015 NTNU master thesis.</li></ul>
+<table><tr><th>Anomaly</th><th>Why suspicious</th></tr>
+<tr><td><b>LAC changes</b> while all other parameters static (sometimes to another operator's LAC, single measurement, constant RxLev)</td><td>same transmitter faking new location area to force updates</td></tr>
+<tr><td><b>Single-cell location area</b>, LAC used nowhere else</td><td>catchers use unique LAC</td></tr>
+<tr><td>Abnormally <b>high C2</b></td><td>attracts reselection</td></tr>
+<tr><td><b>C2 − C1 odd</b></td><td>impossible for legit cell: CRO configured in <b>2 dB steps</b> ⇒ difference must be even. <b>Strongest: cell 32478, Myntgata</b></td></tr>
+<tr><td>Telenor cells in Network Norway neighbour list</td><td><b>innocent</b> (roaming agreement) – telling attack from odd-but-legit config was the hard part</td></tr></table>
+<h2>Paging &amp; linking attacks</h2>
+<ul class="small"><li>4G paging by IMSI or S-TMSI; paging occasion from IMSI ⇒ ~10 bits leak; GUTI refresh optional (3 days same). 5G: mandatory refresh after paging.</li>
+<li><b>Failure-message linking</b>: replay a captured (RAND, AUTN) to all phones: target ⇒ <b>sync failure</b> (MAC ok, SQN stale), others ⇒ <b>MAC failure</b> ⇒ target located without identifier.</li>
+<li><b>AUTS XOR</b>: SQN ⊕ AK* with AK* = f5*(K, RAND) ⇒ same replayed RAND ⇒ SQN<sub>1</sub> ⊕ SQN<sub>2</sub> ⇒ activity leak.</li>
+<li><b>Downgrade</b>: unprotected rejects push to older generation sending IMSI.</li>
+<li>Beyond radio: Greek wiretap (2004–05, lawful intercept abused), Snowden (SIM keys), SS7 (location, SMS), 5G service-based core widens attack surface.</li></ul>
+</div></section>
+
+
+<!-- ======================= PAGE 19 ======================= -->
+<section class="page"><div class="head"><h1>Essays: Signal Double Ratchet (Oset) · Galileo OSNMA &amp; the receiver clock (Shouaib)</h1><span class="pn">19 / 20 · best tech essays 2026 (core syllabus), 2025 Q5, Q7</span></div><div class="cols">
+<h2>Essay 1 – Signal: "trusted, and where that trust ends"</h2>
+<p><b>Thesis</b>: Signal (also WhatsApp, Messenger) well designed in its threat model; best property = <b>recovery from compromise</b>; trust <b>deserved but conditional</b>.</p>
+<ul><li><b>WPA2/WPA3/TLS 1.3 = session protocols</b>: every key traces to initial handshake; key update from current key – no new secret ⇒ <b>cannot heal</b> (KRACK: nothing in session can reverse). Messaging is long-lived/asynchronous ⇒ initial secret only a starting point.</li>
+<li><b>X3DH</b> (Extended Triple DH): Bob publishes Identity Key IK, Signed Prekey SPK, One-Time Prekeys OPK; Alice adds fresh ephemeral ⇒ start while Bob offline. Used OPK <b>erased</b>; none left ⇒ FS rests on SPK lifetime. <b>PQXDH</b> adds <b>Kyber-1024 (ML-KEM)</b> ⇒ resists harvest-now-decrypt-later; recovery itself NOT post-quantum.</li></ul>
+<pre>RK ─DH ratchet (new ratchet key in each header, on change of direction)
+ ├─▶ new RK ─▶ …
+ └─▶ CK0 ─KDF─▶ CK1 ─KDF─▶ CK2 …   KDF(CK) → (MK, next CK)
+      MK0→msg1    MK1→msg2          delete MK after use</pre>
+<table class="small"><tr><th>Ratchet</th><th>Gives</th><th>Why</th></tr>
+<tr><td>Symmetric (KDF chain)</td><td><b>FS</b></td><td>one-way KDF + deletion: thief of CK goes forward, not back</td></tr>
+<tr><td>DH ratchet</td><td><b>PCS</b></td><td>fresh DH output into RK ⇒ private again after <b>one round trip</b></td></tr></table>
+<p class="small">Conditions: attacker passive; device randomness and identity keys intact. <b>SPQR</b> (Sparse PQ Ratchet): KEM key/ciphertext (&gt;1 kB vs 32 B X25519) split into 37/34 erasure-coded chunks, one per message ⇒ slower PQ recovery; <b>hybrid Triple Ratchet</b> = DR ‖ SPQR mixed by KDF ⇒ break both; no formal proof of SPQR yet.</p>
+<h2>What the proofs assume</h2>
+<p class="small">Proofs: Cohn-Gordon et al. 2017 (sound in model); Alwen–Coretti–Dodis (modular: whole can be weak even if parts look secure); Bienstock et al. 2022 (PCS needs real recovery window); Collins–Riepel–Tran 2024 (tighter multi-session bounds).</p>
+<ol><li><b>Simplified message handling</b>: out-of-order delivery, skipped-message keys abstracted away.</li>
+<li><b>Key erasure assumed</b> – real devices keep keys in memory, storage, backups, logs. "FS and PCS depend on deletion, which the protocol can't enforce: its strongest property is delegated to the part of the system it controls least."</li>
+<li><b>Restricted compromise patterns.</b></li></ol>
+
+<h2>Attacks outside the proved model</h2>
+<ul><li><b>Bienstock et al. 2022 – rapid repeated compromise</b>: compromise again before Bob's reply completes a DH step ⇒ fix: cheap extra ratchet step.</li>
+<li><b>Cheval, Jacomme, Richards 2026 (ProVerif</b> model checker: out-of-order, skipped keys, multiple sessions, PQXDH) – 3 attacks on FS:
+<ol class="small"><li><b>Unset chain key = None</b> (spec only): pseudocode compares header DH key to stored None; attacker sends None ⇒ skips ratchet step ⇒ message key from None (public constant) ⇒ loses secrecy+auth of that message. No implementation did it; <b>spec rev. 4 requires failure</b>.</li>
+<li><b>Storing an unconfirmed session</b> (libsignal): failed confirmation but other stored session decrypted ⇒ unfinished state saved <b>incl. private signed prekey</b> ⇒ later device compromise breaks FS of past sessions with that SPK. Needs no OPK + broken PQ half. Fixed within a week (WhatsApp Sept 2025).</li>
+<li><b>Replaying modified PQXDH message</b> (implementation): add one of Curve25519's few <b>low-order points</b> to ephemeral key ⇒ different public key, <b>same shared secret</b> ⇒ duplicate detection by key fails ⇒ two sessions; compromising copy exposes original. Needs no OPK. Fix: reject such keys.</li></ol></li>
+<li>None broke the KDF chain – all exploited <b>stored state</b> old models omitted. Lesson: run model checkers on every revision; trust tied to a version, implementation and assumption set.</li></ul>
+
+<p class="small"><b>Limits</b>: active attacker with stolen state stays in ⇒ no PCS · Safety Numbers (fingerprint of identity keys) detect MitM only at setup, if compared · endpoint spyware (Pegasus) · wireless metadata (addresses, sizes, timing).</p>
+<div class="box small"><b>Trust conditions</b>: keys erased · randomness fresh · identity keys authenticated · stored state bounded. <b>Links</b>: 2025 Q7 · erasure = SAE "m = 0" · low-order points = point validation (p. 15 E7, E15).</div>
+<h2>Essay 2 – OSNMA: "only if the clock is right"</h2>
+<p><b>OSNMA</b> (Open Service Navigation Message Authentication, Galileo, operational <b>July 2025</b>) is narrower than its name: (1) protects <b>data, not distance</b> (2) holds <b>only if receiver clock is right</b> (TESLA) (3) clock <b>may be wrong since start-up</b> (spec). Nkom measured jamming/spoofing in East Finnmark.</p>
+<ul class="small"><li><b>Why TESLA, not signatures</b>: I/NAV page 2 s, sub-frame 30 s, <b>40 bit/page</b> = 600 bit/sub-frame; ECDSA P-256 signature = 512 bit (85 %) per satellite ⇒ infeasible ⇒ sign only the root key.</li></ul>
+<pre>Key chain: K_N (seed) → … K_i = H(K_i+1) … → K_0 (root, ECDSA P-256 signed,
+           public key checked vs Merkle root)
+sub-frame i  : data_i + 40-bit tag MAC(K_i, m_i)   (K_i still secret)
+sub-frame i+1: disclose K_i ⇒ hash to known key ⇒ verify buffered tag
+m = PRN_D ‖ PRN_A ‖ GST_sf ‖ CTR ‖ navdata (self-/cross-authentication)</pre>
+<img src="figures/tesla_timeline.png" style="width:80%">
+<div class="warn"><b>Security-carrying step</b>: accept tag only if it arrived <b>before its key was disclosed</b>. Spec: GST sync better than T<sub>L</sub> = 30 s (+300 s slow mode); receiver error bound <b>B ≤ T<sub>L</sub></b>, checks |t<sub>LRT</sub> − t<sub>GST</sub>| &lt; B; manufacturer picks B.</div>
+<table class="small"><tr><th>Threat</th><th>Alters</th><th>Detected?</th></tr>
+<tr><td>Message forgery</td><td>content</td><td><b>Yes</b> (tags fail)</td></tr>
+<tr><td>Replay / meaconing</td><td>when data arrives</td><td>only via timing check (if clock sound)</td></tr>
+<tr><td>Ranging manipulation</td><td>travel time ⇒ pseudoranges</td><td><b>No</b></td></tr>
+<tr><td>Jamming</td><td>availability</td><td>No (receiver notices)</td></tr></table>
+<table class="small"><tr><th>Clock error</th><th>Wrongly believes</th><th>Result</th></tr>
+<tr><td><b>Behind</b></td><td>key still secret</td><td><b>accepts forgeries – security failure</b></td></tr>
+<tr><td>Ahead</td><td>key already public</td><td>rejects valid data – availability</td></tr></table>
+<p class="small">Cheapest attack: <b>retard receiver's time</b> (unauthenticated NTP, host time, vendor command) + replay public past data. <b>Wang et al. 2026</b>: survey receiver (B = 30 s) accepted replay 150 s late; industrial (B = 15 s) &gt; 2 days late. <b>Consistency ≠ correctness</b>: initial GST read from signal, offset inherited forever. Remedies: slow mode (10× margin, 10× latency), geography-bound keys, Signal Authentication Service (not deployed), NTS (RFC 8915), refuse backward corrections, authenticated time interfaces, cross-check sources. Course tie-in: implicit challenge supplied by the clock (like IFF with counter).</p>
+<h2>Initialisation inheritance (spec)</h2>
+<p>Receiver may propagate GST_sf internally (+30 s per sub-frame) but initial value must be read from the signal ⇒ offset Δ at initialisation inherited forever with perfect internal consistency – never compared with independent reference. Slow mode: 5 ppm oscillator drifts ~10 s in 23 days; with slow mode ~370 days to equivalent error.</p>
+<h2>Remedies (Table 3)</h2>
+<table class="small"><tr><th>Measure</th><th>Addresses</th><th>Remains</th></tr>
+<tr><td>Slow mode (key held 10 sub-frames ≈ 330 s)</td><td>clock manipulation (10× larger offset)</td><td>10× latency on ~100 s time-to-first-auth-fix; fails under intermittent reception</td></tr>
+<tr><td>Geography-bound keys</td><td>one captured key spoofs anywhere (one shared chain; 2016 design per-satellite)</td><td>confines attack to region; system change</td></tr>
+<tr><td>Signal Authentication Service</td><td>ranging gap</td><td>not deployed</td></tr>
+<tr><td>Authenticated time NTS (RFC 8915)</td><td>forged NTP</td><td>nothing for free-running/host clocks</td></tr>
+<tr><td>Refuse backward corrections</td><td>dangerous backward error</td><td>offline receiver can't tell correction from attack</td></tr>
+<tr><td>Authenticated time-setting interfaces</td><td>host/vendor commands</td><td>moves trust boundary</td></tr>
+<tr><td>Cross-check independent sources</td><td>single manipulable source</td><td>sources may share one adversary</td></tr></table>
+<p class="small"><b>Never present an unverifiable position as authenticated.</b></p><div class="ans"><b>2025 Q5</b> spoofer copies real authenticated data while drifting amplitude, delay, phase ⇒ physical signal not authenticated.</div>
+</div></section>
+
+
+<!-- ======================= PAGE 20 ======================= -->
+<section class="page"><div class="head"><h1>Lab project S1–S10, BlueBorne, variant bank, abbreviations</h1><span class="pn">20 / 20 · lab description + your group's report</span></div><div class="cols">
+<h2>Lab sessions</h2>
+<table class="small"><tr><th>S</th><th>Remember</th></tr>
+<tr><td>1</td><td>ESP32-C6: 32-bit RISC-V 160 MHz + LP core, Wi-Fi 6 2.4 GHz, BLE, 802.15.4; HW AES/SHA/HMAC/RSA/ECC, <b>TRNG</b>, secure boot; printed λ/4 MIFA antenna. Battery = weighted avg TX/RX/sleep currents at duty cycle.</td></tr>
+<tr><td>2</td><td>ESP-IDF: bootloader → FreeRTOS → <code>app_main()</code> task (not main). Binary ≫ source: links runtime, OS, Wi-Fi stack.</td></tr>
+<tr><td>3</td><td>RC4 stream on lossy channel: one continuous stream desyncs on a lost frame ⇒ each frame independently decryptable (per-frame key from counter / send offset). <b>WEP</b>: 24-bit IV in clear repeats (birthday ≈ 5000 frames), IV‖key related keys ⇒ <b>FMS</b> key recovery, <b>linear CRC-32</b> ⇒ bit-flip + fix checksum. Fix: KDF per frame from never-repeating counter + real MAC = CCMP / Ascon AEAD.</td></tr>
+<tr><td>4</td><td>TRNG vs PRNG, rejection sampling, endianness of 256-bit P-256 prime.</td></tr>
+<tr><td>5</td><td>Promiscuous ESP32 sniffer → serial → Wireshark: beacons, active/passive scan, WPA2/WPA3 AP (RSN AKM :2 PSK vs :8 SAE, PMF required), random MACs, IE fingerprinting, deauth/disassoc attacks, PMF, rogue AP.</td></tr>
+<tr><td>6</td><td>P2P ping-pong: shared n0, T, MACs; check sender + expected number, increment, return T times → failure analysis → FSMs → nested switch → stress test (large T, distance until RSSI hits noise) → add Ascon AEAD (sniff: <b>MAC header + AD stay visible</b>).</td></tr>
+<tr><td>7</td><td>Challenge–response Fig. 1 (p.6): FSMs, nonce supply, checks, reflection.</td></tr>
+<tr><td>8</td><td>4WHS Fig. 2 (p.8–11): integrity ≠ replay protection; FSMs; offline crack "Solveig123".</td></tr>
+<tr><td>9</td><td>SAE Fig. 4 EC / Fig. 5 MODP (p.12–14): correctness, pw → generator, why no offline attack, FSMs, group params.</td></tr>
+<tr><td>10</td><td>Jamming USRP B210: DSSS (802.11b) vs OFDM (g/n/ax), throughput/loss vs noise (p.2).</td></tr></table>
+<h2>BlueBorne (2025 Q6)</h2>
+<div class="ans">2017 Bluetooth stack-buffer-overflow vulnerabilities (Linux BlueZ L2CAP etc.), exploitable over the air without pairing. <b>Stack data overwritten: the function's return address</b> (saved on the stack) ⇒ attacker redirects execution to own code ⇒ remote code execution. Wireless ⇒ "non-invasive", no user action.</div>
+
+<h2>TESLA / ratchet variant bank</h2>
+<table class="small"><tr><td>TESLA, receiver clock behind &gt; 1 interval</td><td>key already disclosed counted as secret ⇒ attacker forges tags with disclosed key ⇒ accepted</td></tr>
+<tr><td>per-satellite / per-region chains</td><td>key captured in one place useless elsewhere; costs bandwidth/management</td></tr>
+<tr><td>symmetric chain only (no DH)</td><td>FS ✔ (one-way KDF + delete), PCS ✗ (stolen CK predicts all future)</td></tr>
+<tr><td>keys not erased</td><td>FS lost: stored MK/CK decrypt past messages</td></tr></table>
+<h2>Abbreviations</h2>
+<table class="small" style="break-inside:auto">
+<tr><td>AEAD</td><td>Auth. Encryption w/ Assoc. Data</td><td>KCK/KEK</td><td>Key Confirmation / Encryption Key</td></tr>
+<tr><td>AKA</td><td>Authentication &amp; Key Agreement</td><td>KDF</td><td>Key Derivation Function</td></tr>
+<tr><td>AK</td><td>Anonymity Key (f5)</td><td>KRACK</td><td>Key Reinstallation Attack</td></tr>
+<tr><td>AMF</td><td>Auth. Mgmt Field (4G) / Access &amp; Mobility Mgmt Function (5G)</td><td>LAC</td><td>Location Area Code</td></tr>
+<tr><td>AP / STA</td><td>Access Point / Station</td><td>MAC</td><td>Medium Access Control addr. / Message Auth. Code</td></tr>
+<tr><td>ARPF</td><td>Auth. cred. Repository &amp; Processing Fn</td><td>MCC/MNC/MSIN</td><td>Mobile Country / Network Code / Subscription Id Number</td></tr>
+<tr><td>AUSF</td><td>Authentication Server Function</td><td>MIC</td><td>Message Integrity Code</td></tr>
+<tr><td>AUTN/AUTS</td><td>Auth. Token / resync token</td><td>MitM</td><td>Man-in-the-Middle</td></tr>
+<tr><td>BSS(ID)/ESS</td><td>(Basic/Extended) Service Set (Id)</td><td>MME</td><td>Mobility Management Entity</td></tr>
+<tr><td>CCMP</td><td>Counter mode CBC-MAC Protocol</td><td>MODP</td><td>modular exponentiation group</td></tr>
+<tr><td>CDH/DDH/DLP</td><td>Comp./Decisional DH / Discrete Log Problem</td><td>MSK</td><td>Master Session Key (EAP)</td></tr>
+<tr><td>CK/IK</td><td>Cipher / Integrity Key</td><td>NAS/AS</td><td>Non-Access / Access Stratum</td></tr>
+<tr><td>CSPRNG</td><td>Cryptographically Secure PRNG</td><td>NSA/SA</td><td>Non-Standalone / Standalone 5G</td></tr>
+<tr><td>DH</td><td>Diffie–Hellman</td><td>OFDM</td><td>Orthogonal Freq. Division Mux</td></tr>
+<tr><td>DSSS/FHSS</td><td>Direct Seq. / Freq. Hopping Spread Spectrum</td><td>OSNMA</td><td>Open Service Nav. Message Auth.</td></tr>
+<tr><td>EAP(OL)</td><td>Extensible Auth. Protocol (over LAN)</td><td>PAKE</td><td>Password-Auth. Key Exchange</td></tr>
+<tr><td>EC(C)/ECDH</td><td>Elliptic Curve (Crypto) / EC Diffie–Hellman</td><td>PBKDF2</td><td>Password-Based KDF 2</td></tr>
+<tr><td>ECIES</td><td>EC Integrated Encryption Scheme</td><td>PMF</td><td>Protected Management Frames</td></tr>
+<tr><td>EIRP</td><td>Equiv. Isotropically Radiated Power</td><td>PMK/PTK</td><td>Pairwise Master / Transient Key</td></tr>
+<tr><td>EKE</td><td>Encrypted Key Exchange</td><td>PN</td><td>Packet Number</td></tr>
+<tr><td>EPS</td><td>Evolved Packet System (4G)</td><td>PRF/PRNG</td><td>Pseudo-Random Function / Number Gen.</td></tr>
+<tr><td>FS/PCS</td><td>Forward Secrecy / Post-Compromise Security</td><td>RADIUS</td><td>Remote Auth. Dial-In User Service</td></tr>
+<tr><td>FSM/EFSM</td><td>(Extended) Finite State Machine</td><td>RAND/RES/XRES</td><td>random challenge / response / expected</td></tr>
+<tr><td>FSPL</td><td>Free Space Path Loss</td><td>RSN IE</td><td>Robust Security Network Info Element</td></tr>
+<tr><td>GMK/GTK</td><td>Group Master / Temporal Key</td><td>RSSI</td><td>Received Signal Strength Indicator</td></tr>
+<tr><td>GNSS</td><td>Global Navigation Satellite System</td><td>SAE</td><td>Simultaneous Auth. of Equals</td></tr>
+<tr><td>GUTI/TMSI</td><td>Globally Unique Temp. Id / Temp. Mobile Subscr. Id</td><td>SEAF</td><td>Security Anchor Function</td></tr>
+<tr><td>H2E</td><td>Hash-to-Element</td><td>SIDF</td><td>Subscr. Id De-concealing Function</td></tr>
+<tr><td>HLR/HSS</td><td>Home Location Register / Home Subscriber Server</td><td>SNR</td><td>Signal-to-Noise Ratio</td></tr>
+<tr><td>HMAC</td><td>Hash-based MAC</td><td>SQN</td><td>Sequence Number</td></tr>
+<tr><td>IFF</td><td>Identify Friend or Foe</td><td>SSID</td><td>Service Set Identifier (network name)</td></tr>
+<tr><td>IMEI</td><td>Intl. Mobile Equipment Identity</td><td>SUCI/SUPI</td><td>Subscr. Concealed / Permanent Id</td></tr>
+<tr><td>IMSI</td><td>Intl. Mobile Subscriber Identity</td><td>TESLA</td><td>Timed Efficient Stream Loss-tolerant Auth.</td></tr>
+<tr><td>K<sub>ASME</sub></td><td>Key Access Security Mgmt Entity</td><td>TK/TRNG</td><td>Temporal Key / True RNG</td></tr>
+<tr><td>UDM / UE</td><td>Unified Data Mgmt / User Equipment</td><td>WEP/WPA</td><td>Wired Equiv. Privacy / Wi-Fi Protected Access</td></tr></table>
+<div class="box small"><b>Last-minute rules</b>: write abbreviation in full first time · always say WHY · draw two-column figures with tildes · FSM legend · for "show": assumptions → algebra → conclusion · for attacks: what attacker has → needs → hard problem · mark own reasoning as "my analysis".</div>
+
+</div></section>
+<script>
+document.querySelectorAll('pre').forEach(e=>{let fs=6.15;while(e.scrollWidth>e.clientWidth&&fs>4.9){fs-=0.1;e.style.fontSize=fs+'pt';}});
+document.querySelectorAll('.cols').forEach(c=>{let fs=7.15;while(c.scrollWidth>c.clientWidth+1&&fs>5.9){fs-=0.05;c.style.fontSize=fs+'pt';
+ c.querySelectorAll('pre').forEach(e=>{e.style.fontSize='';let p=6.15*fs/7.15;e.style.fontSize=p+'pt';while(e.scrollWidth>e.clientWidth&&p>4.6){p-=0.1;e.style.fontSize=p+'pt';}});}
+ c.dataset.fs=fs.toFixed(2);});
+</script>
+</body></html>
