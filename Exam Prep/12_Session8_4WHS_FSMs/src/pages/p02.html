@@ -1,0 +1,101 @@
+<div class="page">
+<div class="ph"><div><span class="t">Session 8 · FSMs — AP (initiator) &amp; STA (responder)</span><span class="s">checkpoint 3 · each self-transition is its own arrow</span></div><div class="n">2 / 2</div></div>
+<div class="full">
+<div class="grid2">
+<div><h3 style="margin-top:0"><span class="u">AP · access point (initiator, Fig. 33)</span></h3><svg class="fsm" id="fsmAP" viewBox="0 0 370 560" style="height:170mm"></svg></div>
+<div><h3 style="margin-top:0"><span class="u">STA · station (responder, Fig. 34)</span></h3><svg class="fsm" id="fsmSTA" viewBox="0 0 370 560" style="height:170mm"></svg></div>
+</div>
+</div>
+<div class="cols">
+<h3><span class="u">Legend</span></h3>
+<table class="t xs">
+<tr><th>events</th><td><b>external:</b> RECEIVED_FRAME → classify() → posts an internal event. <b>internal:</b> START, TIMEOUT, and the 4 results of classify(): <b>RX_OK</b> (expected + tag ok), <b>RX_DUP</b> (repeat of peer's previous msg), <b>RX_BADVAL</b> (tag ok but value stale ⇒ replay), <b>RX_INVALID</b> (bad type/len or tag fails)</td></tr>
+<tr><th>why 4 results</th><td>RX_INVALID = integrity fail; RX_BADVAL = integrity OK but <b>freshness</b> fail ⇒ the two checks of Task 2, kept separate</td></tr>
+<tr><th>vars</th><td>n<sub>A</sub>, n<sub>S</sub>, k<sub>s</sub> = prf(PMK,S,A,n<sub>A</sub>,n<sub>S</sub>) ; retries (AP) ; idle (STA) ; N max retries</td></tr>
+<tr><th>timers</th><td>W reply wait · linger (STA, after m4) · both Mealy, nested switch</td></tr>
+</table>
+<h3><span class="u">Checkpoint 3 · what each role handles</span></h3>
+<p class="sm"><b>AP (initiator)</b> sends m1 and drives all retransmissions. In each wait state: a lost reply ⇒ TIMEOUT ⇒ resend the same frame up to N, then AP_ERROR; a duplicate of the peer's last frame ⇒ resend our last frame (idempotent, no state change); bad/invalid frames ⇒ drop + log, <b>timer keeps running</b> (garbage can't extend the deadline).</p>
+<p class="sm"><b>STA (responder)</b> waits for m1. In WAIT_M3 it separates <b>RX_BADVAL</b> (authentic but stale n<sub>A</sub> = replay, drop) from RX_INVALID (bad tag). A duplicate m1 ⇒ resend m2. If the AP goes silent, idle timeouts accumulate to N ⇒ wipe + back to IDLE. After sending m4 it <b>lingers</b>: a duplicate m3 (its m4 was lost) ⇒ resend m4, <b>never re-derive or reinstall</b> the key (this is the KRACK-safe choice).</p>
+<h3><span class="u">Deviations handled automatically</span></h3>
+<table class="t xs">
+<tr><td>peer not ready / off</td><td>TIMEOUT ⇒ resend ≤ N ⇒ ERROR / wipe</td></tr>
+<tr><td>m1/m2/m3/m4 lost</td><td>initiator resends; duplicate ⇒ cached reply</td></tr>
+<tr><td>duplicate / MAC-retry frame</td><td>RX_DUP ⇒ resend last, no double step</td></tr>
+<tr><td>replayed old-session m3</td><td>RX_BADVAL (ñ<sub>A</sub> ≠ n<sub>A</sub>) ⇒ drop</td></tr>
+<tr><td>modified / forged frame</td><td>RX_INVALID (tag fails) ⇒ drop</td></tr>
+<tr><td>lost m4 (KRACK case)</td><td>STA linger resends m4, install once</td></tr>
+<tr><td>AP silent / dead</td><td>idle = N ⇒ wipe ⇒ IDLE</td></tr>
+<tr><td>jam / loss burst</td><td>retries exhausted ⇒ ERROR, logged</td></tr>
+</table>
+<p class="xs"><b>Not stopped by the FSM:</b> offline dictionary attack (weak PMK — needs SAE), eavesdropping, traffic analysis, jamming (availability). <b>Install once</b> + replay check are what make it KRACK-safe.</p>
+<h3><span class="u">Task 5 · nested switch (AP, Appendix C)</span></h3>
+<div class="mono" style="white-space:pre-line;line-height:1.12;font-size:.68em">switch (state) {
+case IDLE:
+  if (ev==START){ nA=rand();
+    send_m1(); retries=0;
+    arm(W); state=WAIT_M2; } break;
+case WAIT_M2: switch (ev) {
+  case RX_OK: nS=rx.nS;
+    ks=prf(PMK,S,A,nA,nS);
+    send_m3(); retries=0; arm(W);
+    state=WAIT_M4; break;
+  case RX_DUP: case RX_BADVAL:
+  case RX_INVALID: drop();log(); break;
+  case TIMEOUT:
+    if (retries&lt;N){ retries++;
+      resend_m1(); arm(W); }
+    else { log("no m2"); state=ERROR; }
+    break; } break;
+case WAIT_M4: switch (ev) {
+  case RX_OK: stop(W);
+    accept(ks); state=DONE; break;
+  case RX_DUP: resend_m3(); break;
+  case RX_BADVAL: case RX_INVALID:
+    drop(); log(); break;
+  case TIMEOUT:
+    if (retries&lt;N){ retries++;
+      resend_m3(); arm(W); }
+    else { log("no m4"); state=ERROR; }
+    break; } break;
+case DONE: case ERROR: break; }</div>
+<p class="xs"><b>classify(frame):</b> tag-check ⇒ RX_INVALID on fail; else freshness ⇒ RX_BADVAL if ñ<sub>A</sub> stale, RX_DUP if it repeats peer's last msg, else RX_OK. Libs: ttm4138 communication / setup / utils, aead (ascon_aead_encrypt/decrypt) or auth / auth_verify, rng.</p>
+</div>
+</div>
+<script>
+fsm('fsmAP',{r:23,fs:11,states:[
+ {id:'i',x:150,y:46,label:'IDLE',start:'t'},
+ {id:'w2',x:150,y:210,r:27,label:'WAIT',sub:'m2'},
+ {id:'w4',x:150,y:380,r:27,label:'WAIT',sub:'m4'},
+ {id:'d',x:150,y:520,label:'DONE',term:true},
+ {id:'e',x:325,y:295,label:'ERROR',term:true}],
+ edges:[
+ {f:'i',t:'w2',l:'START /|n_A←rand, send m1,|retries←0, arm W'},
+ {f:'w2',t:'w4',l:'RX_OK [tag ok] /|n_S←m2, k_s←prf(…),|send m3, arm W'},
+ {f:'w4',t:'d',l:'RX_OK [tag ok] /|stop W, accept k_s'},
+ {f:'w2',t:'e',l:'TO [retries = N] /|log "no m2"',side:1,lx:-2,ly:-6},
+ {f:'w4',t:'e',l:'TO [retries = N] /|log "no m4"',side:1,lx:-2,ly:12}],
+ loops:[
+ {s:'i',d:'r',size:16,l:'other / ignore'},
+ {s:'w2',d:186,size:22,sp:.5,l:'TO [r < N] /|retries++,|resend m1'},
+ {s:'w2',d:132,size:22,sp:.4,l:'RX_DUP, RX_BADVAL,|RX_INVALID / drop'},
+ {s:'w4',d:186,size:22,sp:.5,l:'TO [r < N] /|retries++,|resend m3'},
+ {s:'w4',d:135,size:20,sp:.36,l:'RX_DUP (m2) /|resend m3'},
+ {s:'w4',d:230,size:20,sp:.36,l:'RX_BADVAL,|RX_INVALID /|drop, log'}]});
+fsm('fsmSTA',{r:23,fs:11,states:[
+ {id:'i',x:135,y:46,label:'IDLE',start:'t'},
+ {id:'w3',x:135,y:250,r:27,label:'WAIT',sub:'m3'},
+ {id:'d',x:135,y:470,r:25,label:'DONE',term:false}],
+ edges:[
+ {f:'i',t:'w3',l:'RX_OK [m1 ok] /|n_A←m1, n_S←rand, k_s←prf(…),|send m2, idle←0, arm W'},
+ {f:'w3',t:'d',l:'RX_OK [tag ok, ñ_A = n_A] /|send m4, arm linger'},
+ {f:'w3',t:'i',l:'TO [idle = N] /|log "AP silent",|wipe state',b:-96,side:-1,lx:4},
+ {f:'d',t:'i',l:'TO (linger over) /|wipe, ready for|new session',b:-150,side:-1,lx:2}],
+ loops:[
+ {s:'i',d:195,size:20,sp:.5,l:'RX_INVALID / drop, log|TIMEOUT, START / ignore'},
+ {s:'w3',d:12,size:26,sp:.5,l:'RX_DUP (m1) /|resend m2'},
+ {s:'w3',d:52,size:24,sp:.4,l:'RX_BADVAL (stale n_A),|RX_INVALID / drop, log'},
+ {s:'w3',d:-12,size:26,sp:.5,l:'TO [idle < N] /|idle++, arm W'},
+ {s:'d',d:12,size:22,sp:.44,l:'RX_DUP (m3) /|resend m4 (no reinstall)'},
+ {s:'d',d:52,size:22,sp:.4,l:'RX_OK, RX_BADVAL,|RX_INVALID / drop, log'}]});
+</script>

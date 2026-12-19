@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>TTM4138 handwritten exam sheet (20 pages)</title>
+<style>
+@font-face{font-family:'Hand';src:url('Caveat.ttf') format('truetype');font-weight:400 700;}
+@font-face{font-family:'HandSym';src:local('DejaVu Sans');size-adjust:78%;
+  unicode-range:U+2190-22FF,U+27E8-27E9,U+2032,U+00B7,U+00D7,U+221A,U+2205-2209,U+25A0-25FF,U+2713-2717,U+2605,U+2016,U+0303,U+2080-2089,U+2070-207F,U+03B1-03C9,U+0391-03A9;}
+:root{--ink:#1d3c9e;--ink2:#132e85;--faint:rgba(29,60,158,.35);}
+@page{size:A4;margin:0}
+html,body{margin:0;padding:0;background:#ddd}
+body{font-family:'Hand','HandSym','DejaVu Sans',sans-serif;color:var(--ink);font-size:14.2px;line-height:1.06;font-weight:500;font-variant-ligatures:none;font-feature-settings:'liga' 0,'calt' 1}
+.page{width:210mm;height:297mm;box-sizing:border-box;padding:6mm 7mm 5mm 8mm;background:#fff;margin:0 auto 6mm;display:flex;flex-direction:column;overflow:hidden;position:relative;break-after:page;page-break-after:always}
+@media print{body{background:#fff}.page{margin:0}}
+.ph{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--ink2);margin-bottom:3px;padding-bottom:1px;flex:none}
+.ph>div:first-child{flex:1;min-width:0}
+.ph .t{font-size:21.5px;font-weight:700;color:var(--ink2);letter-spacing:.2px}
+.ph .n{font-size:17px;font-weight:700;white-space:nowrap;margin-left:6px}
+.ph .s{font-size:11.5px;opacity:.85;margin-left:8px;font-weight:500}
+.cols{flex:1 1 auto;min-height:0;column-count:2;column-gap:5mm;column-fill:auto;column-rule:1px dashed var(--faint);overflow:hidden}
+.cols3{column-count:3;column-gap:4mm}
+.full{flex:none}
+h3{font-size:18.5px;font-weight:700;color:var(--ink2);margin:4px 0 1px;line-height:1;break-after:avoid}
+h3 span.u{border-bottom:1.6px solid var(--ink2)}
+h4{font-size:15.5px;font-weight:700;margin:3px 0 0;line-height:1;break-after:avoid;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
+p{margin:1px 0 2px}
+ul,ol{margin:0 0 2px;padding-left:15px}
+li{margin:0}
+b,.b{font-weight:700;color:var(--ink2)}
+.box{border:1.4px solid var(--ink);border-radius:14px 3px 12px 4px/4px 12px 3px 14px;padding:2px 5px;margin:3px 0;break-inside:avoid}
+.box2{border:2.2px solid var(--ink2);border-radius:3px 14px 4px 12px/12px 4px 14px 3px;padding:2px 5px;margin:3px 0;break-inside:avoid}
+.dash{border:1.3px dashed var(--ink);border-radius:8px;padding:2px 5px;margin:3px 0;break-inside:avoid}
+.off{font-weight:700;border:1.2px solid var(--ink);border-radius:5px;padding:0 3px;font-size:.88em;margin-right:2px}
+.my{font-style:italic;font-size:.92em}
+.ex{font-weight:700;background:rgba(29,60,158,.07);}
+.sm{font-size:.9em}.xs{font-size:.82em}.lg{font-size:1.12em}
+.c{text-align:center}
+.nb{break-inside:avoid}
+.u1{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
+.hl{border-bottom:1.4px solid var(--ink)}
+.circ{border:1.3px solid var(--ink);border-radius:50%;padding:0 4px}
+table.t{border-collapse:collapse;width:100%;margin:2px 0 3px;break-inside:avoid;font-size:.96em}
+table.t td,table.t th{border:1px solid var(--faint);padding:0 3px;vertical-align:top;line-height:1.02}
+table.t th{font-weight:700;color:var(--ink2);text-align:left;border-bottom:1.5px solid var(--ink)}
+table.t.n td{border:none;padding:0 3px 0 0}
+.tl{position:relative;display:inline-block}
+.tl::after{content:'~';position:absolute;left:0;right:0;top:-.62em;text-align:center;font-size:.95em;line-height:1}
+.ov{text-decoration:overline}
+.mono{letter-spacing:.3px}
+sub,sup{font-size:.72em;line-height:0}
+.ind{padding-left:12px}
+.ind2{padding-left:24px}
+.arr{font-family:'HandSym','DejaVu Sans';font-size:.85em}
+hr{border:none;border-top:1px dashed var(--faint);margin:3px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 6mm}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 4mm}
+/* protocol diagrams */
+.proto{display:grid;grid-template-columns:var(--pc,1fr 92px 1fr);column-gap:3px;margin:2px 0 3px;break-inside:avoid;align-items:center}
+.proto .L,.proto .R,.proto .N{line-height:1.05;padding:0}
+.proto .R{padding-left:4px}
+.proto .N{font-size:.86em;padding-left:5px;border-left:1px dotted var(--faint)}
+.proto .hd{font-weight:700;font-size:1.12em;border-bottom:1.5px solid var(--ink)}
+.proto .M{position:relative;height:1.75em}
+.proto .M svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+.proto .sp{grid-column:1/-1;text-align:center}
+.proto .mid{text-align:center;font-size:.9em}
+/* fsm */
+svg.fsm{width:100%;display:block;overflow:visible;break-inside:avoid}
+svg text{font-family:'Hand','HandSym';fill:var(--ink)}
+.cap{font-size:.9em;text-align:center;margin-top:-2px}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute">
+ <defs>
+  <filter id="wob" filterUnits="userSpaceOnUse" x="-100" y="-100" width="3000" height="3000">
+   <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3" result="n"/>
+   <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+   <path d="M0,0.8 L9.5,5 L0,9.2" fill="none" stroke="#1d3c9e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </marker>
+ </defs>
+</svg>
+<div class="page">
+<div class="ph"><div><span class="t">Session 8 · WPA2 4-way handshake (Fig. 2, Ascon)</span><span class="s">checkpoints 1, 2, 5 · ideal path</span></div><div class="n">1 / 2</div></div>
+<div class="full">
+<div class="box"><b>Setup:</b> S (station) and A (access point) share <b>PMK ∈<sub>R</sub> {0,1}<sup>128</sup></b>, possibly = h(password). Goal: prove to each other they hold the same PMK and agree a fresh session key K<sub>S</sub> = K<sub>A</sub>, without ever sending PMK or the key. ⟨data, [.]⟩<sub>K</sub> = Ascon AEAD tag under K, <b>empty</b> plaintext ⇒ integrity only, nothing encrypted. Tilde = received (untrusted). A is the <b>initiator</b> (sends m1).</div>
+<h3><span class="u">Ideal path (Fig. 2)</span></h3>
+<div class="proto" style="--pc:1.1fr 150px 1fr .9fr;row-gap:3px">
+ <div class="L hd">S · station (supplicant)</div><div></div><div class="R hd">A · access point (initiator)</div><div class="N hd" style="font-size:1em">annotations</div>
+ <div class="L">PMK ∈<sub>R</sub> {0,1}<sup>128</sup></div><div class="mid xs">shared PMK</div><div class="R">PMK ; n<sub>A</sub> ∈<sub>R</sub> {0,1}<sup>64</sup></div><div class="N">A draws fresh nonce n<sub>A</sub></div>
+ <div class="L">Check m̃<sub>1</sub> (parse, type, suite)</div><div class="M" data-d="l" data-l="m1" data-l2="(A, n_A, &quot;Ascon&quot;)"></div><div class="R">m<sub>1</sub> ← (A, n<sub>A</sub>, "Ascon")</div><div class="N"><b>m1 has no tag</b> (no key yet): public challenge</div>
+ <div class="L">n<sub>S</sub> ∈<sub>R</sub> {0,1}<sup>64</sup><br>K<sub>S</sub> = prf(PMK, S, A, ñ<sub>A</sub>, n<sub>S</sub>)</div><div class="M" data-d="r" data-l="m2" data-l2="⟨S, n_S, [.]⟩_KS"></div><div class="R">Check m̃<sub>2</sub><br>K<sub>A</sub> = prf(PMK, S, A, n<sub>A</sub>, ñ<sub>S</sub>)<br>Verify m̃<sub>2</sub> authentic (tag under K<sub>A</sub>)</div><div class="N">n<sub>S</sub> in clear so A can derive K<sub>A</sub> <b>before</b> checking the tag; ⇒ K<sub>A</sub> = K<sub>S</sub></div>
+ <div class="L">Check m̃<sub>3</sub> (tag under K<sub>S</sub>, ñ<sub>A</sub> = n<sub>A</sub>?)<br>Assert authentic key K<sub>S</sub></div><div class="M" data-d="l" data-l="m3" data-l2="⟨A, n_A, [.]⟩_KA"></div><div class="R">m<sub>3</sub> ← ⟨A, n<sub>A</sub>, [.]⟩<sub>KA</sub></div><div class="N">m3 repeats n<sub>A</sub> ⇒ authenticates m1 after the fact + proves A holds the key</div>
+ <div class="L">m<sub>4</sub> ← ⟨S, [.]⟩<sub>KS</sub></div><div class="M" data-d="r" data-l="m4" data-l2="⟨S, [.]⟩_KS"></div><div class="R">Check m̃<sub>4</sub><br>Assert authentic key K<sub>A</sub> ; install</div><div class="N">m4 has no nonce (format ≠ m2) ⇒ just a receipt: "S holds the key"</div>
+</div>
+</div>
+<div class="cols">
+<h3><span class="u">Checkpoint 1 · offline dictionary attack</span></h3>
+<p class="sm">Everything needed to recompute the m2 tag is sent <b>in the clear</b>: identities S, A (MAC addresses), n<sub>A</sub> (m1), n<sub>S</sub> (m2), the public AEAD nonce + the tag. The <b>only</b> secret is the password inside PMK. A passive eavesdropper who recorded m1 + m2 does, fully offline:</p>
+<ol class="sm">
+<li>Guess a password w.</li>
+<li>PMK<sub>w</sub> = h(w) ; K<sub>w</sub> = prf(PMK<sub>w</sub>, S, A, n<sub>A</sub>, n<sub>S</sub>).</li>
+<li>Recompute the AEAD tag of m2 under K<sub>w</sub> with the captured AEAD nonce + AD; compare with the captured tag.</li>
+<li>Match ⇒ w is the password. Else next guess.</li>
+</ol>
+<p class="sm">No more interaction after one capture; guesses are independent ⇒ parallelises (GPU). <b>Same weakness as real WPA2-PSK</b> (ANonce, SNonce, MIC of M1/M2 in clear). Fix = WPA3 SAE: testing a guess needs CDH (Session 9). A long random PMK also defeats it.</p>
+<h3><span class="u">Checkpoint 2 · the 128-bit AEAD nonce</span></h3>
+<p class="sm">Ascon-AEAD128 needs a nonce <b>never reused under one key</b>. The protocol nonces n<sub>A</sub>, n<sub>S</sub> are only 64 bit and already used for key derivation ⇒ keep them separate. Solution (as S7): every frame carries its <b>own fresh random 128-bit nonce</b> from the hardware RNG (<span class="mono">esp_fill_random()</span>), sent in clear next to the tag. Repeat probability negligible, no counter to store or sync, survives reboot. (A per-key counter also works but must never roll back ⇒ a reboot could reuse a nonce ⇒ avoid here.)</p>
+<h3><span class="u">Task 2 · integrity ≠ replay protection</span></h3>
+<p class="sm">The AEAD <b>tag</b> proves a frame is authentic and unmodified (<b>integrity</b>) — but a valid old frame has a valid tag too. A replayed m3 from a past session verifies perfectly, yet its n<sub>A</sub> is stale. So the station does <b>two separate checks</b>: (1) tag valid? (integrity) then, only if it passes, (2) ñ<sub>A</sub> = the n<sub>A</sub> this session produced? (<b>freshness / replay</b>). One check cannot do both ⇒ they must be distinct protocol-level checks (events RX_INVALID vs RX_BADVAL on p. 2).</p>
+<h3><span class="u">Frame on the air</span></h3>
+<p class="sm" style="margin-bottom:1px">AEAD frame (lab): &nbsp;<span class="mono">type(1) ‖ id(6) ‖ wnonce(8) ‖ AEADnonce(16) ‖ [ ] ‖ tag(16)</span></p>
+<p class="xs">AD = type ‖ id ‖ wnonce (authenticated, visible). wnonce = the protocol nonce n<sub>A</sub>/n<sub>S</sub>. No encrypted plaintext. m1 is plain (A, n<sub>A</sub>, suite) with no tag.</p>
+<h3><span class="u">Checkpoint 5 · password found</span></h3>
+<div class="box"><b>Solveig123</b> — a Norwegian first name + common suffix. Found with a wordlist of Norwegian names × suffixes (digits, years, !), then verified by recomputing the m2/m3/m4 tags on the host with the lab's own h(), prf(), ascon_aead_encrypt(): all three matched the capture.</div>
+<h3><span class="u">This lab vs real WPA2</span></h3>
+<table class="t xs">
+<tr><th></th><th>lab (Fig. 2)</th><th>real 802.11i</th></tr>
+<tr><td>nonce size</td><td>64 bit</td><td>256 bit (ANonce, SNonce)</td></tr>
+<tr><td>key</td><td>one K<sub>S</sub> = K<sub>A</sub></td><td>PTK = KCK ‖ KEK ‖ TK</td></tr>
+<tr><td>tag</td><td>Ascon AEAD</td><td>MIC under KCK</td></tr>
+<tr><td>m1</td><td>no tag</td><td>no MIC (no key yet)</td></tr>
+<tr><td>replay</td><td>n<sub>A</sub> re-check</td><td>EAPOL replay counter</td></tr>
+<tr><td>group key</td><td>—</td><td>GTK wrapped in M3</td></tr>
+</table>
+<p class="xs"><b>KRACK:</b> if M4 is lost the AP resends M3; a client that <b>reinstalls</b> the PTK resets its packet number ⇒ keystream reuse. Fix (here): install the key <b>once</b>, answer a duplicate m3 by resending m4 only (STA DONE loop, p. 2).</p>
+<p class="xs"><b>Why m1 is unprotected ⇒ no chosen-message attack:</b> m1's n<sub>A</sub> and "Ascon" are attacker-choosable, but the values that get <b>tagged</b> (m2–m4) are each sender's own, under a fresh per-run key ⇒ an attacker can change a key <b>input</b>, never get a tag on chosen bytes under a fixed key.</p></div>
+</div>
+
+<div class="page">
+<div class="ph"><div><span class="t">Session 8 · FSMs — AP (initiator) &amp; STA (responder)</span><span class="s">checkpoint 3 · each self-transition is its own arrow</span></div><div class="n">2 / 2</div></div>
+<div class="full">
+<div class="grid2">
+<div><h3 style="margin-top:0"><span class="u">AP · access point (initiator, Fig. 33)</span></h3><svg class="fsm" id="fsmAP" viewBox="0 0 370 560" style="height:170mm"></svg></div>
+<div><h3 style="margin-top:0"><span class="u">STA · station (responder, Fig. 34)</span></h3><svg class="fsm" id="fsmSTA" viewBox="0 0 370 560" style="height:170mm"></svg></div>
+</div>
+</div>
+<div class="cols">
+<h3><span class="u">Legend</span></h3>
+<table class="t xs">
+<tr><th>events</th><td><b>external:</b> RECEIVED_FRAME → classify() → posts an internal event. <b>internal:</b> START, TIMEOUT, and the 4 results of classify(): <b>RX_OK</b> (expected + tag ok), <b>RX_DUP</b> (repeat of peer's previous msg), <b>RX_BADVAL</b> (tag ok but value stale ⇒ replay), <b>RX_INVALID</b> (bad type/len or tag fails)</td></tr>
+<tr><th>why 4 results</th><td>RX_INVALID = integrity fail; RX_BADVAL = integrity OK but <b>freshness</b> fail ⇒ the two checks of Task 2, kept separate</td></tr>
+<tr><th>vars</th><td>n<sub>A</sub>, n<sub>S</sub>, k<sub>s</sub> = prf(PMK,S,A,n<sub>A</sub>,n<sub>S</sub>) ; retries (AP) ; idle (STA) ; N max retries</td></tr>
+<tr><th>timers</th><td>W reply wait · linger (STA, after m4) · both Mealy, nested switch</td></tr>
+</table>
+<h3><span class="u">Checkpoint 3 · what each role handles</span></h3>
+<p class="sm"><b>AP (initiator)</b> sends m1 and drives all retransmissions. In each wait state: a lost reply ⇒ TIMEOUT ⇒ resend the same frame up to N, then AP_ERROR; a duplicate of the peer's last frame ⇒ resend our last frame (idempotent, no state change); bad/invalid frames ⇒ drop + log, <b>timer keeps running</b> (garbage can't extend the deadline).</p>
+<p class="sm"><b>STA (responder)</b> waits for m1. In WAIT_M3 it separates <b>RX_BADVAL</b> (authentic but stale n<sub>A</sub> = replay, drop) from RX_INVALID (bad tag). A duplicate m1 ⇒ resend m2. If the AP goes silent, idle timeouts accumulate to N ⇒ wipe + back to IDLE. After sending m4 it <b>lingers</b>: a duplicate m3 (its m4 was lost) ⇒ resend m4, <b>never re-derive or reinstall</b> the key (this is the KRACK-safe choice).</p>
+<h3><span class="u">Deviations handled automatically</span></h3>
+<table class="t xs">
+<tr><td>peer not ready / off</td><td>TIMEOUT ⇒ resend ≤ N ⇒ ERROR / wipe</td></tr>
+<tr><td>m1/m2/m3/m4 lost</td><td>initiator resends; duplicate ⇒ cached reply</td></tr>
+<tr><td>duplicate / MAC-retry frame</td><td>RX_DUP ⇒ resend last, no double step</td></tr>
+<tr><td>replayed old-session m3</td><td>RX_BADVAL (ñ<sub>A</sub> ≠ n<sub>A</sub>) ⇒ drop</td></tr>
+<tr><td>modified / forged frame</td><td>RX_INVALID (tag fails) ⇒ drop</td></tr>
+<tr><td>lost m4 (KRACK case)</td><td>STA linger resends m4, install once</td></tr>
+<tr><td>AP silent / dead</td><td>idle = N ⇒ wipe ⇒ IDLE</td></tr>
+<tr><td>jam / loss burst</td><td>retries exhausted ⇒ ERROR, logged</td></tr>
+</table>
+<p class="xs"><b>Not stopped by the FSM:</b> offline dictionary attack (weak PMK — needs SAE), eavesdropping, traffic analysis, jamming (availability). <b>Install once</b> + replay check are what make it KRACK-safe.</p>
+<h3><span class="u">Task 5 · nested switch (AP, Appendix C)</span></h3>
+<div class="mono" style="white-space:pre-line;line-height:1.12;font-size:.68em">switch (state) {
+case IDLE:
+  if (ev==START){ nA=rand();
+    send_m1(); retries=0;
+    arm(W); state=WAIT_M2; } break;
+case WAIT_M2: switch (ev) {
+  case RX_OK: nS=rx.nS;
+    ks=prf(PMK,S,A,nA,nS);
+    send_m3(); retries=0; arm(W);
+    state=WAIT_M4; break;
+  case RX_DUP: case RX_BADVAL:
+  case RX_INVALID: drop();log(); break;
+  case TIMEOUT:
+    if (retries&lt;N){ retries++;
+      resend_m1(); arm(W); }
+    else { log("no m2"); state=ERROR; }
+    break; } break;
+case WAIT_M4: switch (ev) {
+  case RX_OK: stop(W);
+    accept(ks); state=DONE; break;
+  case RX_DUP: resend_m3(); break;
+  case RX_BADVAL: case RX_INVALID:
+    drop(); log(); break;
+  case TIMEOUT:
+    if (retries&lt;N){ retries++;
+      resend_m3(); arm(W); }
+    else { log("no m4"); state=ERROR; }
+    break; } break;
+case DONE: case ERROR: break; }</div>
+<p class="xs"><b>classify(frame):</b> tag-check ⇒ RX_INVALID on fail; else freshness ⇒ RX_BADVAL if ñ<sub>A</sub> stale, RX_DUP if it repeats peer's last msg, else RX_OK. Libs: ttm4138 communication / setup / utils, aead (ascon_aead_encrypt/decrypt) or auth / auth_verify, rng.</p>
+</div>
+</div>
+
+
+<script>
+const INK='#1d3c9e';
+// protocol arrows: <div class="M" data-d="r|l|b" data-l="m1"></div>
+document.querySelectorAll('.proto .M').forEach(m=>{
+  const d=m.dataset.d||'r', l=m.dataset.l||'', l2=m.dataset.l2||'';
+  const W=m.getBoundingClientRect().width||84, H=m.getBoundingClientRect().height||24, y=Math.round(H*0.62);
+  let path;
+  if(d==='r') path=`<path d="M2,${y} Q${W/2},${y+2} ${W-2},${y}" marker-end="url(#ah)"/>`;
+  else if(d==='l') path=`<path d="M${W-2},${y} Q${W/2},${y+2} 2,${y}" marker-end="url(#ah)"/>`;
+  else path=`<path d="M3,${y} L${W-3},${y}" marker-end="url(#ah)" marker-start="url(#ah)"/>`;
+  m.innerHTML=`<svg width="${W}" height="${H}"><g filter="url(#wob)" fill="none" stroke="${INK}" stroke-width="1.5" stroke-linecap="round">${path}</g></svg>`+
+   `<div style="position:absolute;left:0;right:0;top:-.05em;text-align:center;font-weight:700;font-size:.95em;line-height:1">${l}</div>`+
+   (l2?`<div style="position:absolute;left:0;right:0;top:${y+2}px;text-align:center;font-size:.76em;line-height:1">${l2}</div>`:'');
+});
+// FSM renderer
+function fsm(id,spec){
+  const svg=document.getElementById(id); if(!svg) return;
+  const R=spec.r||17, S={}; spec.states.forEach(s=>S[s.id]=s);
+  let g='<g filter="url(#wob)" fill="none" stroke="'+INK+'" stroke-width="1.4" stroke-linecap="round">', t='';
+  const fs=spec.fs||13;
+  spec.states.forEach(s=>{
+    const r=s.r||R;
+    g+=`<circle cx="${s.x}" cy="${s.y}" r="${r}"/>`;
+    if(s.term) g+=`<circle cx="${s.x}" cy="${s.y}" r="${r-3.5}"/>`;
+    if(s.start){const a=s.start; const dx=a==='l'?-1:0, dy=a==='t'?-1:0;
+      g+=`<path d="M${s.x+dx*(r+22)},${s.y+dy*(r+20)} L${s.x+dx*(r+2)},${s.y+dy*(r+2)}" marker-end="url(#ah)"/>`;
+      t+=`<circle cx="${s.x+dx*(r+24)}" cy="${s.y+dy*(r+22)}" r="3" fill="${INK}"/>`;}
+    t+=`<text x="${s.x}" y="${s.y+ (s.sub?-1:4.5)}" text-anchor="middle" font-size="${s.fs||fs+1}" font-weight="700">${s.label||s.id}</text>`;
+    if(s.sub) t+=`<text x="${s.x}" y="${s.y+10}" text-anchor="middle" font-size="${fs-3}">${s.sub}</text>`;
+  });
+  (spec.edges||[]).forEach(e=>{
+    const a=S[e.f], b=S[e.t], ra=a.r||R, rb=b.r||R;
+    const dx=b.x-a.x, dy=b.y-a.y, L=Math.hypot(dx,dy), ux=dx/L, uy=dy/L, nx=-uy, ny=ux;
+    const bend=e.b||0;
+    const mx=(a.x+b.x)/2+nx*bend, my=(a.y+b.y)/2+ny*bend;
+    const sa=Math.atan2(my-a.y,mx-a.x), sb=Math.atan2(my-b.y,mx-b.x);
+    const x1=a.x+ra*Math.cos(sa), y1=a.y+ra*Math.sin(sa), x2=b.x+(rb+1)*Math.cos(sb), y2=b.y+(rb+1)*Math.sin(sb);
+    const cx=2*mx-(x1+x2)/2, cy=2*my-(y1+y2)/2;
+    g+=`<path d="M${x1},${y1} Q${cx},${cy} ${x2},${y2}" marker-end="url(#ah)" ${e.dash?'stroke-dasharray="4 3"':''}/>`;
+    const f=e.fs||fs, nl=String(e.l||'').split('|').length;
+    let side=bend>0?1:-1; if(e.side) side=e.side;
+    let px=mx+nx*side*6, py=my+ny*side*6, anchor=e.a||'middle';
+    const vy=ny*side;
+    if(vy<-0.3){ py-= (nl-1)*f*0.95 + 1; }
+    else if(vy>0.3){ py+= f*0.8; }
+    else { anchor=e.a||((nx*side)>0?'start':'end'); py+=f*0.3-(nl-1)*f*0.47; }
+    t+=label(px+(e.lx||0),py+(e.ly||0),e.l,anchor,f);
+  });
+  (spec.loops||[]).forEach(e=>{
+    const s=S[e.s], r=s.r||R, dir=e.d||'t';
+    const ang=(typeof dir==='number'?dir:{t:-90,b:90,l:180,r:0}[dir])*Math.PI/180;
+    const sp=e.sp||0.45, a1=ang-sp, a2=ang+sp, ext=e.size||26;
+    const x1=s.x+r*Math.cos(a1), y1=s.y+r*Math.sin(a1), x2=s.x+(r+1)*Math.cos(a2), y2=s.y+(r+1)*Math.sin(a2);
+    const D=r+1.9*ext;
+    const c1x=s.x+D*Math.cos(a1-0.2), c1y=s.y+D*Math.sin(a1-0.2);
+    const c2x=s.x+D*Math.cos(a2+0.2), c2y=s.y+D*Math.sin(a2+0.2);
+    g+=`<path d="M${x1},${y1} C${c1x},${c1y} ${c2x},${c2y} ${x2},${y2}" marker-end="url(#ah)" ${e.dash?'stroke-dasharray="4 3"':''}/>`;
+    const peak=0.25*r*Math.cos(sp)+0.75*D*Math.cos(sp+0.2)+4;
+    const f=e.fs||fs, nl=String(e.l||'').split('|').length;
+    let lx=s.x+peak*Math.cos(ang), ly=s.y+peak*Math.sin(ang);
+    const sn=Math.sin(ang), cs=Math.cos(ang);
+    if(sn<-0.5) ly-= (nl-1)*f*0.95+1; else if(sn>0.5) ly+=f*0.8; else ly+=f*0.3-(nl-1)*f*0.47;
+    const anc=e.a||(cs<-0.35?'end':cs>0.35?'start':'middle');
+    t+=label(lx+(e.lx||0),ly+(e.ly||0),e.l,anc,f);
+  });
+  (spec.text||[]).forEach(x=>{t+=label(x.x,x.y,x.l,x.a||'start',x.fs||fs,x.w);});
+  (spec.lines||[]).forEach(x=>{g+=`<path d="${x.d}" ${x.arrow?'marker-end="url(#ah)"':''} ${x.dash?'stroke-dasharray="4 3"':''} ${x.sw?'stroke-width="'+x.sw+'"':''}/>`;});
+  g+='</g>';
+  svg.innerHTML=g+t;
+}
+function label(x,y,l,anchor,fs,w){
+  if(!l) return '';
+  const lines=String(l).split('|'); let out='';
+  lines.forEach((ln,i)=>{out+=`<text x="${x}" y="${y+i*(fs*0.95)}" text-anchor="${anchor}" font-size="${fs}" ${w?'font-weight="'+w+'"':''}>${ln}</text>`;});
+  return out;
+}
+</script>
+<script>
+
+fsm('fsmAP',{r:23,fs:11,states:[
+ {id:'i',x:150,y:46,label:'IDLE',start:'t'},
+ {id:'w2',x:150,y:210,r:27,label:'WAIT',sub:'m2'},
+ {id:'w4',x:150,y:380,r:27,label:'WAIT',sub:'m4'},
+ {id:'d',x:150,y:520,label:'DONE',term:true},
+ {id:'e',x:325,y:295,label:'ERROR',term:true}],
+ edges:[
+ {f:'i',t:'w2',l:'START /|n_A←rand, send m1,|retries←0, arm W'},
+ {f:'w2',t:'w4',l:'RX_OK [tag ok] /|n_S←m2, k_s←prf(…),|send m3, arm W'},
+ {f:'w4',t:'d',l:'RX_OK [tag ok] /|stop W, accept k_s'},
+ {f:'w2',t:'e',l:'TO [retries = N] /|log "no m2"',side:1,lx:-2,ly:-6},
+ {f:'w4',t:'e',l:'TO [retries = N] /|log "no m4"',side:1,lx:-2,ly:12}],
+ loops:[
+ {s:'i',d:'r',size:16,l:'other / ignore'},
+ {s:'w2',d:186,size:22,sp:.5,l:'TO [r < N] /|retries++,|resend m1'},
+ {s:'w2',d:132,size:22,sp:.4,l:'RX_DUP, RX_BADVAL,|RX_INVALID / drop'},
+ {s:'w4',d:186,size:22,sp:.5,l:'TO [r < N] /|retries++,|resend m3'},
+ {s:'w4',d:135,size:20,sp:.36,l:'RX_DUP (m2) /|resend m3'},
+ {s:'w4',d:230,size:20,sp:.36,l:'RX_BADVAL,|RX_INVALID /|drop, log'}]});
+fsm('fsmSTA',{r:23,fs:11,states:[
+ {id:'i',x:135,y:46,label:'IDLE',start:'t'},
+ {id:'w3',x:135,y:250,r:27,label:'WAIT',sub:'m3'},
+ {id:'d',x:135,y:470,r:25,label:'DONE',term:false}],
+ edges:[
+ {f:'i',t:'w3',l:'RX_OK [m1 ok] /|n_A←m1, n_S←rand, k_s←prf(…),|send m2, idle←0, arm W'},
+ {f:'w3',t:'d',l:'RX_OK [tag ok, ñ_A = n_A] /|send m4, arm linger'},
+ {f:'w3',t:'i',l:'TO [idle = N] /|log "AP silent",|wipe state',b:-96,side:-1,lx:4},
+ {f:'d',t:'i',l:'TO (linger over) /|wipe, ready for|new session',b:-150,side:-1,lx:2}],
+ loops:[
+ {s:'i',d:195,size:20,sp:.5,l:'RX_INVALID / drop, log|TIMEOUT, START / ignore'},
+ {s:'w3',d:12,size:26,sp:.5,l:'RX_DUP (m1) /|resend m2'},
+ {s:'w3',d:52,size:24,sp:.4,l:'RX_BADVAL (stale n_A),|RX_INVALID / drop, log'},
+ {s:'w3',d:-12,size:26,sp:.5,l:'TO [idle < N] /|idle++, arm W'},
+ {s:'d',d:12,size:22,sp:.44,l:'RX_DUP (m3) /|resend m4 (no reinstall)'},
+ {s:'d',d:52,size:22,sp:.4,l:'RX_OK, RX_BADVAL,|RX_INVALID / drop, log'}]});
+
+</script>
+</body></html>

@@ -1,0 +1,46 @@
+<div class="page">
+<div class="ph"><div><span class="t">Session 8 · WPA2 4-way handshake (Fig. 2, Ascon)</span><span class="s">checkpoints 1, 2, 5 · ideal path</span></div><div class="n">1 / 2</div></div>
+<div class="full">
+<div class="box"><b>Setup:</b> S (station) and A (access point) share <b>PMK ∈<sub>R</sub> {0,1}<sup>128</sup></b>, possibly = h(password). Goal: prove to each other they hold the same PMK and agree a fresh session key K<sub>S</sub> = K<sub>A</sub>, without ever sending PMK or the key. ⟨data, [.]⟩<sub>K</sub> = Ascon AEAD tag under K, <b>empty</b> plaintext ⇒ integrity only, nothing encrypted. Tilde = received (untrusted). A is the <b>initiator</b> (sends m1).</div>
+<h3><span class="u">Ideal path (Fig. 2)</span></h3>
+<div class="proto" style="--pc:1.1fr 150px 1fr .9fr;row-gap:3px">
+ <div class="L hd">S · station (supplicant)</div><div></div><div class="R hd">A · access point (initiator)</div><div class="N hd" style="font-size:1em">annotations</div>
+ <div class="L">PMK ∈<sub>R</sub> {0,1}<sup>128</sup></div><div class="mid xs">shared PMK</div><div class="R">PMK ; n<sub>A</sub> ∈<sub>R</sub> {0,1}<sup>64</sup></div><div class="N">A draws fresh nonce n<sub>A</sub></div>
+ <div class="L">Check m̃<sub>1</sub> (parse, type, suite)</div><div class="M" data-d="l" data-l="m1" data-l2="(A, n_A, &quot;Ascon&quot;)"></div><div class="R">m<sub>1</sub> ← (A, n<sub>A</sub>, "Ascon")</div><div class="N"><b>m1 has no tag</b> (no key yet): public challenge</div>
+ <div class="L">n<sub>S</sub> ∈<sub>R</sub> {0,1}<sup>64</sup><br>K<sub>S</sub> = prf(PMK, S, A, ñ<sub>A</sub>, n<sub>S</sub>)</div><div class="M" data-d="r" data-l="m2" data-l2="⟨S, n_S, [.]⟩_KS"></div><div class="R">Check m̃<sub>2</sub><br>K<sub>A</sub> = prf(PMK, S, A, n<sub>A</sub>, ñ<sub>S</sub>)<br>Verify m̃<sub>2</sub> authentic (tag under K<sub>A</sub>)</div><div class="N">n<sub>S</sub> in clear so A can derive K<sub>A</sub> <b>before</b> checking the tag; ⇒ K<sub>A</sub> = K<sub>S</sub></div>
+ <div class="L">Check m̃<sub>3</sub> (tag under K<sub>S</sub>, ñ<sub>A</sub> = n<sub>A</sub>?)<br>Assert authentic key K<sub>S</sub></div><div class="M" data-d="l" data-l="m3" data-l2="⟨A, n_A, [.]⟩_KA"></div><div class="R">m<sub>3</sub> ← ⟨A, n<sub>A</sub>, [.]⟩<sub>KA</sub></div><div class="N">m3 repeats n<sub>A</sub> ⇒ authenticates m1 after the fact + proves A holds the key</div>
+ <div class="L">m<sub>4</sub> ← ⟨S, [.]⟩<sub>KS</sub></div><div class="M" data-d="r" data-l="m4" data-l2="⟨S, [.]⟩_KS"></div><div class="R">Check m̃<sub>4</sub><br>Assert authentic key K<sub>A</sub> ; install</div><div class="N">m4 has no nonce (format ≠ m2) ⇒ just a receipt: "S holds the key"</div>
+</div>
+</div>
+<div class="cols">
+<h3><span class="u">Checkpoint 1 · offline dictionary attack</span></h3>
+<p class="sm">Everything needed to recompute the m2 tag is sent <b>in the clear</b>: identities S, A (MAC addresses), n<sub>A</sub> (m1), n<sub>S</sub> (m2), the public AEAD nonce + the tag. The <b>only</b> secret is the password inside PMK. A passive eavesdropper who recorded m1 + m2 does, fully offline:</p>
+<ol class="sm">
+<li>Guess a password w.</li>
+<li>PMK<sub>w</sub> = h(w) ; K<sub>w</sub> = prf(PMK<sub>w</sub>, S, A, n<sub>A</sub>, n<sub>S</sub>).</li>
+<li>Recompute the AEAD tag of m2 under K<sub>w</sub> with the captured AEAD nonce + AD; compare with the captured tag.</li>
+<li>Match ⇒ w is the password. Else next guess.</li>
+</ol>
+<p class="sm">No more interaction after one capture; guesses are independent ⇒ parallelises (GPU). <b>Same weakness as real WPA2-PSK</b> (ANonce, SNonce, MIC of M1/M2 in clear). Fix = WPA3 SAE: testing a guess needs CDH (Session 9). A long random PMK also defeats it.</p>
+<h3><span class="u">Checkpoint 2 · the 128-bit AEAD nonce</span></h3>
+<p class="sm">Ascon-AEAD128 needs a nonce <b>never reused under one key</b>. The protocol nonces n<sub>A</sub>, n<sub>S</sub> are only 64 bit and already used for key derivation ⇒ keep them separate. Solution (as S7): every frame carries its <b>own fresh random 128-bit nonce</b> from the hardware RNG (<span class="mono">esp_fill_random()</span>), sent in clear next to the tag. Repeat probability negligible, no counter to store or sync, survives reboot. (A per-key counter also works but must never roll back ⇒ a reboot could reuse a nonce ⇒ avoid here.)</p>
+<h3><span class="u">Task 2 · integrity ≠ replay protection</span></h3>
+<p class="sm">The AEAD <b>tag</b> proves a frame is authentic and unmodified (<b>integrity</b>) — but a valid old frame has a valid tag too. A replayed m3 from a past session verifies perfectly, yet its n<sub>A</sub> is stale. So the station does <b>two separate checks</b>: (1) tag valid? (integrity) then, only if it passes, (2) ñ<sub>A</sub> = the n<sub>A</sub> this session produced? (<b>freshness / replay</b>). One check cannot do both ⇒ they must be distinct protocol-level checks (events RX_INVALID vs RX_BADVAL on p. 2).</p>
+<h3><span class="u">Frame on the air</span></h3>
+<p class="sm" style="margin-bottom:1px">AEAD frame (lab): &nbsp;<span class="mono">type(1) ‖ id(6) ‖ wnonce(8) ‖ AEADnonce(16) ‖ [ ] ‖ tag(16)</span></p>
+<p class="xs">AD = type ‖ id ‖ wnonce (authenticated, visible). wnonce = the protocol nonce n<sub>A</sub>/n<sub>S</sub>. No encrypted plaintext. m1 is plain (A, n<sub>A</sub>, suite) with no tag.</p>
+<h3><span class="u">Checkpoint 5 · password found</span></h3>
+<div class="box"><b>Solveig123</b> — a Norwegian first name + common suffix. Found with a wordlist of Norwegian names × suffixes (digits, years, !), then verified by recomputing the m2/m3/m4 tags on the host with the lab's own h(), prf(), ascon_aead_encrypt(): all three matched the capture.</div>
+<h3><span class="u">This lab vs real WPA2</span></h3>
+<table class="t xs">
+<tr><th></th><th>lab (Fig. 2)</th><th>real 802.11i</th></tr>
+<tr><td>nonce size</td><td>64 bit</td><td>256 bit (ANonce, SNonce)</td></tr>
+<tr><td>key</td><td>one K<sub>S</sub> = K<sub>A</sub></td><td>PTK = KCK ‖ KEK ‖ TK</td></tr>
+<tr><td>tag</td><td>Ascon AEAD</td><td>MIC under KCK</td></tr>
+<tr><td>m1</td><td>no tag</td><td>no MIC (no key yet)</td></tr>
+<tr><td>replay</td><td>n<sub>A</sub> re-check</td><td>EAPOL replay counter</td></tr>
+<tr><td>group key</td><td>—</td><td>GTK wrapped in M3</td></tr>
+</table>
+<p class="xs"><b>KRACK:</b> if M4 is lost the AP resends M3; a client that <b>reinstalls</b> the PTK resets its packet number ⇒ keystream reuse. Fix (here): install the key <b>once</b>, answer a duplicate m3 by resending m4 only (STA DONE loop, p. 2).</p>
+<p class="xs"><b>Why m1 is unprotected ⇒ no chosen-message attack:</b> m1's n<sub>A</sub> and "Ascon" are attacker-choosable, but the values that get <b>tagged</b> (m2–m4) are each sender's own, under a fresh per-run key ⇒ an attacker can change a key <b>input</b>, never get a tag on chosen bytes under a fixed key.</p></div>
+</div>
