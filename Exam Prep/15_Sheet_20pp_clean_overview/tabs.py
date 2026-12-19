@@ -21,19 +21,12 @@ for i in range(src.page_count):
     p=out.new_page(width=PW,height=PH)
     p.show_pdf_page(fz.Rect(ox,oy,ox+cw,oy+ch), src, i)
     name,si=SEC[i]
-    for j in range(NSEC):
-        cy=centers[j]; y0=cy-HALF; y1=cy+HALF
-        cur=(j==si)
-        sh=p.new_shape(); sh.draw_rect(fz.Rect(sx0,y0,sx1,y1),radius=0.3)
-        sh.finish(fill=(BLUE if cur else FAINT), color=None, width=0); sh.commit()
-        # rotated label centered in tab: baseline near right side, reads bottom->top
-        txt=NAMES[j]
-        fs=11.5 if cur else 8.5
-        col=WHITE if cur else (0.38,0.47,0.72)
-        # place point: x near middle of strip, y at bottom of tab; rotate 90 => goes up
-        px=(sx0+sx1)/2 + fs*0.36
-        py=y1-6
-        p.insert_text(fz.Point(px,py), txt, fontname='Cv', fontfile=FONT,
-                      fontsize=fs, color=col, rotate=90)
+    cy=centers[si]; y0=cy-HALF; y1=cy+HALF
+    sh=p.new_shape(); sh.draw_rect(fz.Rect(sx0,y0,sx1,y1),radius=0.3)
+    sh.finish(fill=BLUE, color=None, width=0); sh.commit()
+    fs=11.5
+    px=(sx0+sx1)/2 + fs*0.36; py=y1-6
+    p.insert_text(fz.Point(px,py), NAMES[si], fontname='Cv', fontfile=FONT,
+                  fontsize=fs, color=WHITE, rotate=90)
 out.save(OUT, garbage=4, deflate=True)
 print('wrote',OUT,out.page_count,'pages  strip',round(sx0),'-',round(sx1))
