@@ -1,0 +1,73 @@
+<div class="page">
+<div class="ph"><div><span class="t">Session 6 · FSMs for I and R with failure handling</span><span class="s">checkpoint 2 · edges = event [guard] / action</span></div><div class="n">2 / 2</div></div>
+<div class="full">
+<div class="grid2">
+<div><h3 style="margin-top:0"><span class="u">I · initiator</span></h3><svg class="fsm" id="fsmI" viewBox="0 0 330 440" style="height:148mm"></svg></div>
+<div><h3 style="margin-top:0"><span class="u">R · responder</span></h3><svg class="fsm" id="fsmR" viewBox="0 0 330 440" style="height:148mm"></svg></div>
+</div>
+</div>
+<div class="cols">
+<h3><span class="u">Legend · events, guards, variables</span></h3>
+<table class="t xs">
+<tr><th>event</th><td><b>START</b> (button/boot, I only) · <b>RX</b>(ã, ñ) frame received + parsed · <b>TO</b> timer expired (W at I; V, L at R)</td></tr>
+<tr><th>I guards</th><td><b>OK</b>: ã = aR ∧ ñ = n + 1 · <b>STALE</b>: ã = aR ∧ ñ &lt; n + 1 (old/duplicate reply) · <b>BAD</b>: wrong length/type ∨ ã ≠ aR ∨ ñ &gt; n + 1 · <b>last</b>: k + 1 = T</td></tr>
+<tr><th>R guards</th><td><b>OK</b>: ã = aI ∧ ñ = e · <b>DUP</b>: ã = aI ∧ ñ = e − 2 (repeat of the request just answered) · <b>BAD</b>: anything else · <b>last</b>: k + 1 = T</td></tr>
+<tr><th>I vars</th><td>k rounds done (0), n last number sent, tries resends this round (0)</td></tr>
+<tr><th>R vars</th><td>k requests answered (0), e next expected number (n₀), c cached last reply, idle silent periods (0)</td></tr>
+<tr><th>timers</th><td>W reply wait (I) · V idle wait (R) · L linger (R) · N max resends · M max idle periods · D restart delay</td></tr>
+</table>
+<p class="xs"><b>T = 1:</b> R goes Idle → Linger directly on RX [OK] (same action as Idle → Wait, then arm L). Mealy machines: outputs (send) sit on the transitions.</p>
+<h3><span class="u">Timer rules (so the roles fit together)</span></h3>
+<ul class="xs">
+<li><b>L &gt; (N + 1)·W</b>: R lingers longer than I can resend the last request ⇒ a lost last reply is recovered.</li>
+<li><b>M·V &gt; (N + 1)·W</b>: R never wipes a session while I is still legitimately retrying.</li>
+<li><b>D &gt; M·V</b>: a restarted I only resends n₀ after R has reset to Idle ⇒ no deadlock after a crash.</li>
+<li>Resend <b>the same bytes</b> (same n, same cached c) – a retry must never change state twice.</li>
+</ul>
+<h3><span class="u">How do we know what went wrong?</span></h3>
+<p class="xs">Every drop is classified and logged with state, k, ã, ñ: STALE (normal after loss), BAD (noise or attack), TO count per round, final reason for Fail ("no reply round k", "I silent"). Error frames to the peer are left out on purpose: in plaintext anyone could forge an "error" and kill the session (DoS). With AEAD (task 7) an authenticated ERR frame becomes safe to add.</p>
+<h3><span class="u">Task 7 · what Ascon AEAD changes</span></h3>
+<p class="xs">Frame = ⟨type ‖ a ‖ n, [payload]⟩<sub>K</sub> with a unique AEAD nonce per frame; a, n in the associated data (visible but authenticated). Guard OK/DUP now also needs <b>tag valid</b>; tag fail ⇒ BAD. Fixes: injection, spoofed IDs, modified numbers, forged ERR. Still possible: eavesdropping on header/AD, traffic analysis, drop/delay, jamming (availability). Replay is still caught by the number checks, not by AEAD itself.</p>
+<h3><span class="u">Task 6 · testing (what to expect)</span></h3>
+<ul class="xs">
+<li><b>T = 5</b> with a delay per round: watch k, n, state in the monitor; unplug R ⇒ I resends N times ⇒ Fail; replug ⇒ restart works.</li>
+<li><b>T = 10000+</b>: typical hitches – printing every frame slows the loop (timeouts fire), RX queue overflow, duplicates from MAC retries (now STALE/DUP instead of desync), counter wrap if n is too small a type.</li>
+<li><b>Distance</b>: RSSI falls towards the noise floor ⇒ more TO/resends, then Fail. MAC retries hide some loss below us, so loss shows first as slower rounds.</li>
+</ul>
+<h3><span class="u">Tasks 8–9 · Wireshark</span></h3>
+<p class="xs">Plaintext: payload shows aI/aR and n in clear ⇒ an eavesdropper can predict the next number and inject. With Ascon: only the AD (type, a, n) + nonce are readable; payload is ciphertext + 16 B tag. MAC header addresses are always visible. Reordering test: a frame sent out of order arrives with a number ≠ expected ⇒ logged STALE/BAD and dropped, run continues after the resend.</p>
+<div class="box"><b>Checkpoint 2 – say this:</b> "Both FSMs are Mealy machines with event [guard] / action. They automatically handle: peer not ready, lost requests and replies (timeout + resend of the same bytes), duplicates (cached reply, no double count), stale / reordered / malformed / spoofed-ID frames (drop + log, deadline not extended), a dead or rebooted peer (idle reset + restart delay) and a lost last reply (linger). Jamming is detected, not solved. Intentional injection of the next predictable number is only stopped once Ascon AEAD is added."</div>
+</div>
+</div>
+<script>
+fsm('fsmI',{r:22,fs:12.6,states:[
+ {id:'i',x:120,y:45,label:'Idle',start:'t'},
+ {id:'w',x:120,y:212,r:27,label:'Wait',sub:'reply k'},
+ {id:'f',x:42,y:388,label:'Fail',term:true},
+ {id:'d',x:205,y:388,label:'Done',term:true}],
+ edges:[
+ {f:'i',t:'w',l:'START [T > 0] /|k←0, n←n₀,|send (aI, n), tries←0,|arm W'},
+ {f:'w',t:'d',l:''},
+ {f:'w',t:'f',l:''},
+ {f:'f',t:'i',l:'',b:-62,dash:true}],
+ loops:[
+ {s:'w',d:-6,size:24,sp:.42,l:'RX [OK ∧ ¬last] / k++,|n←ñ+1, send (aI, n),|tries←0, arm W|RX [STALE] / drop|RX [BAD] / drop, log|(W keeps running)|TO [tries < N] / resend|same (aI, n), tries++, arm W'},
+ {s:'i',d:'r',size:15,l:'RX / drop'},
+ {s:'d',d:'r',size:15,l:'RX / drop'}],
+ text:[{x:176,y:290,l:'RX [OK ∧ last] /|k←T, stop W,|log done'},{x:124,y:322,l:'TO [tries = N] /|log "no reply|round k"',a:'middle'},
+  {x:4,y:432,l:'dashed: restart after D (new session)',a:'start'}]});
+fsm('fsmR',{r:22,fs:12.6,states:[
+ {id:'i',x:120,y:45,label:'Idle',sub:'k = 0',start:'t'},
+ {id:'w',x:120,y:212,r:27,label:'Wait',sub:'request k'},
+ {id:'l',x:120,y:385,r:24,label:'Linger'},
+ {id:'d',x:292,y:385,label:'Done',term:true}],
+ edges:[
+ {f:'i',t:'w',l:'RX [OK] / c←(aR, ñ+1),|send c, k←1, e←ñ+2,|idle←0, arm V'},
+ {f:'w',t:'i',l:'TO [idle = M] /|log "I silent",|wipe k, e, c',b:-36},
+ {f:'w',t:'l',l:'RX [OK ∧ last] /|c←(aR, ñ+1), send c,|k←T, e←ñ+2, arm L'},
+ {f:'l',t:'d',l:'TO (L) /|wipe, log done'}],
+ loops:[
+ {s:'w',d:-6,size:24,sp:.42,l:'RX [OK ∧ ¬last] / c←(aR, ñ+1),|send c, k++, e←ñ+2,|idle←0, arm V|RX [DUP] / resend c,|idle←0, arm V|RX [BAD] / drop, log|TO [idle < M] / idle++, arm V'},
+ {s:'i',d:'r',size:15,l:'RX [else] / drop, log'},
+ {s:'l',d:'l',size:15,l:'RX [DUP] /|resend c|RX [else] /|drop'}]});
+</script>

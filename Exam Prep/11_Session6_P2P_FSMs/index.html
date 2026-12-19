@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>TTM4138 handwritten exam sheet (20 pages)</title>
+<style>
+@font-face{font-family:'Hand';src:url('Caveat.ttf') format('truetype');font-weight:400 700;}
+@font-face{font-family:'HandSym';src:local('DejaVu Sans');size-adjust:78%;
+  unicode-range:U+2190-22FF,U+27E8-27E9,U+2032,U+00B7,U+00D7,U+221A,U+2205-2209,U+25A0-25FF,U+2713-2717,U+2605,U+2016,U+0303,U+2080-2089,U+2070-207F,U+03B1-03C9,U+0391-03A9;}
+:root{--ink:#1d3c9e;--ink2:#132e85;--faint:rgba(29,60,158,.35);}
+@page{size:A4;margin:0}
+html,body{margin:0;padding:0;background:#ddd}
+body{font-family:'Hand','HandSym','DejaVu Sans',sans-serif;color:var(--ink);font-size:14.2px;line-height:1.06;font-weight:500;font-variant-ligatures:none;font-feature-settings:'liga' 0,'calt' 1}
+.page{width:210mm;height:297mm;box-sizing:border-box;padding:6mm 7mm 5mm 8mm;background:#fff;margin:0 auto 6mm;display:flex;flex-direction:column;overflow:hidden;position:relative;break-after:page;page-break-after:always}
+@media print{body{background:#fff}.page{margin:0}}
+.ph{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--ink2);margin-bottom:3px;padding-bottom:1px;flex:none}
+.ph>div:first-child{flex:1;min-width:0}
+.ph .t{font-size:21.5px;font-weight:700;color:var(--ink2);letter-spacing:.2px}
+.ph .n{font-size:17px;font-weight:700;white-space:nowrap;margin-left:6px}
+.ph .s{font-size:11.5px;opacity:.85;margin-left:8px;font-weight:500}
+.cols{flex:1 1 auto;min-height:0;column-count:2;column-gap:5mm;column-fill:auto;column-rule:1px dashed var(--faint);overflow:hidden}
+.cols3{column-count:3;column-gap:4mm}
+.full{flex:none}
+h3{font-size:18.5px;font-weight:700;color:var(--ink2);margin:4px 0 1px;line-height:1;break-after:avoid}
+h3 span.u{border-bottom:1.6px solid var(--ink2)}
+h4{font-size:15.5px;font-weight:700;margin:3px 0 0;line-height:1;break-after:avoid;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
+p{margin:1px 0 2px}
+ul,ol{margin:0 0 2px;padding-left:15px}
+li{margin:0}
+b,.b{font-weight:700;color:var(--ink2)}
+.box{border:1.4px solid var(--ink);border-radius:14px 3px 12px 4px/4px 12px 3px 14px;padding:2px 5px;margin:3px 0;break-inside:avoid}
+.box2{border:2.2px solid var(--ink2);border-radius:3px 14px 4px 12px/12px 4px 14px 3px;padding:2px 5px;margin:3px 0;break-inside:avoid}
+.dash{border:1.3px dashed var(--ink);border-radius:8px;padding:2px 5px;margin:3px 0;break-inside:avoid}
+.off{font-weight:700;border:1.2px solid var(--ink);border-radius:5px;padding:0 3px;font-size:.88em;margin-right:2px}
+.my{font-style:italic;font-size:.92em}
+.ex{font-weight:700;background:rgba(29,60,158,.07);}
+.sm{font-size:.9em}.xs{font-size:.82em}.lg{font-size:1.12em}
+.c{text-align:center}
+.nb{break-inside:avoid}
+.u1{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
+.hl{border-bottom:1.4px solid var(--ink)}
+.circ{border:1.3px solid var(--ink);border-radius:50%;padding:0 4px}
+table.t{border-collapse:collapse;width:100%;margin:2px 0 3px;break-inside:avoid;font-size:.96em}
+table.t td,table.t th{border:1px solid var(--faint);padding:0 3px;vertical-align:top;line-height:1.02}
+table.t th{font-weight:700;color:var(--ink2);text-align:left;border-bottom:1.5px solid var(--ink)}
+table.t.n td{border:none;padding:0 3px 0 0}
+.tl{position:relative;display:inline-block}
+.tl::after{content:'~';position:absolute;left:0;right:0;top:-.62em;text-align:center;font-size:.95em;line-height:1}
+.ov{text-decoration:overline}
+.mono{letter-spacing:.3px}
+sub,sup{font-size:.72em;line-height:0}
+.ind{padding-left:12px}
+.ind2{padding-left:24px}
+.arr{font-family:'HandSym','DejaVu Sans';font-size:.85em}
+hr{border:none;border-top:1px dashed var(--faint);margin:3px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 6mm}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 4mm}
+/* protocol diagrams */
+.proto{display:grid;grid-template-columns:var(--pc,1fr 92px 1fr);column-gap:3px;margin:2px 0 3px;break-inside:avoid;align-items:center}
+.proto .L,.proto .R,.proto .N{line-height:1.05;padding:0}
+.proto .R{padding-left:4px}
+.proto .N{font-size:.86em;padding-left:5px;border-left:1px dotted var(--faint)}
+.proto .hd{font-weight:700;font-size:1.12em;border-bottom:1.5px solid var(--ink)}
+.proto .M{position:relative;height:1.75em}
+.proto .M svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+.proto .sp{grid-column:1/-1;text-align:center}
+.proto .mid{text-align:center;font-size:.9em}
+/* fsm */
+svg.fsm{width:100%;display:block;overflow:visible;break-inside:avoid}
+svg text{font-family:'Hand','HandSym';fill:var(--ink)}
+.cap{font-size:.9em;text-align:center;margin-top:-2px}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute">
+ <defs>
+  <filter id="wob" filterUnits="userSpaceOnUse" x="-100" y="-100" width="3000" height="3000">
+   <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3" result="n"/>
+   <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+   <path d="M0,0.8 L9.5,5 L0,9.2" fill="none" stroke="#1d3c9e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </marker>
+ </defs>
+</svg>
+<div class="page">
+<div class="ph"><div><span class="t">Session 6 · P2P ping-pong over raw 802.11 MAC frames</span><span class="s">checkpoint 1 · ideal path</span></div><div class="n">1 / 2</div></div>
+<div class="full">
+<div class="box"><b>(0) Pre-shared constants</b> (both I and R, from the code): start number <b>n₀</b> (random), iteration number <b>T ≥ 1</b>, identities <b>aI</b>, <b>aR</b> (MAC addresses). Frame = (a, n): sender identity + number, sent as a bare 802.11 data frame, peer-to-peer (no AP, no IP). Tilde = value as received, untrusted until checked: ã, ñ.</div>
+<h3><span class="u">Ideal path (everything goes to plan) · round k = 0 … T−1</span></h3>
+<div class="proto" style="--pc:1.05fr 150px 1.05fr .95fr;row-gap:2px">
+ <div class="L hd">I · initiator</div><div></div><div class="R hd">R · responder</div><div class="N hd" style="font-size:1em">annotations</div>
+ <div class="L">n₀, T, aI, aR</div><div class="mid xs">pre-shared (0)</div><div class="R">n₀, T, aI, aR</div><div class="N">R is ready first (waits in Idle)</div>
+ <div class="L">k ← 0 ; n ← n₀</div><div class="M" data-d="r" data-l="(aI, n₀)" data-l2="round 0 · step (1)"></div><div class="R">Check ã = aI and ñ = n₀ (expected e = n₀)<br>r ← ñ + 1 ; store r ; e ← ñ + 2</div><div class="N">identity + number both checked before any action (2)</div>
+ <div class="L">Check ã = aR and ñ = n + 1 = n₀ + 1</div><div class="M" data-d="l" data-l="(aR, n₀ + 1)" data-l2="step (2) reply"></div><div class="R">send (aR, r)</div><div class="N">reply carries R's identity, addressed to I</div>
+ <div class="L">k ← 1 ; n ← ñ + 1 = n₀ + 2 ; store n</div><div class="M" data-d="r" data-l="(aI, n₀ + 2)" data-l2="round 1 · step (3)"></div><div class="R">Check ã = aI and ñ = e = n₀ + 2 ; r ← n₀ + 3</div><div class="N">I now "behaves as the responder": increments and returns</div>
+ <div class="L">Check ã = aR and ñ = n₀ + 3 ; k ← 2</div><div class="M" data-d="l" data-l="(aR, n₀ + 3)"></div><div class="R">store r ; e ← n₀ + 4</div><div class="N">each side stores the last value it sent</div>
+ <div class="sp">⋮ &nbsp; round k: I sends <b>n₀ + 2k</b>, R answers <b>n₀ + 2k + 1</b> &nbsp; ⋮</div>
+ <div class="L">n ← n₀ + 2(T−1)</div><div class="M" data-d="r" data-l="(aI, n₀ + 2T − 2)" data-l2="last round k = T − 1"></div><div class="R">Check ; last request (k + 1 = T)</div><div class="N">(4) T exchanges of (2) + (3)</div>
+ <div class="L">Check ñ = n₀ + 2T − 1 ; k ← T ⇒ <b>Done</b></div><div class="M" data-d="l" data-l="(aR, n₀ + 2T − 1)"></div><div class="R">send ; <b>Done</b> (after linger, p. 2)</div><div class="N">2T frames in total</div>
+</div>
+</div>
+<div class="cols">
+<h3><span class="u">Annotations to the diagram</span></h3>
+<ul class="sm">
+<li><b>Local computations:</b> only compare + increment. I keeps k (rounds done) and n (last number sent); R keeps e (next expected number) and r (last reply).</li>
+<li><b>Invariant:</b> I's frames are even offsets n₀ + 2k, R's are odd n₀ + 2k + 1 ⇒ a frame's number tells its round and its direction.</li>
+<li><b>End:</b> I stops when it accepts reply n₀ + 2T − 1; R stops after answering request n₀ + 2T − 2.</li>
+<li><b>Task text typo:</b> step (2) says R "sends it addressed to R" – it must be addressed to <b>I</b> and carry R's identity <b>aR</b>.</li>
+<li><b>Counter type:</b> n is e.g. uint32; n₀ + 2T must not wrap (choose T &lt; 2<sup>31</sup> or compare modulo).</li>
+</ul>
+<h3><span class="u">Task 1 · one-way warm-up</span></h3>
+<div class="proto" style="--pc:1fr 120px 1fr">
+ <div class="L hd">I</div><div></div><div class="R hd">R</div>
+ <div class="L">every 2 s: send frame struct</div><div class="M" data-d="r" data-l="frame (aI, i)"></div><div class="R">RX callback ⇒ toggle LED</div>
+ <div class="L">i ← i + 1</div><div class="M" data-d="r" data-l="frame (aI, i+1)"></div><div class="R">LED shows reception, no reply</div>
+</div>
+<h3><span class="u">Frame on the air (plaintext version)</span></h3>
+<p class="sm">802.11 data frame: FC ‖ Dur ‖ Addr1 = peer ‖ Addr2 = own MAC ‖ Addr3 ‖ Seq ‖ <b>payload = type(1 B) ‖ a (6 B) ‖ n (4 B)</b> ‖ FCS. FCS = CRC-32: detects noise, NOT attacks (unkeyed). MAC-level ARQ (ACK + retry) runs below us – an ACK only says "bits arrived", not "R accepted the number".</p>
+<h3><span class="u">Why go beyond the ideal path?</span></h3>
+<p class="sm">Wireless = lossy and shared: frames get lost, duplicated (MAC retry after lost ACK), delayed, reordered, and anyone in range can listen, inject, replay or jam. The ideal path has no answer to any of these ⇒ page 2 turns it into two FSMs with timers, retries, duplicate handling and checks.</p>
+<h3><span class="u">Task 5 · nested switch (I, sketch)</span></h3>
+<p class="xs" style="font-family:'Hand';white-space:pre-line;line-height:1.05">switch (state) {
+ case IDLE: if (ev == START &amp;&amp; T &gt; 0) { k = 0; n = n0; send(aI, n); tries = 0; arm(W); state = WAIT; } break;
+ case WAIT: switch (ev) {
+  case RX: if (!parse_ok || a != aR) { log_bad(); }          /* BAD: drop, keep W */
+   else if (rn == n + 1) { if (k + 1 &lt; T) { k++; n = rn + 1; send(aI, n); tries = 0; arm(W); }
+                          else { k = T; stop(W); state = DONE; } }
+   else if (rn &lt; n + 1) { /* STALE: old reply, drop */ } else { log_bad(); } break;
+  case TIMEOUT: if (tries &lt; N) { send(aI, n); tries++; arm(W); } else { log_fail(k); state = FAIL; } break;
+ } break;
+ case DONE: case FAIL: break; }</p>
+<h3><span class="u">Task 3 · odd events (FSMs on p. 2)</span></h3>
+<table class="t xs">
+<tr><th>event</th><th>reaction in the FSMs</th><th>auto?</th></tr>
+<tr><td>R not ready / off</td><td>I: TO ⇒ resend same frame, up to N, then Fail + log</td><td>yes</td></tr>
+<tr><td>request lost</td><td>I: TO ⇒ resend; R never saw it ⇒ answers it as OK</td><td>yes</td></tr>
+<tr><td>reply lost</td><td>I resends; R sees DUP ⇒ resends cached c, <b>no double increment</b></td><td>yes</td></tr>
+<tr><td>last reply lost</td><td>I resends last request; R in Linger answers DUP</td><td>yes (if L &gt; (N+1)·W)</td></tr>
+<tr><td>duplicate reply (MAC retry / late)</td><td>I: STALE ⇒ drop silently</td><td>yes</td></tr>
+<tr><td>delayed / reordered old frame</td><td>number ≠ expected ⇒ STALE/BAD ⇒ drop</td><td>yes</td></tr>
+<tr><td>malformed, wrong ID, wrong number</td><td>BAD ⇒ drop + log; <b>timer not restarted</b> (garbage can't extend the deadline)</td><td>yes</td></tr>
+<tr><td>own frame reflected back</td><td>ã is the receiver's own ID ⇒ BAD</td><td>yes</td></tr>
+<tr><td>I battery dies / I reboots</td><td>R: V expires M times ⇒ wipe ⇒ Idle, ready for n₀; I restarts after D</td><td>yes (D &gt; M·V)</td></tr>
+<tr><td>R reboots mid-run</td><td>R expects n₀, I sends n₀ + 2k ⇒ dropped ⇒ I Fail ⇒ restart after D</td><td>yes, new session</td></tr>
+<tr><td>jamming / long loss burst</td><td>retries exhausted ⇒ Fail, log "round k lost"</td><td>detected only</td></tr>
+<tr><td>attacker injects (aI, e) / (aR, n+1)</td><td>plaintext: numbers predictable, IDs spoofable ⇒ accepted ⇒ desync / fake progress</td><td><b>no</b> → AEAD</td></tr>
+<tr><td>attacker replays recorded frames</td><td>old numbers ⇒ STALE/BAD (only the current DUP is answered again – harmless, idempotent)</td><td>yes</td></tr>
+</table>
+<h3><span class="u">Attacker's view of plaintext P2P</span></h3>
+<table class="t xs">
+<tr><th>attack</th><th>works?</th><th>why</th></tr>
+<tr><td>eavesdrop</td><td>yes</td><td>no encryption; also later (header + AD stay visible)</td></tr>
+<tr><td>inject next number</td><td>yes</td><td>n₀ + 2k predictable after one frame, IDs = public MACs</td></tr>
+<tr><td>spoof aI / aR</td><td>yes</td><td>MAC addresses are not authenticated, FCS is unkeyed</td></tr>
+<tr><td>replay old frame</td><td>no</td><td>number check ⇒ STALE/BAD (current DUP only re-answered)</td></tr>
+<tr><td>reflection</td><td>no</td><td>own ID / odd-even number ⇒ BAD</td></tr>
+<tr><td>flood garbage</td><td>partly</td><td>dropped, deadline not extended; CPU/airtime still used</td></tr>
+<tr><td>forge MAC ACK</td><td>yes, harmless</td><td>protocol waits for its own reply, not for the ACK</td></tr>
+<tr><td>jam / drop</td><td>yes</td><td>availability: retries ⇒ Fail, detected only</td></tr>
+</table>
+<p class="xs">⇒ The first three need crypto: Ascon AEAD with a secret K and (type, a, n) in the associated data (task 7).</p>
+</div>
+</div>
+
+<div class="page">
+<div class="ph"><div><span class="t">Session 6 · FSMs for I and R with failure handling</span><span class="s">checkpoint 2 · edges = event [guard] / action</span></div><div class="n">2 / 2</div></div>
+<div class="full">
+<div class="grid2">
+<div><h3 style="margin-top:0"><span class="u">I · initiator</span></h3><svg class="fsm" id="fsmI" viewBox="0 0 330 440" style="height:148mm"></svg></div>
+<div><h3 style="margin-top:0"><span class="u">R · responder</span></h3><svg class="fsm" id="fsmR" viewBox="0 0 330 440" style="height:148mm"></svg></div>
+</div>
+</div>
+<div class="cols">
+<h3><span class="u">Legend · events, guards, variables</span></h3>
+<table class="t xs">
+<tr><th>event</th><td><b>START</b> (button/boot, I only) · <b>RX</b>(ã, ñ) frame received + parsed · <b>TO</b> timer expired (W at I; V, L at R)</td></tr>
+<tr><th>I guards</th><td><b>OK</b>: ã = aR ∧ ñ = n + 1 · <b>STALE</b>: ã = aR ∧ ñ &lt; n + 1 (old/duplicate reply) · <b>BAD</b>: wrong length/type ∨ ã ≠ aR ∨ ñ &gt; n + 1 · <b>last</b>: k + 1 = T</td></tr>
+<tr><th>R guards</th><td><b>OK</b>: ã = aI ∧ ñ = e · <b>DUP</b>: ã = aI ∧ ñ = e − 2 (repeat of the request just answered) · <b>BAD</b>: anything else · <b>last</b>: k + 1 = T</td></tr>
+<tr><th>I vars</th><td>k rounds done (0), n last number sent, tries resends this round (0)</td></tr>
+<tr><th>R vars</th><td>k requests answered (0), e next expected number (n₀), c cached last reply, idle silent periods (0)</td></tr>
+<tr><th>timers</th><td>W reply wait (I) · V idle wait (R) · L linger (R) · N max resends · M max idle periods · D restart delay</td></tr>
+</table>
+<p class="xs"><b>T = 1:</b> R goes Idle → Linger directly on RX [OK] (same action as Idle → Wait, then arm L). Mealy machines: outputs (send) sit on the transitions.</p>
+<h3><span class="u">Timer rules (so the roles fit together)</span></h3>
+<ul class="xs">
+<li><b>L &gt; (N + 1)·W</b>: R lingers longer than I can resend the last request ⇒ a lost last reply is recovered.</li>
+<li><b>M·V &gt; (N + 1)·W</b>: R never wipes a session while I is still legitimately retrying.</li>
+<li><b>D &gt; M·V</b>: a restarted I only resends n₀ after R has reset to Idle ⇒ no deadlock after a crash.</li>
+<li>Resend <b>the same bytes</b> (same n, same cached c) – a retry must never change state twice.</li>
+</ul>
+<h3><span class="u">How do we know what went wrong?</span></h3>
+<p class="xs">Every drop is classified and logged with state, k, ã, ñ: STALE (normal after loss), BAD (noise or attack), TO count per round, final reason for Fail ("no reply round k", "I silent"). Error frames to the peer are left out on purpose: in plaintext anyone could forge an "error" and kill the session (DoS). With AEAD (task 7) an authenticated ERR frame becomes safe to add.</p>
+<h3><span class="u">Task 7 · what Ascon AEAD changes</span></h3>
+<p class="xs">Frame = ⟨type ‖ a ‖ n, [payload]⟩<sub>K</sub> with a unique AEAD nonce per frame; a, n in the associated data (visible but authenticated). Guard OK/DUP now also needs <b>tag valid</b>; tag fail ⇒ BAD. Fixes: injection, spoofed IDs, modified numbers, forged ERR. Still possible: eavesdropping on header/AD, traffic analysis, drop/delay, jamming (availability). Replay is still caught by the number checks, not by AEAD itself.</p>
+<h3><span class="u">Task 6 · testing (what to expect)</span></h3>
+<ul class="xs">
+<li><b>T = 5</b> with a delay per round: watch k, n, state in the monitor; unplug R ⇒ I resends N times ⇒ Fail; replug ⇒ restart works.</li>
+<li><b>T = 10000+</b>: typical hitches – printing every frame slows the loop (timeouts fire), RX queue overflow, duplicates from MAC retries (now STALE/DUP instead of desync), counter wrap if n is too small a type.</li>
+<li><b>Distance</b>: RSSI falls towards the noise floor ⇒ more TO/resends, then Fail. MAC retries hide some loss below us, so loss shows first as slower rounds.</li>
+</ul>
+<h3><span class="u">Tasks 8–9 · Wireshark</span></h3>
+<p class="xs">Plaintext: payload shows aI/aR and n in clear ⇒ an eavesdropper can predict the next number and inject. With Ascon: only the AD (type, a, n) + nonce are readable; payload is ciphertext + 16 B tag. MAC header addresses are always visible. Reordering test: a frame sent out of order arrives with a number ≠ expected ⇒ logged STALE/BAD and dropped, run continues after the resend.</p>
+<div class="box"><b>Checkpoint 2 – say this:</b> "Both FSMs are Mealy machines with event [guard] / action. They automatically handle: peer not ready, lost requests and replies (timeout + resend of the same bytes), duplicates (cached reply, no double count), stale / reordered / malformed / spoofed-ID frames (drop + log, deadline not extended), a dead or rebooted peer (idle reset + restart delay) and a lost last reply (linger). Jamming is detected, not solved. Intentional injection of the next predictable number is only stopped once Ascon AEAD is added."</div>
+</div>
+</div>
+
+
+<script>
+const INK='#1d3c9e';
+// protocol arrows: <div class="M" data-d="r|l|b" data-l="m1"></div>
+document.querySelectorAll('.proto .M').forEach(m=>{
+  const d=m.dataset.d||'r', l=m.dataset.l||'', l2=m.dataset.l2||'';
+  const W=m.getBoundingClientRect().width||84, H=m.getBoundingClientRect().height||24, y=Math.round(H*0.62);
+  let path;
+  if(d==='r') path=`<path d="M2,${y} Q${W/2},${y+2} ${W-2},${y}" marker-end="url(#ah)"/>`;
+  else if(d==='l') path=`<path d="M${W-2},${y} Q${W/2},${y+2} 2,${y}" marker-end="url(#ah)"/>`;
+  else path=`<path d="M3,${y} L${W-3},${y}" marker-end="url(#ah)" marker-start="url(#ah)"/>`;
+  m.innerHTML=`<svg width="${W}" height="${H}"><g filter="url(#wob)" fill="none" stroke="${INK}" stroke-width="1.5" stroke-linecap="round">${path}</g></svg>`+
+   `<div style="position:absolute;left:0;right:0;top:-.05em;text-align:center;font-weight:700;font-size:.95em;line-height:1">${l}</div>`+
+   (l2?`<div style="position:absolute;left:0;right:0;top:${y+2}px;text-align:center;font-size:.76em;line-height:1">${l2}</div>`:'');
+});
+// FSM renderer
+function fsm(id,spec){
+  const svg=document.getElementById(id); if(!svg) return;
+  const R=spec.r||17, S={}; spec.states.forEach(s=>S[s.id]=s);
+  let g='<g filter="url(#wob)" fill="none" stroke="'+INK+'" stroke-width="1.4" stroke-linecap="round">', t='';
+  const fs=spec.fs||13;
+  spec.states.forEach(s=>{
+    const r=s.r||R;
+    g+=`<circle cx="${s.x}" cy="${s.y}" r="${r}"/>`;
+    if(s.term) g+=`<circle cx="${s.x}" cy="${s.y}" r="${r-3.5}"/>`;
+    if(s.start){const a=s.start; const dx=a==='l'?-1:0, dy=a==='t'?-1:0;
+      g+=`<path d="M${s.x+dx*(r+22)},${s.y+dy*(r+20)} L${s.x+dx*(r+2)},${s.y+dy*(r+2)}" marker-end="url(#ah)"/>`;
+      t+=`<circle cx="${s.x+dx*(r+24)}" cy="${s.y+dy*(r+22)}" r="3" fill="${INK}"/>`;}
+    t+=`<text x="${s.x}" y="${s.y+ (s.sub?-1:4.5)}" text-anchor="middle" font-size="${s.fs||fs+1}" font-weight="700">${s.label||s.id}</text>`;
+    if(s.sub) t+=`<text x="${s.x}" y="${s.y+10}" text-anchor="middle" font-size="${fs-3}">${s.sub}</text>`;
+  });
+  (spec.edges||[]).forEach(e=>{
+    const a=S[e.f], b=S[e.t], ra=a.r||R, rb=b.r||R;
+    const dx=b.x-a.x, dy=b.y-a.y, L=Math.hypot(dx,dy), ux=dx/L, uy=dy/L, nx=-uy, ny=ux;
+    const bend=e.b||0;
+    const mx=(a.x+b.x)/2+nx*bend, my=(a.y+b.y)/2+ny*bend;
+    const sa=Math.atan2(my-a.y,mx-a.x), sb=Math.atan2(my-b.y,mx-b.x);
+    const x1=a.x+ra*Math.cos(sa), y1=a.y+ra*Math.sin(sa), x2=b.x+(rb+1)*Math.cos(sb), y2=b.y+(rb+1)*Math.sin(sb);
+    const cx=2*mx-(x1+x2)/2, cy=2*my-(y1+y2)/2;
+    g+=`<path d="M${x1},${y1} Q${cx},${cy} ${x2},${y2}" marker-end="url(#ah)" ${e.dash?'stroke-dasharray="4 3"':''}/>`;
+    const f=e.fs||fs, nl=String(e.l||'').split('|').length;
+    let side=bend>0?1:-1; if(e.side) side=e.side;
+    let px=mx+nx*side*6, py=my+ny*side*6, anchor=e.a||'middle';
+    const vy=ny*side;
+    if(vy<-0.3){ py-= (nl-1)*f*0.95 + 1; }
+    else if(vy>0.3){ py+= f*0.8; }
+    else { anchor=e.a||((nx*side)>0?'start':'end'); py+=f*0.3-(nl-1)*f*0.47; }
+    t+=label(px+(e.lx||0),py+(e.ly||0),e.l,anchor,f);
+  });
+  (spec.loops||[]).forEach(e=>{
+    const s=S[e.s], r=s.r||R, dir=e.d||'t';
+    const ang=(typeof dir==='number'?dir:{t:-90,b:90,l:180,r:0}[dir])*Math.PI/180;
+    const sp=e.sp||0.45, a1=ang-sp, a2=ang+sp, ext=e.size||26;
+    const x1=s.x+r*Math.cos(a1), y1=s.y+r*Math.sin(a1), x2=s.x+(r+1)*Math.cos(a2), y2=s.y+(r+1)*Math.sin(a2);
+    const D=r+1.9*ext;
+    const c1x=s.x+D*Math.cos(a1-0.2), c1y=s.y+D*Math.sin(a1-0.2);
+    const c2x=s.x+D*Math.cos(a2+0.2), c2y=s.y+D*Math.sin(a2+0.2);
+    g+=`<path d="M${x1},${y1} C${c1x},${c1y} ${c2x},${c2y} ${x2},${y2}" marker-end="url(#ah)" ${e.dash?'stroke-dasharray="4 3"':''}/>`;
+    const peak=0.25*r*Math.cos(sp)+0.75*D*Math.cos(sp+0.2)+4;
+    const f=e.fs||fs, nl=String(e.l||'').split('|').length;
+    let lx=s.x+peak*Math.cos(ang), ly=s.y+peak*Math.sin(ang);
+    const sn=Math.sin(ang), cs=Math.cos(ang);
+    if(sn<-0.5) ly-= (nl-1)*f*0.95+1; else if(sn>0.5) ly+=f*0.8; else ly+=f*0.3-(nl-1)*f*0.47;
+    const anc=e.a||(cs<-0.35?'end':cs>0.35?'start':'middle');
+    t+=label(lx+(e.lx||0),ly+(e.ly||0),e.l,anc,f);
+  });
+  (spec.text||[]).forEach(x=>{t+=label(x.x,x.y,x.l,x.a||'start',x.fs||fs,x.w);});
+  (spec.lines||[]).forEach(x=>{g+=`<path d="${x.d}" ${x.arrow?'marker-end="url(#ah)"':''} ${x.dash?'stroke-dasharray="4 3"':''} ${x.sw?'stroke-width="'+x.sw+'"':''}/>`;});
+  g+='</g>';
+  svg.innerHTML=g+t;
+}
+function label(x,y,l,anchor,fs,w){
+  if(!l) return '';
+  const lines=String(l).split('|'); let out='';
+  lines.forEach((ln,i)=>{out+=`<text x="${x}" y="${y+i*(fs*0.95)}" text-anchor="${anchor}" font-size="${fs}" ${w?'font-weight="'+w+'"':''}>${ln}</text>`;});
+  return out;
+}
+</script>
+<script>
+
+fsm('fsmI',{r:22,fs:12.6,states:[
+ {id:'i',x:120,y:45,label:'Idle',start:'t'},
+ {id:'w',x:120,y:212,r:27,label:'Wait',sub:'reply k'},
+ {id:'f',x:42,y:388,label:'Fail',term:true},
+ {id:'d',x:205,y:388,label:'Done',term:true}],
+ edges:[
+ {f:'i',t:'w',l:'START [T > 0] /|k←0, n←n₀,|send (aI, n), tries←0,|arm W'},
+ {f:'w',t:'d',l:''},
+ {f:'w',t:'f',l:''},
+ {f:'f',t:'i',l:'',b:-62,dash:true}],
+ loops:[
+ {s:'w',d:-6,size:24,sp:.42,l:'RX [OK ∧ ¬last] / k++,|n←ñ+1, send (aI, n),|tries←0, arm W|RX [STALE] / drop|RX [BAD] / drop, log|(W keeps running)|TO [tries < N] / resend|same (aI, n), tries++, arm W'},
+ {s:'i',d:'r',size:15,l:'RX / drop'},
+ {s:'d',d:'r',size:15,l:'RX / drop'}],
+ text:[{x:176,y:290,l:'RX [OK ∧ last] /|k←T, stop W,|log done'},{x:124,y:322,l:'TO [tries = N] /|log "no reply|round k"',a:'middle'},
+  {x:4,y:432,l:'dashed: restart after D (new session)',a:'start'}]});
+fsm('fsmR',{r:22,fs:12.6,states:[
+ {id:'i',x:120,y:45,label:'Idle',sub:'k = 0',start:'t'},
+ {id:'w',x:120,y:212,r:27,label:'Wait',sub:'request k'},
+ {id:'l',x:120,y:385,r:24,label:'Linger'},
+ {id:'d',x:292,y:385,label:'Done',term:true}],
+ edges:[
+ {f:'i',t:'w',l:'RX [OK] / c←(aR, ñ+1),|send c, k←1, e←ñ+2,|idle←0, arm V'},
+ {f:'w',t:'i',l:'TO [idle = M] /|log "I silent",|wipe k, e, c',b:-36},
+ {f:'w',t:'l',l:'RX [OK ∧ last] /|c←(aR, ñ+1), send c,|k←T, e←ñ+2, arm L'},
+ {f:'l',t:'d',l:'TO (L) /|wipe, log done'}],
+ loops:[
+ {s:'w',d:-6,size:24,sp:.42,l:'RX [OK ∧ ¬last] / c←(aR, ñ+1),|send c, k++, e←ñ+2,|idle←0, arm V|RX [DUP] / resend c,|idle←0, arm V|RX [BAD] / drop, log|TO [idle < M] / idle++, arm V'},
+ {s:'i',d:'r',size:15,l:'RX [else] / drop, log'},
+ {s:'l',d:'l',size:15,l:'RX [DUP] /|resend c|RX [else] /|drop'}]});
+
+</script>
+</body></html>

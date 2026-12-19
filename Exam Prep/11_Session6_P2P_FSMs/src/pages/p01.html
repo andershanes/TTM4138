@@ -1,0 +1,79 @@
+<div class="page">
+<div class="ph"><div><span class="t">Session 6 · P2P ping-pong over raw 802.11 MAC frames</span><span class="s">checkpoint 1 · ideal path</span></div><div class="n">1 / 2</div></div>
+<div class="full">
+<div class="box"><b>(0) Pre-shared constants</b> (both I and R, from the code): start number <b>n₀</b> (random), iteration number <b>T ≥ 1</b>, identities <b>aI</b>, <b>aR</b> (MAC addresses). Frame = (a, n): sender identity + number, sent as a bare 802.11 data frame, peer-to-peer (no AP, no IP). Tilde = value as received, untrusted until checked: ã, ñ.</div>
+<h3><span class="u">Ideal path (everything goes to plan) · round k = 0 … T−1</span></h3>
+<div class="proto" style="--pc:1.05fr 150px 1.05fr .95fr;row-gap:2px">
+ <div class="L hd">I · initiator</div><div></div><div class="R hd">R · responder</div><div class="N hd" style="font-size:1em">annotations</div>
+ <div class="L">n₀, T, aI, aR</div><div class="mid xs">pre-shared (0)</div><div class="R">n₀, T, aI, aR</div><div class="N">R is ready first (waits in Idle)</div>
+ <div class="L">k ← 0 ; n ← n₀</div><div class="M" data-d="r" data-l="(aI, n₀)" data-l2="round 0 · step (1)"></div><div class="R">Check ã = aI and ñ = n₀ (expected e = n₀)<br>r ← ñ + 1 ; store r ; e ← ñ + 2</div><div class="N">identity + number both checked before any action (2)</div>
+ <div class="L">Check ã = aR and ñ = n + 1 = n₀ + 1</div><div class="M" data-d="l" data-l="(aR, n₀ + 1)" data-l2="step (2) reply"></div><div class="R">send (aR, r)</div><div class="N">reply carries R's identity, addressed to I</div>
+ <div class="L">k ← 1 ; n ← ñ + 1 = n₀ + 2 ; store n</div><div class="M" data-d="r" data-l="(aI, n₀ + 2)" data-l2="round 1 · step (3)"></div><div class="R">Check ã = aI and ñ = e = n₀ + 2 ; r ← n₀ + 3</div><div class="N">I now "behaves as the responder": increments and returns</div>
+ <div class="L">Check ã = aR and ñ = n₀ + 3 ; k ← 2</div><div class="M" data-d="l" data-l="(aR, n₀ + 3)"></div><div class="R">store r ; e ← n₀ + 4</div><div class="N">each side stores the last value it sent</div>
+ <div class="sp">⋮ &nbsp; round k: I sends <b>n₀ + 2k</b>, R answers <b>n₀ + 2k + 1</b> &nbsp; ⋮</div>
+ <div class="L">n ← n₀ + 2(T−1)</div><div class="M" data-d="r" data-l="(aI, n₀ + 2T − 2)" data-l2="last round k = T − 1"></div><div class="R">Check ; last request (k + 1 = T)</div><div class="N">(4) T exchanges of (2) + (3)</div>
+ <div class="L">Check ñ = n₀ + 2T − 1 ; k ← T ⇒ <b>Done</b></div><div class="M" data-d="l" data-l="(aR, n₀ + 2T − 1)"></div><div class="R">send ; <b>Done</b> (after linger, p. 2)</div><div class="N">2T frames in total</div>
+</div>
+</div>
+<div class="cols">
+<h3><span class="u">Annotations to the diagram</span></h3>
+<ul class="sm">
+<li><b>Local computations:</b> only compare + increment. I keeps k (rounds done) and n (last number sent); R keeps e (next expected number) and r (last reply).</li>
+<li><b>Invariant:</b> I's frames are even offsets n₀ + 2k, R's are odd n₀ + 2k + 1 ⇒ a frame's number tells its round and its direction.</li>
+<li><b>End:</b> I stops when it accepts reply n₀ + 2T − 1; R stops after answering request n₀ + 2T − 2.</li>
+<li><b>Task text typo:</b> step (2) says R "sends it addressed to R" – it must be addressed to <b>I</b> and carry R's identity <b>aR</b>.</li>
+<li><b>Counter type:</b> n is e.g. uint32; n₀ + 2T must not wrap (choose T &lt; 2<sup>31</sup> or compare modulo).</li>
+</ul>
+<h3><span class="u">Task 1 · one-way warm-up</span></h3>
+<div class="proto" style="--pc:1fr 120px 1fr">
+ <div class="L hd">I</div><div></div><div class="R hd">R</div>
+ <div class="L">every 2 s: send frame struct</div><div class="M" data-d="r" data-l="frame (aI, i)"></div><div class="R">RX callback ⇒ toggle LED</div>
+ <div class="L">i ← i + 1</div><div class="M" data-d="r" data-l="frame (aI, i+1)"></div><div class="R">LED shows reception, no reply</div>
+</div>
+<h3><span class="u">Frame on the air (plaintext version)</span></h3>
+<p class="sm">802.11 data frame: FC ‖ Dur ‖ Addr1 = peer ‖ Addr2 = own MAC ‖ Addr3 ‖ Seq ‖ <b>payload = type(1 B) ‖ a (6 B) ‖ n (4 B)</b> ‖ FCS. FCS = CRC-32: detects noise, NOT attacks (unkeyed). MAC-level ARQ (ACK + retry) runs below us – an ACK only says "bits arrived", not "R accepted the number".</p>
+<h3><span class="u">Why go beyond the ideal path?</span></h3>
+<p class="sm">Wireless = lossy and shared: frames get lost, duplicated (MAC retry after lost ACK), delayed, reordered, and anyone in range can listen, inject, replay or jam. The ideal path has no answer to any of these ⇒ page 2 turns it into two FSMs with timers, retries, duplicate handling and checks.</p>
+<h3><span class="u">Task 5 · nested switch (I, sketch)</span></h3>
+<p class="xs" style="font-family:'Hand';white-space:pre-line;line-height:1.05">switch (state) {
+ case IDLE: if (ev == START &amp;&amp; T &gt; 0) { k = 0; n = n0; send(aI, n); tries = 0; arm(W); state = WAIT; } break;
+ case WAIT: switch (ev) {
+  case RX: if (!parse_ok || a != aR) { log_bad(); }          /* BAD: drop, keep W */
+   else if (rn == n + 1) { if (k + 1 &lt; T) { k++; n = rn + 1; send(aI, n); tries = 0; arm(W); }
+                          else { k = T; stop(W); state = DONE; } }
+   else if (rn &lt; n + 1) { /* STALE: old reply, drop */ } else { log_bad(); } break;
+  case TIMEOUT: if (tries &lt; N) { send(aI, n); tries++; arm(W); } else { log_fail(k); state = FAIL; } break;
+ } break;
+ case DONE: case FAIL: break; }</p>
+<h3><span class="u">Task 3 · odd events (FSMs on p. 2)</span></h3>
+<table class="t xs">
+<tr><th>event</th><th>reaction in the FSMs</th><th>auto?</th></tr>
+<tr><td>R not ready / off</td><td>I: TO ⇒ resend same frame, up to N, then Fail + log</td><td>yes</td></tr>
+<tr><td>request lost</td><td>I: TO ⇒ resend; R never saw it ⇒ answers it as OK</td><td>yes</td></tr>
+<tr><td>reply lost</td><td>I resends; R sees DUP ⇒ resends cached c, <b>no double increment</b></td><td>yes</td></tr>
+<tr><td>last reply lost</td><td>I resends last request; R in Linger answers DUP</td><td>yes (if L &gt; (N+1)·W)</td></tr>
+<tr><td>duplicate reply (MAC retry / late)</td><td>I: STALE ⇒ drop silently</td><td>yes</td></tr>
+<tr><td>delayed / reordered old frame</td><td>number ≠ expected ⇒ STALE/BAD ⇒ drop</td><td>yes</td></tr>
+<tr><td>malformed, wrong ID, wrong number</td><td>BAD ⇒ drop + log; <b>timer not restarted</b> (garbage can't extend the deadline)</td><td>yes</td></tr>
+<tr><td>own frame reflected back</td><td>ã is the receiver's own ID ⇒ BAD</td><td>yes</td></tr>
+<tr><td>I battery dies / I reboots</td><td>R: V expires M times ⇒ wipe ⇒ Idle, ready for n₀; I restarts after D</td><td>yes (D &gt; M·V)</td></tr>
+<tr><td>R reboots mid-run</td><td>R expects n₀, I sends n₀ + 2k ⇒ dropped ⇒ I Fail ⇒ restart after D</td><td>yes, new session</td></tr>
+<tr><td>jamming / long loss burst</td><td>retries exhausted ⇒ Fail, log "round k lost"</td><td>detected only</td></tr>
+<tr><td>attacker injects (aI, e) / (aR, n+1)</td><td>plaintext: numbers predictable, IDs spoofable ⇒ accepted ⇒ desync / fake progress</td><td><b>no</b> → AEAD</td></tr>
+<tr><td>attacker replays recorded frames</td><td>old numbers ⇒ STALE/BAD (only the current DUP is answered again – harmless, idempotent)</td><td>yes</td></tr>
+</table>
+<h3><span class="u">Attacker's view of plaintext P2P</span></h3>
+<table class="t xs">
+<tr><th>attack</th><th>works?</th><th>why</th></tr>
+<tr><td>eavesdrop</td><td>yes</td><td>no encryption; also later (header + AD stay visible)</td></tr>
+<tr><td>inject next number</td><td>yes</td><td>n₀ + 2k predictable after one frame, IDs = public MACs</td></tr>
+<tr><td>spoof aI / aR</td><td>yes</td><td>MAC addresses are not authenticated, FCS is unkeyed</td></tr>
+<tr><td>replay old frame</td><td>no</td><td>number check ⇒ STALE/BAD (current DUP only re-answered)</td></tr>
+<tr><td>reflection</td><td>no</td><td>own ID / odd-even number ⇒ BAD</td></tr>
+<tr><td>flood garbage</td><td>partly</td><td>dropped, deadline not extended; CPU/airtime still used</td></tr>
+<tr><td>forge MAC ACK</td><td>yes, harmless</td><td>protocol waits for its own reply, not for the ACK</td></tr>
+<tr><td>jam / drop</td><td>yes</td><td>availability: retries ⇒ Fail, detected only</td></tr>
+</table>
+<p class="xs">⇒ The first three need crypto: Ascon AEAD with a secret K and (type, a, n) in the associated data (task 7).</p>
+</div>
+</div>
