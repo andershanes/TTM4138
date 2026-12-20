@@ -1222,17 +1222,51 @@ code { font-family:inherit; font-weight:700; font-style:normal; }
 </div>
 
 </section>
-<section class="page" id="pg19" style="--fs:12.45pt">
+<section class="page" id="pg19" style="--fs:9.45pt">
 <div class="t">E2 · Essay — Galileo OSNMA, and EC Dragonfly likely questions<span>20</span></div>
 <div class="cols">
 <h2>Essay 2 — Galileo OSNMA: only if the clock is right</h2>
-<p class="sm"><b>What it is:</b> <b>OSNMA</b> = Galileo's Open Service Navigation Message Authentication (operational July 2025); it authenticates the <u>navigation data</u> a GNSS receiver uses — <u>not</u> the signal's travel time, and only if the receiver's clock is right. Civilian GPS has none; OSNMA is the first operational open-civil GNSS data authentication, and backward-compatible (legacy receivers ignore the extra bits).</p>
+<p class="sm"><b>What it promises.</b> OSNMA (Open Service Navigation Message Authentication, operational July 2025) lets a civilian Galileo receiver check that the <u>navigation message</u> it uses — ephemeris, satellite-clock corrections, time — really came from Galileo. It is the first operational open-civil GNSS data authentication (US GPS <b>Chimera</b> is the comparable effort) and is <b>backward-compatible</b>: legacy receivers ignore the extra bits. One hard constraint drives the whole design: the spare bit budget is tiny (~40 bits per 2-s page, ~600 per 30-s sub-frame), far too small for a public-key signature per message (ECDSA P-256 = 512 bits).</p>
+
+<h3>TESLA — asymmetry manufactured from time</h3>
+<p class="sm">TESLA (Timed-Efficient Stream Loss-tolerant Authentication) gets a signature's asymmetry <u>without</u> asymmetric crypto per message: the satellite computes each tag with a key that is <b>still secret</b>, then broadcasts that key in clear ~1 sub-frame (~30 s) <u>later</u>, on a published schedule. The receiver's reasoning: if a tag is shown to have <u>arrived before</u> its key was disclosed, then at that moment only the satellite knew the key, so only the satellite could have made the tag &rArr; it is authentic.</p>
 <ul class="sm">
-<li><b>TESLA = asymmetry from time:</b> the bit budget (~40 b per 2-s page) is too small for a signature per message (ECDSA P-256 = 512 b), so <u>one</u> rare ECDSA signs a root key (<b>DSM-KROOT</b>, anchored to a <b>Merkle root</b> fetched out of band) and <b>symmetric MACs</b> run between. The satellite tags data with a key that is <u>still secret</u>, then discloses it ~1 sub-frame (~30 s) later; a tag proven to arrive <u>before</u> its key was disclosed could only come from the satellite. Keys form a one-way chain K<sub>i</sub>=H(K<sub>i+1</sub>) disclosed in reverse (loss-tolerant), so only <b>loose</b> time sync is needed.</li>
-<li><b>Verify one tag:</b> buffer the data &rarr; wait ~1 sub-frame for K<sub>i</sub> &rarr; check K<sub>i</sub> against the trusted chain (hash forward) &rarr; confirm from the local clock it arrived <u>before</u> disclosure &rarr; recompute the MAC. <u>All must pass.</u> The MAC input binds covered PRN<sub>D</sub>, transmitter PRN<sub>A</sub> and sub-frame time GST<sub>sf</sub>, so tags cannot be relabelled and one OSNMA satellite can vouch for a non-OSNMA one (cross-auth).</li>
+<li><b>Key chain:</b> a random seed K<sub>N</sub> (provider only) is hashed repeatedly, K<sub>i</sub> = H(K<sub>i+1</sub>), down to a public root K<sub>0</sub>. Keys are disclosed in <u>reverse</u> order; a receiver authenticates a new key by hashing it <u>forward</u> until it matches a key it already trusts. Arbitrary loss is tolerated — essential for a broadcast with no return channel.</li>
+<li><b>Root of trust:</b> the root key is signed by <b>ECDSA</b>, verified with a public key the receiver checks against a <b>Merkle-tree root</b> fetched out of band from the Galileo Service Centre. So one rare signature anchors a long run of cheap symmetric tags.</li>
+<li><b>The tag</b> is a 40-bit truncated MAC over m = PRN<sub>D</sub> &#8741; PRN<sub>A</sub> &#8741; GST<sub>sf</sub> &#8741; CTR &#8741; navdata. PRN<sub>D</sub> = the satellite whose data is covered; PRN<sub>A</sub> = the satellite sending the tag. Equal &rArr; <b>self-authentication</b>; different &rArr; <b>cross-authentication</b> — an OSNMA satellite vouches for one that carries no tags of its own (not all Galileo satellites broadcast OSNMA). Binding both IDs + sub-frame time + counter stops a valid tag being lifted onto another message.</li>
 </ul>
-<p class="sm"><b>The three limits (the exam-relevant core):</b> <b>(1) Data, not distance</b> (2025 Q5): tags authenticate the <u>bits</u>, not time-of-flight &rArr; no defence against <b>replay/meaconing</b> (delay the authentic signal — every tag still verifies, pseudoranges wrong), ranging manipulation or jamming. <b>(2) Only if the clock is right:</b> the time test checks <u>consistency, not correctness</u> — a clock set <u>behind</u> true time makes an already-disclosed key look secret &rArr; forgeries accepted; the cheapest attack is not crypto but <b>clock rollback</b> (forge NTP) + replay, demonstrated at 150 s and &gt;2 days. <b>(3) Only if initialisation was right:</b> internal propagation (+30 s/sub-frame) starts from a signal-derived value, so a wrong initial offset is inherited forever with <u>no detection surface</u>. <b>Remedies:</b> authenticated network time (NTS), refuse implausible backward corrections, cross-check independent sources; a receiver that cannot verify must <u>never</u> present a position as authenticated.</p>
-<p class="sm"><b>Common thread (both essays, and C1–C2):</b> a protocol can be <u>proved</u> secure and still fail, because the proof only covers its model. Double Ratchet's breaks live in setup / stored state / delivery (p. 19); OSNMA's in ranging / clock / initialisation; KRACK in key installation; Dragonblood in encoding / timing. The cryptographic core held in every case. <b>Compare:</b> Signal = continuous per-message auth, FS + PCS; OSNMA = one-way broadcast data-origin auth on a tiny bit budget, resting on key-secrecy-until-disclosure + a correct clock.</p>
+
+<h3>The step that carries the security — the clock</h3>
+<p class="sm">A forgery made with an <u>already-disclosed</u> key recomputes correctly: the hash chain verifies and every crypto check passes — <b>only the timing test</b> separates it from a genuine tag. Three quantities meet:</p>
+<ul class="sm">
+<li><b>What the system requires:</b> the receiver may use OSNMA only if its sync to Galileo System Time is within T<sub>L</sub> = <b>30 s</b> — exactly the gap between the last bit of a tag and the first bit of the key that authenticates it. (Slow mode, where the key is held back far longer, raises this to T<sub>L</sub> + 300 s.)</li>
+<li><b>What the receiver can assert:</b> true time is not observable, so the receiver uses a local reference time (internal clock, host, or NTP) with an error bound B: t<sub>true</sub> &isin; [t<sub>LRT</sub>&minus;B, t<sub>LRT</sub>+B]. It meets the spec by claiming B &le; T<sub>L</sub>, and in practice checks |t<sub>LRT</sub> &minus; t<sub>GST</sub>| &lt; B.</li>
+<li><b>The gap:</b> the spec fixes T<sub>L</sub> but <u>not</u> B — each manufacturer picks the bound its product enforces. A system requirement vs a receiver-asserted bound: that is where the attacks live.</li>
+</ul>
+
+<h3>What it delivers: data, not distance</h3>
+<p class="sm">OSNMA raises the cost of <b>message forgery</b> (fabricated ephemeris / clock / time). It does <u>nothing</u> for the physical signal:</p>
+<ul class="sm">
+<li><b>Replay / meaconing:</b> record the authentic signal and rebroadcast it late. The data bits are genuine, so every tag still verifies, yet the pseudoranges — and hence position and time — are wrong. Only the timing check can catch this, and only if the clock is sound.</li>
+<li><b>Ranging manipulation and jamming</b> lie outside the mechanism entirely (2025 Q5). A planned <b>Signal Authentication Service (SAS)</b> would close the ranging gap — its very existence admits data auth is not enough.</li>
+</ul>
+
+<h3>The three limits (the exam-relevant core)</h3>
+<ul class="sm">
+<li><b>1 &middot; Data, not distance</b> — no defence against replay/meaconing, ranging manipulation, or jamming (above).</li>
+<li><b>2 &middot; Only if the clock is right.</b> The timing test checks <u>consistency, not correctness</u>, and the requirement is <b>one-sided</b>: a clock lagging <u>behind</u> true time makes an already-disclosed key look secret &rArr; <b>forgeries accepted (a security failure)</b>; a clock <u>leading</u> true time rejects genuine data &rArr; availability failure only. So the cheapest attack is not crypto — <b>roll the receiver's clock back</b> (e.g. forge NTP) and replay. Demonstrated: a consumer receiver accepted a replay 150 s late; an industrial module with B = 15 s accepted one delayed <b>&gt; 2 days</b>. Tightening B does not help — the window travels with the attack.</li>
+<li><b>3 &middot; Only if initialisation was right.</b> The receiver propagates time internally (+30 s per sub-frame) from a <u>signal-derived</u> starting value, so a wrong initial offset &Delta; is inherited forever, with perfect internal consistency and <u>no detection surface</u>. Consistency is not correctness.</li>
+</ul>
+
+<h3>What is left, and what would restore it</h3>
+<ul class="sm">
+<li><b>The crypto always held:</b> no key recovered before disclosure, no hash inverted, no signature forged. An attacker who simply ignores OSNMA is detected at once; forgery needs <u>captured</u> material and can only place a victim in the <u>past</u> (the keys must already be disclosed), bounded by proximity and transmit power.</li>
+<li><b>Common-chain weakness:</b> deployment kept a <u>shared</u> key chain but dropped the per-satellite keys the 2016 design proposed, so material captured from <u>one</u> satellite yields the keys to forge for <u>all</u> &rArr; a receiver can be placed anywhere on Earth. Fix: <b>geography-bound keys</b> (per-region chains).</li>
+<li><b>Slow-auth trade-off:</b> holding the key ~10 sub-frames (~330 s) multiplies the offset an attacker must induce — but multiplies latency too (time-to-first-authenticated-fix ~100 s), and under intermittent reception the configuration that best resists the attack is the one least likely to complete.</li>
+<li><b>Receiver remedies:</b> authenticated network time (<b>NTS</b>), refuse implausible <u>backward</u> corrections, authenticated time-setting, cross-check independent sources. None is complete.</li>
+<li><b>When it cannot verify,</b> the receiver may (i) present a position as authenticated — <u>always wrong</u>, the only choice that misleads; (ii) output a position marked "authentication unavailable"; or (iii) decline to output one. For safety/legal weight (a tachograph, infrastructure timing), declining can be right.</li>
+</ul>
+<p class="sm"><b>Common thread (both essays, and C1&ndash;C2):</b> a protocol can be <u>proved</u> secure and still fail, because the proof only covers its model — Double Ratchet's breaks live in setup / stored state / delivery (p. 19); OSNMA's in ranging / clock / initialisation; KRACK in key installation; Dragonblood in encoding / timing. The core held every time. <b>Compare:</b> Signal = continuous per-message auth with FS + PCS; OSNMA = one-way broadcast data-origin auth on a tiny bit budget, resting on key-secrecy-until-disclosure + a correct clock.</p>
 
 <h2 class="span">EC Dragonfly variant — more likely Q&amp;A (complements the worked example, p. 18)</h2>
 <ul class="sm">
