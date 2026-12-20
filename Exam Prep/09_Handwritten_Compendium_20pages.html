@@ -339,6 +339,16 @@ code { font-family:inherit; font-weight:700; font-style:normal; }
 
 <h3>Square-and-multiply by hand (calculator)</h3>
 <p class="sm">To get g<sup>e</sup>: write e in binary, scan left to right, square at each step and multiply by g where the bit is 1. Example 5<sup>13</sup> mod 23, 13 = 1101: start 5; square&amp;mult &rarr; 5&sup2;&middot;5 = 125 = 10; square &rarr; 100 = 8; square&amp;mult &rarr; 64&middot;5 = 320 = 21. So 5<sup>13</sup> = 21 mod 23.</p>
+
+<h2>Likely exam questions (DH / groups)</h2>
+<ul class="sm">
+<li><b>Generate a safe prime and justify each step.</b> Random large odd r &rarr; Miller&ndash;Rabin; set q = r; test p = 2q+1 for primality; get g of order q as u<sup>(p&minus;1)/q</sup> mod p, reject 1. Why: p&minus;1 = 2q has no small factors &rArr; no small subgroups (resists Pollard p&minus;1 / small-subgroup). <u>2025 Q13 — expect a close variant, possibly asked for EC instead.</u></li>
+<li><b>What do you validate on a received value, and what breaks if you skip it?</b> MODP: 1&lt;t&lt;p <u>and</u> t<sup>q</sup>=1 (else small-subgroup attack). EC: on-curve <u>and</u> &ne;O (else invalid-curve attack). Either way a skipped check leaks the secret scalar piece by piece.</li>
+<li><b>Show both parties derive the same key — then redo it in EC.</b> (g<sup>b</sup>)<sup>a</sup> = g<sup>ab</sup> = (g<sup>a</sup>)<sup>b</sup>; EC: b&middot;(a&middot;G) = (ab)&middot;G = a&middot;(b&middot;G). Use the translation table for any &ldquo;convert to EC&rdquo; ask.</li>
+<li><b>Why is plain DH broken, and how does a password protocol fix it?</b> No authentication &rArr; a MitM runs two DHs and relays. SAE binds the exchange to the shared password (via PWE), so a MitM cannot pass the confirm step.</li>
+<li><b>State DLP, CDH, DDH and say which SAE rests on.</b> DLP: x from g<sup>x</sup>. CDH: g<sup>ab</sup> from g<sup>a</sup>,g<sup>b</sup>. DDH: tell g<sup>ab</sup> from random. SAE's security rests on CDH/DDH in the chosen group.</li>
+<li><b>Three advantages of EC over MODP (+ a fourth).</b> Smaller parameters, faster computation, shorter messages; plus cofactor 1 &rArr; no small-subgroup problem. <u>2025 Q12.</u></li>
+</ul>
 </div>
 
 </section>
@@ -460,6 +470,16 @@ code { font-family:inherit; font-weight:700; font-style:normal; }
 <ul class="sm">
 <li><b>PMF</b> = protected management frames. Optional in WPA2, <b>mandatory in WPA3</b>. Without it, anyone can forge a <b>deauthentication</b> frame and kick a station off the network — which is both a denial of service and the standard way to force a victim to redo the 4-way handshake so the attacker can capture it for offline cracking. With PMF that forgery fails.</li>
 <li>Control frames are never protected because they must be decoded instantly by every device; this is an accepted residual DoS surface.</li>
+</ul>
+
+<h2>Likely exam questions (802.11 / Enterprise)</h2>
+<ul class="sm">
+<li><b>Where does the PMK come from in WPA2-Personal vs WPA3-Personal vs Enterprise?</b> PBKDF2(passphrase, SSID) / fresh SAE output per association / derived from the EAP <b>MSK</b> delivered by RADIUS. <u>The 4-way handshake that follows is identical in all three</u> — a favourite "what is the only difference?" question.</li>
+<li><b>Controlled vs uncontrolled port (802.1X)?</b> The uncontrolled port passes <u>only</u> EAPOL (authentication); the controlled port stays blocked for everything else until authentication + key install succeed.</li>
+<li><b>EAP vs EAPOL vs EAPOL-Key?</b> EAP = container that carries whatever method (TLS, TTLS, SIM/AKA); EAPOL = EAP over LAN (the 802.11 encapsulation); EAPOL-Key frames carry the 4-way handshake.</li>
+<li><b>In Enterprise, how does the AP get the PMK without running the EAP method?</b> It is only a <b>relay</b>; RADIUS returns the MSK in Access-Accept and the AP derives the PMK from it.</li>
+<li><b>Why is PMF mandatory in WPA3 and what does it stop?</b> It integrity-protects management frames, killing forged deauth/disassoc — both a DoS and the trick used to force a victim to redo the 4WHS for offline capture.</li>
+<li><b>Personal vs Enterprise insider risk + revocation?</b> WPA2-Personal: every insider can derive others' keys (shared PMK), and revoking one user means changing the passphrase for all. Enterprise: per-user keys, no insider derivation, revoke one account.</li>
 </ul>
 </div>
 
@@ -928,6 +948,11 @@ code { font-family:inherit; font-weight:700; font-style:normal; }
 <li><b>Why can a pure relay not read traffic?</b> It never learns K; every session key derives from K (and SNid in 5G), so without K it can neither decrypt nor forge.</li>
 <li><b>Replay protection vs anti-tracking in AUTN?</b> SQN gives the freshness/replay window; AK masks SQN so the counter is not itself a tracking beacon.</li>
 <li><b>General lesson?</b> AKA itself holds — the leverage is always the <u>unprotected pre-security phase</u> + downgrade, the same pattern as KRACK and Dragonblood.</li>
+<li><b>Walk through the failure-message linkability attack.</b> Capture one genuine (RAND, AUTN) for a target; replay it later; the target UE (whose K made it) returns a <b>sync-failure</b>, everyone else a <b>MAC-failure</b> &rArr; &ldquo;is this subscriber here?&rdquo;. Works even with SUCI (Borgaonkar et al.).</li>
+<li><b>What is AUTS and how is it abused?</b> The re-sync token (SQN<sub>MS</sub>&oplus;AK* &#8741; MAC-S) sent on sync-failure. Replaying old AUTN forces repeated resyncs &rArr; activity leak + DoS, and its XOR structure leaks counter info.</li>
+<li><b>Why is non-standalone 5G still catchable?</b> It uses the 4G core &rArr; IMSI-in-clear, GUTI rarely refreshed, and downgrade all inherited. <u>2025 Q4.</u></li>
+<li><b>What makes two SUCIs of one subscriber unlinkable?</b> A <u>fresh ephemeral key per encryption</u> (ECIES) &rArr; the ciphertext differs every time; only the home SIDF recovers SUPI.</li>
+<li><b>Does base 5G-AKA give forward secrecy?</b> No — every key derives from the long-term K, so K compromise exposes past sessions; closing it needs the proposed ECDHE enhancement.</li>
 </ul>
 </div>
 
