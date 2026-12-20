@@ -1080,7 +1080,7 @@ b { font-weight:700; }
 </div>
 
 </section>
-<section class="page" id="pg19" style="--fs:10.95pt">
+<section class="page" id="pg19" style="--fs:9.4pt">
 <div class="t">E · The two technical essays (core syllabus)<span>20</span></div>
 <div class="cols">
 <h2>Essay 1 — Oset: "Why the Double Ratchet Is Trusted, and Where That Trust Ends"</h2>
@@ -1091,11 +1091,13 @@ b { font-weight:700; }
 <ul class="sm">
 <li><b>Symmetric ratchet &rarr; FS:</b> each chain key is advanced by a one-way KDF (HMAC-SHA-256/512) per message, giving a single-use message key MK + the next chain key. One-way &rArr; stealing today's key goes <u>forward</u> only; past deleted keys stay out of reach.</li>
 <li><b>DH ratchet &rarr; PCS:</b> each reply carries a new ratchet public key; a DH step injects <u>fresh randomness</u> into RK. After one round trip with material the attacker never saw, privacy <u>self-heals</u> — recovery the session protocols do not attempt.</li>
+<li><b>Three chains + header keys:</b> a <b>root chain</b> (fed by the DH ratchet) seeds a fresh <b>sending</b> and <b>receiving</b> chain at each DH step; each message also carries <u>encrypted headers</u> (ratchet key + message counters), so even metadata like message numbers is hidden.</li>
 </ul>
+<p class="sm"><b>Say it crisply:</b> FS answers "compromise today &rArr; are <u>yesterday's</u> messages safe?" (yes); PCS answers "compromise today &rArr; do <u>future</u> messages become safe again?" (yes, after one DH round trip). TLS/WPA2 give <u>neither</u> within a session.</p>
 <h3>Post-quantum</h3>
 <p class="sm"><b>PQXDH</b> adds a Kyber (ML-KEM) step to the <u>handshake</u> (stops "harvest now, decrypt later") but gives no PQ <u>recovery</u> — the only new secret after the handshake is a classical DH output. <b>SPQR</b> replaces the <u>ratchet</u> (KEM in erasure-coded chunks, so loss only delays). The hybrid <b>Triple Ratchet</b> = Double Ratchet + SPQR in parallel &rArr; an attacker must break <u>both</u> ECC and ML-KEM.</p>
 <h3>Where trust ends (the proof's assumptions)</h3>
-<p class="sm">(1) <b>Simplified message handling</b> — skipped / out-of-order message keys are abstracted away. (2) <b>Key erasure</b> — proofs assume old keys/plaintexts are deleted; real devices keep copies in memory, backups, logs. (3) <b>Restricted compromise</b> — PCS needs a passive window; an attacker who stays active defeats it. <u>A proof only covers its model.</u></p>
+<p class="sm">(1) <b>Simplified message handling</b> — skipped / out-of-order message keys are abstracted away. (2) <b>Key erasure</b> — proofs assume old keys/plaintexts are deleted; real devices keep copies in memory, backups, logs. (3) <b>Restricted compromise</b> — PCS needs a passive window; an attacker who stays active defeats it. <u>A proof only covers its model.</u> The stored <b>skipped-message keys</b> (kept so late / out-of-order messages still decrypt) are the practical surface: they linger in memory and widen the FS window, so bounding how many are kept is a real tension.</p>
 <table class="sm">
 <tr><th>Attack (outside the model)</th><th>Needs</th><th>Fixed</th></tr>
 <tr><td><b>Unset chain key</b> (spec): None ratchet key makes the "key changed?" test see equality &rArr; derives from a None chain key the attacker also knows</td><td>literal pseudocode + HMAC accepting None; no handshake</td><td>never deployed</td></tr>
@@ -1110,6 +1112,8 @@ b { font-weight:700; }
 <li><b>Bit budget</b> ~40 bits/2-s page, ~600/30-s sub-frame &rArr; no signature per message (ECDSA P-256 = 512 bits). So: <u>one</u> rare ECDSA signature authenticates a root key (<b>DSM-KROOT</b>, anchored to a <b>Merkle root</b> fetched out of band) and <b>symmetric</b> MACs run in between.</li>
 <li><b>TESLA = asymmetry from time:</b> the satellite tags data with a key that is <u>still secret</u>, then discloses it ~1 sub-frame (~30 s) later. If the receiver proves a tag arrived <u>before</u> its key was disclosed, only the satellite could have made it. Keys form a one-way chain K<sub>i</sub>=H(K<sub>i+1</sub>) disclosed in reverse (loss-tolerant); needs only <b>loose</b> time sync.</li>
 <li><b>Binding:</b> the MAC input includes covered PRN<sub>D</sub>, transmitter PRN<sub>A</sub> and sub-frame time GST<sub>sf</sub> &rArr; tags cannot be relabelled and one OSNMA satellite can vouch for a non-OSNMA one (cross-auth).</li>
+<li><b>Verifying one tag:</b> (1) buffer the tagged data; (2) wait ~1 sub-frame for key K<sub>i</sub>; (3) check K<sub>i</sub> against the trusted chain by hashing forward to a known key (K<sub>j</sub>=H<sup>n</sup>(K<sub>i</sub>)); (4) confirm from the local clock the tag arrived <u>before</u> K<sub>i</sub> was disclosed; (5) recompute the MAC with K<sub>i</sub> and compare. <u>All five must pass.</u></li>
+<li><b>Loose time sync:</b> the receiver need only know real time to within the disclosure delay (~30 s), not to nanoseconds — that is what lets one symmetric scheme serve every receiver. The flip side: an attacker who shifts the clock by more than that delay breaks the whole guarantee.</li>
 </ul>
 <h3>The three limits (the exam-relevant core)</h3>
 <ul class="sm">
@@ -1118,6 +1122,17 @@ b { font-weight:700; }
 <li><b>Only if initialisation was right.</b> Internal time propagation (+30 s/sub-frame) still starts from a signal-derived value; a wrong initial offset &Delta; is inherited forever, with perfect internal consistency and <u>no detection surface</u>.</li>
 <li><b>Remedies:</b> authenticated network time (NTS), refuse implausible backward corrections, authenticated time-setting, cross-check independent sources, (system-side) geography-bound keys + the Signal Authentication Service. A receiver that cannot verify must <u>never</u> present a position as authenticated.</li>
 </ul>
+
+<h2 class="span">Compare the two (for a "compare / contrast" question)</h2>
+<table class="sm span">
+<tr><th></th><th>Double Ratchet (Signal)</th><th>OSNMA (Galileo)</th></tr>
+<tr><td><b>Authenticates</b></td><td>every message, continuously (two-way chat)</td><td>navigation <u>data bits</u>, one-way broadcast (not ranging)</td></tr>
+<tr><td><b>Mechanism</b></td><td>symmetric + DH ratchets, bootstrapped by X3DH</td><td>TESLA: rare ECDSA root + time-delayed symmetric MACs</td></tr>
+<tr><td><b>Headline property</b></td><td>forward secrecy + post-compromise security (self-healing)</td><td>broadcast data-origin auth on a tiny bit budget, loss-tolerant</td></tr>
+<tr><td><b>Trust rests on</b></td><td>a one-way KDF chain + fresh DH material</td><td>key secrecy <u>until disclosure</u> + a correct local clock</td></tr>
+<tr><td><b>Where it breaks</b></td><td>setup, stored state, delivery</td><td>ranging, receiver clock, initialisation</td></tr>
+<tr><td><b>Lesson</b></td><td colspan="2">the cryptographic core holds; the real risk sits in the surrounding model — state, delivery and time</td></tr>
+</table>
 
 <h2 class="span">The common thread — and how to write the answer</h2>
 <div class="row2 span">
