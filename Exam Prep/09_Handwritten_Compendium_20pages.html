@@ -167,6 +167,9 @@ b { font-weight:700; }
 <li><b>Nonce vs IV vs counter</b> — used once, often must be <u>unpredictable</u> / unique but public, need not be secret / sequential, needs stored state.</li>
 <li><b>Replay vs reflection vs preplay vs relay</b> — resend later / bounce a message back to its sender / obtain the answer in advance / forward in real time (wormhole, keeps timing).</li>
 <li><b>Online vs offline guessing</b> — one guess per live run, rate-limitable vs unlimited guesses on recorded data (the dictionary attack SAE kills).</li>
+<li><b>Threat vs vulnerability vs risk vs attack</b> — a potential source of harm / a weakness that lets it happen / likelihood &times; impact of it happening / the act of actually exploiting the weakness.</li>
+<li><b>Authentication vs key agreement</b> — convincing you <u>who</u> I am vs establishing a <u>fresh shared key</u>. AKA and SAE deliberately do both at once, which is why a break in one half (e.g. the password) can poison the other.</li>
+<li><b>Security vs obscurity (Kerckhoffs)</b> — a system must stay secure even when the attacker knows its <u>entire design</u>; only the <b>key</b> is secret. &ldquo;No security by obscurity&rdquo; — a hidden algorithm is a convenience, never a defence.</li>
 </ul>
 
 <h2>Attack vocabulary (the professor's list)</h2>
