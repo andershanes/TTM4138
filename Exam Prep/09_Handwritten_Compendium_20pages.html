@@ -1080,7 +1080,7 @@ b { font-weight:700; }
 </div>
 
 </section>
-<section class="page" id="pg19" style="--fs:9.4pt">
+<section class="page" id="pg19" style="--fs:9.25pt">
 <div class="t">E · The two technical essays (core syllabus)<span>20</span></div>
 <div class="cols">
 <h2>Essay 1 — Oset: "Why the Double Ratchet Is Trusted, and Where That Trust Ends"</h2>
@@ -1121,6 +1121,12 @@ b { font-weight:700; }
 <li><b>Only if the clock is right.</b> The time test checks <u>consistency, not correctness</u>. A clock set <u>behind</u> true time makes an already-disclosed key look secret &rArr; forgeries accepted. Cheapest attack is not crypto — <b>retard the receiver's clock</b> (forge NTP) + replay; demonstrated at 150 s and &gt;2 days. Tightening tolerance B does not help — the window travels with the attack.</li>
 <li><b>Only if initialisation was right.</b> Internal time propagation (+30 s/sub-frame) still starts from a signal-derived value; a wrong initial offset &Delta; is inherited forever, with perfect internal consistency and <u>no detection surface</u>.</li>
 <li><b>Remedies:</b> authenticated network time (NTS), refuse implausible backward corrections, authenticated time-setting, cross-check independent sources, (system-side) geography-bound keys + the Signal Authentication Service. A receiver that cannot verify must <u>never</u> present a position as authenticated.</li>
+</ul>
+<h3>Why it matters &amp; context</h3>
+<ul class="sm">
+<li><b>Stakes:</b> GNSS position <u>and</u> time underpin aviation, autonomous vehicles, mobile networks and power-grid / financial timestamps &rArr; a spoof is a safety and infrastructure risk, not just a privacy one.</li>
+<li><b>First of its kind:</b> civilian GPS has <u>no</u> authentication; OSNMA is the first operational open-civil GNSS data authentication (US GPS <b>Chimera</b> is the comparable effort), and it is <u>backward-compatible</u> — legacy receivers simply ignore the extra bits.</li>
+<li><b>Deployment reality:</b> only some satellites carry OSNMA, so <b>cross-authentication</b> is essential for coverage; the slow-auth mode trades latency for a stronger clock tolerance exactly where reception is intermittent.</li>
 </ul>
 
 <h2 class="span">Compare the two (for a "compare / contrast" question)</h2>
