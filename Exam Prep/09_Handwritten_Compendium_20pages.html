@@ -706,7 +706,7 @@ code { font-family:inherit; font-weight:700; font-style:normal; }
 </div>
 
 </section>
-<section class="page" id="pg10" style="--fs:10.35pt">
+<section class="page" id="pg10" style="--fs:10pt">
 <div class="t">A11 · Mobile privacy: SUCI/ECIES, IMSI catchers, the Oslo case (L9)<span>11</span></div>
 <div class="cols">
 <h2>The fundamental problem</h2>
@@ -730,6 +730,11 @@ code { font-family:inherit; font-weight:700; font-style:normal; }
 <li>Properties: a passive listener learns the operator but not the subscriber; an active fake base station that asks "who are you?" gets a different random-looking SUCI every time. <b>Null scheme</b> (no encryption) is still allowed by the standard and is used for emergency calls and by some operators — then nothing is protected.</li>
 <li>What still leaks: the <u>home operator identity</u> (so you can spot, e.g., foreign subscribers in an area), the fact that a subscriber is present, and timing/paging patterns.</li>
 </ul>
+
+<h2>4G vs 5G NSA vs 5G SA (what each actually is)</h2>
+<div class="bx sm">
+<b>4G (LTE):</b> LTE radio + the <b>EPC</b> core (MME, HSS). EPS-AKA; the <u>visited</u> MME verifies RES locally; IMSI sent in clear when no valid GUTI. &mdash; <b>5G NSA</b> (non-standalone): 5G <b>radio (NR)</b> anchored to the <b>4G EPC core</b> &rArr; faster air interface but <u>4G's security/privacy</u> (no SUCI, downgradable). A deployment stepping-stone, and why the IMSI-catcher attacks below still work. &mdash; <b>5G SA</b> (standalone): 5G NR + the <b>5G core (5GC:</b> AMF/SEAF, AUSF, UDM/SIDF) &rArr; the full 5G security &mdash; SUCI/ECIES, mandatory GUTI refresh, and <b>home control</b> (AUSF verifies RES*, SNid bound into the keys).
+</div>
 
 <h2>IMSI catchers</h2>
 <ul>
