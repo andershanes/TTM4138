@@ -1105,7 +1105,7 @@ code { font-family:inherit; font-weight:700; font-style:normal; }
 </div>
 
 </section>
-<section class="page" id="pg16" style="--fs:12.45pt">
+<section class="page" id="pg16" style="--fs:9.95pt">
 <div class="t">D · EXAM 2025 (24 Nov) — all 17 questions with model answers<span>17</span></div>
 <div class="cols">
 <p class="sm">[O] = official solution sheet (sfm). Structure: Part I misc 35% (7&times;5%), Part II 4WHS 40%, Part III Dragonfly MODP 25%. The 2026 exam is "similar".</p>
@@ -1138,6 +1138,27 @@ code { font-family:inherit; font-weight:700; font-style:normal; }
 <li><b>Q15 (4%) Why can't Malice modify m&#8321; or m&#8322;?</b> [O] "Modifications of m&#8321; or m&#8322; will fail to verify in the checking of m&#8323; or m&#8324;" — a changed commit makes k<sub>a</sub> &ne; k<sub>b</sub>, so the confirm check fails. (See p. 16.)</li>
 <li><b>Q16 (5%) Blinding (s = r+m mod q) vs one-way-function commitment — security difference.</b> [O] <b>Computational vs perfect (unconditional) hiding.</b> Blinding hides r unconditionally; g<sup>r</sup>/h<sup>r</sup> hides r only while the DLP is hard. (See p. 6.)</li>
 <li><b>Q17 (7%) Show no offline dictionary attack from one transcript.</b> [O] Even a lucky correct guess of w (hence h) cannot be <u>checked</u>: to test it Malice needs an exponent x or y (to verify t<sub>a</sub> = h<sup>x</sup>) or must compute k<sub>a</sub>/k<sub>b</sub>, both of which require the DLP or the DH problem — infeasible. Independent randomness across runs means accumulating transcripts does not help. Only an online attacker can test, one guess per run, rate-limitable. (Full version p. 16.)</li>
+</ul>
+
+<h2 class="span">Highly likely 2026 questions (new angles not asked in 2025) — model answers</h2>
+<p class="sm"><u>My predictions, not official.</u> The 2026 paper is "similar": expect Part I misc, a 4-way-handshake part, and a Part&nbsp;III that is now <b>EC Dragonfly over P-256</b> (fully worked on p. 18). Below are high-yield questions the 2025 set did <u>not</u> cover.</p>
+
+<h3>Part I style (&asymp; 5% each)</h3>
+<ol class="sm">
+<li><b>KRACK — what exactly is reinstalled, and why does that break WPA2?</b> A replayed message&nbsp;3 makes the supplicant <u>reinstall</u> the PTK already in use, which <b>resets the nonce / packet number to zero</b>. Counter-mode keystream is E<sub>K</sub>(nonce), so reusing (key, nonce) reuses the keystream: C&#8321;&oplus;C&#8322; = P&#8321;&oplus;P&#8322; leaks plaintext under known headers and lets tags be forged. The handshake was <u>proven</u> secure — the flaw is key <u>installation</u>, outside the model. Fix: never reinstall; PMF. (p. 3, p. 15)</li>
+<li><b>How does 5G stop the IMSI-catcher that 4G allowed?</b> The permanent identity <b>SUPI</b> is never sent in clear: the UE encrypts it to the <b>home network's public key</b> with <b>ECIES</b> and sends a fresh <b>SUCI</b> each attach (random ephemeral &rArr; unlinkable); only the home UDM/SIDF can decrypt it. Caveat: this holds only in <b>5G SA</b> — NSA keeps the 4G core and is downgradable. (p. 10, p. 11)</li>
+<li><b>Dragonblood — what did it break in WPA3-SAE, and the fix?</b> SAE's <b>hunting-and-pecking</b> password-to-curve loop ran a <u>password-dependent</u> number of iterations &rArr; a <b>timing / cache side channel</b> that narrows a dictionary; plus a <b>downgrade</b> to WPA2 in transition mode and group-negotiation abuse. Fix: <b>Hash-to-Element (H2E)</b> — a constant-time deterministic map (RFC&nbsp;9380) — and dropping weak groups. (p. 16, p. 20)</li>
+<li><b>PMKID attack — why can WPA2-Personal fall with no client present?</b> The AP may place <b>PMKID = HMAC(PMK, "PMK Name"&#8741;AP&#8741;STA)</b> in message&nbsp;1. Since PMK = PBKDF2(passphrase, SSID) is <u>static</u>, an attacker grabs one m&#8321; and runs an <u>offline</u> dictionary on the passphrase — no 4-way capture, no client. SAE removes the static passphrase-derived PMK, so this disappears. (p. 15)</li>
+<li><b>Why is nonce reuse catastrophic, and what is the single rule?</b> Keystream = E<sub>K</sub>(N&#8741;ctr); reuse (K, N) &rArr; identical keystream &rArr; XOR of two ciphertexts = XOR of plaintexts (readable with known LLC/IP headers), and GCM-style tags become forgeable. <b>Rule: a nonce must be unique per key</b> (it need not be secret). Ascon-AEAD128 mandates a 128-bit nonce. (p. 3)</li>
+<li><b>Deauthentication attack — why it works, and the defence.</b> Legacy 802.11 <b>management frames are unauthenticated</b>, so a spoofed deauth/disassoc (forged source MAC) evicts a client — a trivial availability attack and the opener for handshake-capture. Defence: <b>Protected Management Frames (802.11w / PMF)</b>, mandatory under WPA3. (p. 6)</li>
+<li><b>Define zero-knowledge, and where the course uses the idea.</b> A proof that convinces the verifier a statement is true while revealing <u>nothing else</u> — formally, the verifier could have generated the whole transcript alone (a simulator exists). SAE/Dragonfly is password-authenticated key exchange in that spirit: each side proves knowledge of the password without disclosing it or enabling offline guessing. (p. 2)</li>
+</ol>
+
+<h3>Part II / III style (longer)</h3>
+<ul class="sm">
+<li><b>(&asymp; 10%) How does an AP survive an SAE commit flood?</b> Every commit forces the AP into two scalar multiplications &rArr; a cheap DoS. The AP returns a stateless <b>anti-clogging token</b> (a cookie bound to the client MAC) and does the heavy work <u>only</u> after the client echoes it, so a spoofed-MAC flood costs the attacker, not the AP. (p. 20)</li>
+<li><b>(&asymp; 10%) Show the handshake gives mutual authentication / key confirmation.</b> Both confirms are prf over the <u>transcript</u> under the shared k: A's m&#8323; proves A derived the same k (B authenticates A); B's m&#8324; proves B did (A authenticates B). The <u>own-first</u> field order makes m&#8323; &ne; m&#8324; &rArr; no reflection. Only a party holding k = h<sup>r<sub>a</sub>r<sub>b</sub></sup> — which needs the password-derived h — can produce a valid confirm. (p. 14, p. 18)</li>
+<li><b>(&asymp; 5%) WPA2 vs WPA3 in one line.</b> WPA2-PSK: static PMK = PBKDF2(pw, SSID) &rArr; offline dictionary (PMKID or 4WHS capture), no forward secrecy. WPA3-SAE: password-authenticated EC exchange &rArr; online-only guessing (one per run), <b>forward secrecy</b>, PMF mandatory. (p. 16)</li>
 </ul>
 </div>
 
