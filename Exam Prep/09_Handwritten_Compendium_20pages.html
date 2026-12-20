@@ -113,7 +113,7 @@ b { font-weight:700; }
 </div>
 
 </section>
-<section class="page" id="pg1" style="--fs:10.3pt">
+<section class="page" id="pg1" style="--fs:9.95pt">
 <div class="t">A2 · Security notions, the attack vocabulary, adversary models<span>2</span></div>
 <div class="cols">
 <h2>What is special about wireless? (learn this list)</h2>
@@ -140,6 +140,19 @@ b { font-weight:700; }
 <li><b>Credential</b> — the thing that proves a claim: a password, a SIM key, a certificate, a token.</li>
 <li><b>Zero-knowledge</b> — I convince you that a statement is true while you learn <u>nothing</u> beyond its truth; formally, you could have produced the whole transcript yourself (simulator).</li>
 <li><b>Freshness</b> — the assurance that a message belongs to <u>this</u> run. Mechanisms: nonce (random, needs a challenge–response), counter/sequence number (needs state), timestamp (needs synchronised clocks).</li>
+</ul>
+
+<h2>Easy-to-confuse pairs (exam traps)</h2>
+<ul class="sm">
+<li><b>Authentication vs authorisation</b> — "who are you?" vs "what may you do?". You authenticate first, then authorise.</li>
+<li><b>Entity vs data-origin authentication</b> — a <u>live</u> peer right now (needs freshness) vs this data came from X (integrity + identity, no liveness).</li>
+<li><b>Integrity vs freshness</b> — "not changed" vs "belongs to <u>this</u> run". A MAC gives integrity; only a nonce / counter / timestamp adds freshness and stops replay.</li>
+<li><b>Confidentiality vs privacy</b> — hide the <u>content</u> vs control <u>information about you</u>, metadata and location included (who/when/where, not just what).</li>
+<li><b>Anonymity vs unlinkability vs pseudonymity</b> — no identity at all / cannot tie two actions together / a stable fake name (linkable, but not to the real you).</li>
+<li><b>MAC vs digital signature</b> — shared key, fast, <u>no</u> non-repudiation (either side could forge) vs public key, slower, gives non-repudiation.</li>
+<li><b>Nonce vs IV vs counter</b> — used once, often must be <u>unpredictable</u> / unique but public, need not be secret / sequential, needs stored state.</li>
+<li><b>Replay vs reflection vs preplay vs relay</b> — resend later / bounce a message back to its sender / obtain the answer in advance / forward in real time (wormhole, keeps timing).</li>
+<li><b>Online vs offline guessing</b> — one guess per live run, rate-limitable vs unlimited guesses on recorded data (the dictionary attack SAE kills).</li>
 </ul>
 
 <h2>Attack vocabulary (the professor's list)</h2>
