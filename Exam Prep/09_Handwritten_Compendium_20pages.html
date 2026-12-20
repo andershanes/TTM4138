@@ -869,6 +869,15 @@ b { font-weight:700; }
 <tr><td>Spoofed-reject DoS</td><td>yes</td><td>partly protected</td></tr></table>
 
 <p class="sm"><b>Real-world motivation (Oslo, L9):</b> Aftenposten (2014) found IMSI-catcher signatures around government buildings in central Oslo — exactly the permanent-identity capture above, and the case for SUCI in 5G. Detail: p. 11.</p>
+
+<h2>Likely exam questions (mobile AKA)</h2>
+<ul class="sm">
+<li><b>Which 5G change stops which 4G attack?</b> SUCI/ECIES &rarr; no permanent-identity capture; AUSF verifying RES* + SNid binding &rarr; no rogue serving network.</li>
+<li><b>What does 5G <u>not</u> fully fix?</b> Failure-message linkability, SQN-desync / AUTS leak, downgrade through the open early messages, and some spoofed-reject DoS.</li>
+<li><b>Why can a pure relay not read traffic?</b> It never learns K; every session key derives from K (and SNid in 5G), so without K it can neither decrypt nor forge.</li>
+<li><b>Replay protection vs anti-tracking in AUTN?</b> SQN gives the freshness/replay window; AK masks SQN so the counter is not itself a tracking beacon.</li>
+<li><b>General lesson?</b> AKA itself holds — the leverage is always the <u>unprotected pre-security phase</u> + downgrade, the same pattern as KRACK and Dragonblood.</li>
+</ul>
 </div>
 
 </section>
@@ -907,10 +916,19 @@ b { font-weight:700; }
 <p class="sm">If an SSID offers WPA2 <u>and</u> WPA3 with the same password (transition mode), a rogue WPA2-only AP makes a WPA3-capable client do the WPA2 4-way handshake, which is then crackable by WORKS 1. The algebra of SAE is untouched — the attacker simply avoids it. (Dragonblood; full SAE treatment p. 18.)</p>
 
 <div class="wn sm"><b>Pattern:</b> every 4WHS attack that works attacks something the authentication was never designed to provide — password secrecy (WORKS 1,5,6), nonce-reuse in the cipher (2), liveness (3), or availability (4). The handshake only ever promised "both sides hold the same PMK"; it kept that promise.</div>
+
+<h2>Which WPA3 feature kills which attack</h2>
+<table class="sm">
+<tr><th>Feature</th><th>Kills</th></tr>
+<tr><td><b>SAE</b> (fresh per-session PMK)</td><td>Offline dictionary (1), insider recovery (5), transition-mode downgrade (6)</td></tr>
+<tr><td><b>PMF</b> (protected mgmt frames)</td><td>Forged deauth / forced rekey (4) and the capture trigger for (1)</td></tr>
+<tr><td><b>"Install once" guard</b></td><td>KRACK key reinstallation (2)</td></tr>
+<tr><td><b>STA timeout / restart on m&#8321;</b></td><td>Lost-m&#8322; deadlock (3)</td></tr></table>
+<p class="sm"><b>Exam one-liner:</b> name the goal of the attack first (password / nonce reset / liveness / availability), then the one WPA3 mechanism that removes that goal. SAE is not a patch on the handshake — it replaces the <u>source</u> of the PMK so there is nothing to crack offline.</p>
 </div>
 
 </section>
-<section class="page" id="pg16" style="--fs:12.45pt">
+<section class="page" id="pg16" style="--fs:12.4pt">
 <div class="t">C3 · 4-way handshake — attacks that FAIL (and the what-ifs)<span>17</span></div>
 <div class="cols">
 <h2>FAILS 1 — Modify / forge a protected message (m&#8322;, m&#8323;, m&#8324;)</h2>
@@ -946,10 +964,20 @@ b { font-weight:700; }
 </table>
 
 <div class="bx sm"><b>How to answer any "can attack X be done on the 4WHS?" question:</b> (1) name the goal (password? key? nonce reset? DoS?); (2) check whether the needed value is public in the diagram or protected by a tag under the unseen PMK; (3) if protected &rArr; FAILS, name the check; if the goal is the password &rArr; WORKS by offline guessing unless it is SAE; (4) always add the gap the figure omits (replay counter, key installation, PMF).</div>
+
+<h2>One-sentence verdicts (drill)</h2>
+<ul class="sm">
+<li><b>Forge m&#8322; / m&#8323; / m&#8324;?</b> FAILS — AEAD tag under the secret PMK.</li>
+<li><b>Chosen-message via m&#8321;?</b> FAILS — a forged n<sub>A</sub> only causes K<sub>S</sub>&ne;K<sub>A</sub>, never a predictable-key oracle.</li>
+<li><b>Replay a frame?</b> FAILS on H1 (replay counter); on H2/H3 caught by the nonce-value check, but ordering is weaker.</li>
+<li><b>Crack the password offline?</b> WORKS on WPA2, FAILS on WPA3-SAE.</li>
+<li><b>Read past traffic after the password leaks?</b> WORKS on WPA2 (no FS), FAILS on WPA3 (SAE ephemerals).</li>
+<li><b>Deadlock from a lost message?</b> WORKS on the timeout-less lab/exam FSM; a real STA timeout removes it.</li>
+</ul>
 </div>
 
 </section>
-<section class="page" id="pg17" style="--fs:11.25pt">
+<section class="page" id="pg17" style="--fs:10.8pt">
 <div class="t">C4 · SAE — attacks that FAIL / WORK, what-ifs, and WPA2-vs-WPA3 defence<span>18</span></div>
 <div class="cols">
 <p class="sm">Versions: S1 standard, S2 EC-SAE Fig.4, S3 MP-SAE Fig.5, S4 exam 2025 Fig.2, S5 its ECC form, S6 full WPA3-Personal. Symbols from pp. 9, 14, 19.</p>
@@ -1003,6 +1031,15 @@ b { font-weight:700; }
 <tr><td>Insider reads others</td><td><b>yes</b> (from recording)</td><td><b>no</b> (needs the ephemerals)</td></tr>
 <tr><td>Mgmt frame protection</td><td>optional</td><td><b>mandatory PMF</b></td></tr>
 <tr><td>Main residual risks</td><td>KRACK, offline cracking, deauth DoS</td><td>Dragonblood side channels + downgrade; reflection if confirms symmetric</td></tr></table>
+
+<h2>Likely exam questions (SAE / WPA3)</h2>
+<ul class="sm">
+<li><b>Why is SAE offline-attack resistant?</b> Testing a guess needs k = g<sup>r<sub>a</sub>r<sub>b</sub></sup> (CDH / DLP-hard); the ephemerals r<sub>a</sub>,r<sub>b</sub> are never sent and are erased, so a recording gives no offline test.</li>
+<li><b>Best remaining attack?</b> Online guessing — <u>one</u> guess per run, rate-limitable — plus Dragonblood side channels and transition-mode downgrade (all <u>outside</u> the algebra).</li>
+<li><b>When does reflection work?</b> Only with symmetric confirms (lab S2/S3); own-commit-first (S1/S4) or a role id in the prf defeats it.</li>
+<li><b>SAE vs WPA2 in one line?</b> WPA2: guess &rArr; PMK &rArr; direct offline test. SAE: the guess alone is never enough — the hard DH secret k stands in the way.</li>
+<li><b>Does SAE give forward secrecy?</b> Yes — the PMK is built from fresh ephemerals that are erased, so a later password leak cannot reconstruct an old session.</li>
+</ul>
 </div>
 
 </section>
@@ -1083,6 +1120,68 @@ b { font-weight:700; }
 <li><b>Only if initialisation was right.</b> A receiver may propagate sub-frame time internally (+30 s per sub-frame), but the <u>initial</u> value still comes from the signal; a wrong initialisation offset &Delta; is inherited forever with perfect internal consistency and <u>no detection surface</u>. The slow authentication mode (hold keys ~10&times; longer) raises the required offset but adds latency and is least likely to complete under the intermittent reception where it matters most.</li>
 <li><b>Remedies:</b> authenticated network time (NTS), refusing implausible backward corrections, authenticated time-setting interfaces, cross-checking independent sources, and (system-side) geography-bound keys + the Signal Authentication Service. Crucially: a receiver that cannot verify must <u>never</u> present a position as authenticated.</li>
 </ul>
+</div>
+
+</section>
+<section class="page" id="pg20" style="--fs:12.45pt">
+<div class="t">E (cont.) · The two essays in depth — mechanisms, attacks &amp; how to answer<span>21</span></div>
+<div class="cols">
+<h2>Essay 1 — Double Ratchet, the detail behind the claims</h2>
+<h3>X3DH setup (where the first secret comes from)</h3>
+<p class="sm">Alice fetches Bob's bundle (identity IK<sub>B</sub>, signed prekey SPK<sub>B</sub>, optional one-time prekey OPK<sub>B</sub>) and picks an ephemeral EK<sub>A</sub>. She mixes <u>several</u> DH values so compromise of any single long-term key is not enough:</p>
+<ul class="sm">
+<li>DH1 = IK<sub>A</sub>·SPK<sub>B</sub>, DH2 = EK<sub>A</sub>·IK<sub>B</sub>, DH3 = EK<sub>A</sub>·SPK<sub>B</sub>, DH4 = EK<sub>A</sub>·OPK<sub>B</sub>; then <b>SK</b> = KDF(DH1‖DH2‖DH3‖DH4) &rarr; the root key RK.</li>
+<li>DH1 binds the two <u>identities</u> (authentication); DH2–DH4 add <u>freshness</u> and make the secret unavailable to a passive future attacker. Works <b>asynchronously</b> — Bob can be offline, because his prekeys were published in advance.</li>
+<li><b>Deniability:</b> messages are protected by shared-key MACs, not signatures, so neither party can prove to a third party <u>who</u> wrote a message — a deliberate property, the opposite of non-repudiation.</li>
+</ul>
+<h3>Two ratchets, two guarantees (say precisely)</h3>
+<ul class="sm">
+<li><b>Forward secrecy (FS):</b> a key compromised <u>now</u> does not expose <u>past</u> messages. Source: the <b>symmetric ratchet</b> — chain keys advance by a one-way KDF, so you can never run it backwards.</li>
+<li><b>Post-compromise security (PCS) / future secrecy:</b> after a compromise, security <u>self-heals</u> once fresh DH material the attacker never saw is mixed in. Source: the <b>DH ratchet</b> — every reply carries a new ratchet public key.</li>
+<li>The name "ratchet": like a ratchet wrench it only turns one way — state advances, old state cannot be recovered.</li>
+</ul>
+<h3>The 2025–26 attacks, at a glance</h3>
+<table class="sm">
+<tr><th>Attack</th><th>Needs</th><th>Fixed by</th></tr>
+<tr><td>Unset chain key (spec)</td><td>literal None key + HMAC accepting it; no real handshake</td><td>never deployed; reject None</td></tr>
+<tr><td>Unconfirmed session (libsignal)</td><td>no OTP used; PQ half broken</td><td>patch, 1 week (Mar 2025)</td></tr>
+<tr><td>Replayed handshake (PQXDH)</td><td>Curve25519 exceptional points</td><td>reject those keys</td></tr></table>
+<p class="sm"><b>Essay thesis to state:</b> the cryptographic core (the one-way KDF chain) was <u>never</u> broken; every finding came from setup, stored state or delivery — so trust in Signal is well founded <u>but bounded by the model</u> the proof assumed.</p>
+
+<h2>Essay 2 — OSNMA / TESLA, the detail behind the claims</h2>
+<h3>How the asymmetry is manufactured</h3>
+<ul class="sm">
+<li><b>Anchor (rare, asymmetric):</b> a <b>DSM-KROOT</b> message carries an ECDSA signature over the current root key KROOT, and KROOT is tied to a <b>Merkle-tree</b> root the receiver fetched out of band — one public-key operation covers a whole key chain.</li>
+<li><b>Chain (frequent, symmetric):</b> keys form a one-way hash chain K<sub>i</sub> = H(K<sub>i+1</sub>), disclosed in <u>reverse</u>. A satellite MAC-tags the navigation data with a key that is <u>still secret</u>, then discloses that key ~one sub-frame (~30 s) later.</li>
+<li><b>Security rule:</b> a tag is authentic only if the receiver can prove it arrived <u>before</u> the key was disclosed — this needs only <b>loose</b> time sync, not a shared secret, which is why TESLA scales to broadcast with a tiny bit budget.</li>
+<li><b>Binding:</b> the MAC input includes covered PRN<sub>D</sub>, transmitter PRN<sub>A</sub> and sub-frame time GST<sub>sf</sub> &rArr; tags cannot be relabelled and one satellite can vouch for another (cross-auth).</li>
+</ul>
+<h3>Why the three limits are fundamental</h3>
+<ul class="sm">
+<li><b>Data, not distance (Q5):</b> tags authenticate the <u>message bits</u>, not the time-of-flight. Replay/meaconing delays the <u>authentic</u> signal — every tag still verifies while the position is wrong. A separate Signal Authentication Service is needed for ranging.</li>
+<li><b>Clock dependence:</b> the time test checks <u>consistency, not correctness</u>. A clock set behind true time makes an already-disclosed key look secret &rArr; forgeries accepted. Cheapest attack is not crypto — <b>retard the receiver's clock</b> (forge NTP) + replay; demonstrated at 150 s and &gt;2 days.</li>
+<li><b>Initialisation:</b> internal time propagation (+30 s/sub-frame) still starts from a signal-derived value; a wrong initial offset &Delta; is inherited forever with no detection surface.</li>
+</ul>
+<p class="sm"><b>Essay thesis to state:</b> OSNMA solves exactly one problem — <u>data-origin authentication of the navigation message</u> — and the leftover risks (ranging, clock, init) are all <u>outside</u> that guarantee; a receiver that cannot verify must never report a position as authenticated.</p>
+
+<h2 class="span">The common thread — and how to write the answer</h2>
+<div class="row2 span">
+<div>
+<p class="sm"><b>One idea links both essays</b> (and C1–C4): a protocol can be <u>proved</u> secure and still fail, because the proof only covers its model. Double Ratchet's breaks lived in setup / stored state / delivery; OSNMA's live in ranging / clock / initialisation; KRACK lived in key installation; Dragonblood in encoding, negotiation and timing. The cryptographic core held in <u>every</u> case.</p>
+</div>
+<div>
+<p class="sm"><b>A strong essay answer:</b> (1) state what the system <u>does</u> guarantee, in one sentence; (2) explain the mechanism that delivers it (ratchets / TESLA); (3) name the model assumptions the proof needs; (4) show a concrete attack that lives <u>outside</u> those assumptions and why it does not contradict the proof; (5) close with the general lesson and the fix direction. Always separate "what is proven" from "what is deployed".</p>
+</div>
+<div>
+<p class="sm"><b>Quick essay Q&amp;A:</b></p>
+<ul class="sm">
+<li><b>FS vs PCS?</b> FS protects the <u>past</u> after a compromise (symmetric ratchet); PCS <u>restores</u> privacy after one (DH ratchet).</li>
+<li><b>Why no signatures on Signal messages?</b> Deniability — shared-key MACs, so authorship can't be proven to a third party.</li>
+<li><b>What does OSNMA authenticate?</b> The navigation <u>data bits</u> — not ranging / time-of-flight.</li>
+<li><b>Cheapest OSNMA attack?</b> Roll the receiver's clock back, then replay recorded data.</li>
+</ul>
+</div>
+</div>
 </div>
 
 </section>
