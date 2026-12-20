@@ -6,7 +6,9 @@
 :root{--ff:'PH','DejaVu Sans',sans-serif;}
 @page { size: A4; margin: 0; }
 * { box-sizing: border-box; }
-body { margin:0; font-family: var(--ff); color:#1b2a4a; background:#fdfdf8; }
+body { margin:0; font-family: var(--ff); color:#16243f; background:#fdfcf5; }
+/* pen-on-paper: ink soaks very slightly into the page, thickening each stroke */
+.page { text-shadow: 0.14px 0.08px 0.12px rgba(22,36,63,0.30), -0.06px 0.1px 0.1px rgba(22,36,63,0.16); }
 .page { width:210mm; height:297mm; padding:5mm 6mm 4mm 6mm; page-break-after:always; overflow:hidden; position:relative; contain:layout paint; font-size:var(--fs); line-height:1.16; display:flex; flex-direction:column; }
 .t { font-size:1.3em; font-weight:700; margin:0 0 1.6mm 0; padding:0; line-height:1.08; transform:rotate(-0.4deg); }
 .t span { float:right; font-weight:700; transform:rotate(1deg); }
@@ -20,6 +22,13 @@ h3:nth-of-type(2n+1){ transform:rotate(-0.4deg); }
 p { margin:0.5mm 0; }
 ul, ol { margin:0.3mm 0 0.6mm 0; padding-left:3.8mm; }
 li { margin:0.35mm 0; }
+/* hand drift: lines never sit perfectly level or perfectly aligned */
+.cols p:nth-of-type(3n)   { transform:rotate(-0.3deg); }
+.cols p:nth-of-type(3n+1) { transform:rotate(0.24deg); margin-left:0.2mm; }
+.cols p:nth-of-type(3n+2) { transform:rotate(0.12deg); margin-left:-0.15mm; }
+li:nth-of-type(3n)   { transform:rotate(0.26deg); }
+li:nth-of-type(3n+1) { transform:rotate(-0.22deg); }
+li:nth-of-type(3n+2) { transform:rotate(0.1deg); margin-left:0.15mm; }
 /* tables: no rules at all, rows separated by spacing only */
 table { border-collapse:collapse; width:100%; margin:0.8mm 0 1.2mm 0; break-inside:avoid; }
 td, th { border:none; padding:0.3mm 1.4mm 0.8mm 0; vertical-align:top; text-align:left; }
@@ -33,7 +42,7 @@ table:nth-of-type(2n+1){ transform:rotate(0.15deg); }
 /* former boxes -> plain emphasised text, no border/background/symbol */
 .bx, .wn, .box, .warn, .own, .ans { border:none !important; background:none !important; padding:0 !important; margin:0.7mm 0 !important; transform:rotate(-0.2deg); }
 .sm { font-size:0.93em; }
-u { text-decoration:underline; text-decoration-thickness:0.6px; text-underline-offset:1.4px; }
+u { text-decoration:underline; text-decoration-thickness:0.8px; text-underline-offset:1.5px; text-decoration-skip-ink:none; }
 b { font-weight:700; }
 code { font-family:inherit; font-weight:700; font-style:normal; }
 /* diagrams */
@@ -415,7 +424,7 @@ code { font-family:inherit; font-weight:700; font-style:normal; }
 </div>
 
 </section>
-<section class="page" id="pg5" style="--fs:9.45pt">
+<section class="page" id="pg5" style="--fs:9.6pt">
 <div class="t">A6 · IEEE 802.11 architecture, frames, 802.1X/EAP, Personal vs Enterprise<span>6</span></div>
 <div class="cols">
 <h2>Roles and names</h2>
