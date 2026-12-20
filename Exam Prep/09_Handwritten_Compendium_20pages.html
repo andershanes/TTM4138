@@ -42,7 +42,7 @@ b { font-weight:700; }
 .row2 > div { flex:1 1 0; min-width:0; }
 .cap { font-size:0.88em; font-style:italic; text-align:center; margin:0 0 0.4mm; color:#3a4668; }
 </style></head><body>
-<section class="page" id="pg0" style="--fs:10.55pt">
+<section class="page" id="pg0" style="--fs:9.15pt">
 <div class="t">A1 · Radio waves, decibels, path loss, modulation, OFDM, jamming<span>1</span></div>
 <div class="cols">
 <h2>Waves and the spectrum</h2>
@@ -60,6 +60,13 @@ b { font-weight:700; }
 <li><b>dBm</b> is an <u>absolute</u> power, measured against 1 milliwatt: dBm = 10&middot;log<sub>10</sub>(P/1 mW). So 0 dBm = 1 mW, 20 dBm = 100 mW, 30 dBm = 1 W, &minus;100 dBm = 10<sup>&minus;13</sup> W.</li>
 <li>Memorise: <b>+3 dB = &times;2</b>, <b>+10 dB = &times;10</b>, <b>&minus;3 dB = half</b>, <b>&minus;6 dB = a quarter</b>, <b>&minus;20 dB = 1/100</b>. Because logs turn multiplication into addition, you only ever add and subtract dB values.</li>
 <li><b>RSSI</b> = received signal strength indicator, the receiver's own estimate of received power, normally reported in dBm (typical Wi-Fi: &minus;30 dBm right next to the AP, &minus;67 dBm good, &minus;90 dBm barely usable).</li>
+</ul>
+
+<h3>Noise floor and SNR</h3>
+<ul>
+<li><b>Thermal noise floor</b>: N(dBm) = &minus;174 + 10&middot;log<sub>10</sub>(B) + NF. The &minus;174 dBm/Hz is kT at room temperature per hertz; B is the bandwidth, NF the receiver's noise figure (a few dB). For a 20 MHz Wi-Fi channel: &minus;174 + 73 &asymp; <b>&minus;101 dBm</b>, so with NF ~5 dB the real floor is ~&minus;96 dBm. Nothing weaker than the floor can be decoded.</li>
+<li><b>SNR</b>(dB) = received signal (dBm) &minus; noise floor (dBm). It — not raw RSSI — decides which modulation works: BPSK needs only a few dB, 64-QAM ~25 dB, 256-QAM ~30+ dB. This is the quantitative reason for <b>rate adaptation</b>: as SNR falls with distance the radio drops to a lower-order, more robust constellation.</li>
+<li><b>Security angle:</b> wider bandwidth raises the noise floor (+3 dB per doubling of B), while spreading (DSSS) buys <b>processing gain</b> that recovers a signal from <u>below</u> the floor — the basis of both covert transmission and jam resistance.</li>
 </ul>
 
 <h2>Free space path loss (FSPL)</h2>
@@ -110,10 +117,17 @@ b { font-weight:700; }
 <li><b>Beacon</b> = broadcast frame from the AP ~10 per second carrying SSID, supported rates, channel, and the RSN element (which cipher and authentication suites are offered). <b>Probe request/response</b> = the active version.</li>
 <li><b>Handover</b> (2025 Q2): in Wi-Fi the STA decides and re-associates. In 4G/5G the device <u>measures</u> RSRP/RSSI and <u>reports</u> to the serving base station, but the <u>network</u> (source gNB, possibly with the core) decides and commands the handover.</li>
 </ul>
+
+<h2>Physical-layer identification &amp; emanations (radio side channels)</h2>
+<ul>
+<li><b>RF / device fingerprinting:</b> no two radios are identical — tiny hardware imperfections (carrier-frequency offset, I/Q imbalance, phase noise, the turn-on transient) give each transmitter a stable, involuntary signature in its raw waveform. A passive listener can therefore <u>identify or track a specific device even when the MAC is randomised and the payload is encrypted</u>. Hard to defend: it is baked into the analog hardware. Cuts both ways — tracking (a privacy threat) and anti-spoofing (telling a cloned MAC from the genuine radio).</li>
+<li><b>TEMPEST / compromising emanations:</b> screens, cables and keyboards radiate unintended EM signals that can be captured at a distance to reconstruct what is shown or typed. Countered by shielding, Faraday cages and zoning — a reminder that <u>encryption protects the channel, not the endpoint</u>.</li>
+<li><b>&ldquo;Screaming channels&rdquo;:</b> in a mixed-signal SoC (CPU + radio on one die, as in many IoT chips) digital activity leaks into the on-chip transmitter and is <b>broadcast together with the legitimate signal</b>. An on-chip power/EM side channel (e.g. leaking AES key bits) then becomes readable over the air from metres away instead of needing a probe on the board — the side channel gains range.</li>
+</ul>
 </div>
 
 </section>
-<section class="page" id="pg1" style="--fs:9.95pt">
+<section class="page" id="pg1" style="--fs:8.5pt">
 <div class="t">A2 · Security notions, the attack vocabulary, adversary models<span>2</span></div>
 <div class="cols">
 <h2>What is special about wireless? (learn this list)</h2>
@@ -185,6 +199,17 @@ b { font-weight:700; }
 <li><b>Insider attack</b> — the attacker legitimately knows the shared secret (a guest on the same WPA2 network). Any security that rests only on the shared password gives no protection <u>between</u> insiders.</li>
 <li><b>Opponents' game</b> — the formal way to define security: a challenger and an adversary play a game (e.g. guess which of two plaintexts was encrypted); the scheme is secure if no efficient adversary wins noticeably more often than by guessing.</li>
 </ul>
+
+<h2>Real incidents — the vocabulary in the wild</h2>
+<table class="sm">
+<tr><th>Case</th><th>What happened / which word it illustrates</th></tr>
+<tr><td><b>Maskelyne vs Marconi, 1903</b></td><td>The first wireless hack — a rival injected insulting Morse into Marconi's &ldquo;secure&rdquo; demo. <b>Spoofing / injection</b>; &ldquo;anyone can transmit&rdquo; is 120 years old.</td></tr>
+<tr><td><b>USS Parche / Ivy Bells, 1970s</b></td><td>US subs inductively tapped a Soviet undersea cable without cutting it. The classic <b>interception / tapping</b> — passive and undetected for years.</td></tr>
+<tr><td><b>Greek &ldquo;Vodafone&rdquo; affair, 2004&ndash;05</b></td><td>The operator's <b>lawful-interception</b> function was secretly switched on to tap ~100 officials. A built-in intercept capability is itself an attack surface (insider / backdoor abuse).</td></tr>
+<tr><td><b>Snowden disclosures, 2013</b></td><td>Industrial-scale <b>passive collection</b> of traffic and metadata. Why we say: assume every frame is recorded forever, and metadata (<b>information disclosure</b>) is as sensitive as content.</td></tr>
+<tr><td><b>Telenor Myanmar, 2017&ndash;21</b></td><td>An operator pressured to enable interception / location access, then to leave. Real-world form of the <b>lawful-interception vs privacy</b> conflict (p. 11).</td></tr>
+<tr><td><b>GNSS jam/spoof, Finnmark &amp; Baltic, 2018&ndash;</b></td><td>Persistent interference disrupts aviation GNSS in the north. Live <b>jamming (availability)</b> and <b>meaconing/spoofing</b> — exactly what OSNMA does and does not fix (p. 20).</td></tr>
+</table>
 
 <div class="wn"><b>Errors vs attacks.</b> A random error (noise, collision, a lost frame) is accidental, uniformly distributed, and handled by retransmission. An attack is chosen by an intelligent opponent to hit exactly the weakest case. A protocol that merely "works on a noisy channel" is not secure; it must still behave safely when the errors are chosen by Malice.</div>
 </div>
@@ -881,7 +906,7 @@ b { font-weight:700; }
 </div>
 
 </section>
-<section class="page" id="pg15" style="--fs:12.3pt">
+<section class="page" id="pg15" style="--fs:11.4pt">
 <div class="t">C2 · 4-way handshake — attacks that WORK, and exactly why<span>16</span></div>
 <div class="cols">
 <p class="sm">Versions: H1 real EAPOL (p. 8), H2 lab Fig. 2 (p. 13), H3 exam 2025 Fig. 1. "Goal reached" = the attacker gets the password, a key, a nonce reset, or denies service.</p>
@@ -915,12 +940,18 @@ b { font-weight:700; }
 <h2>WORKS 6 — Downgrade to capture (H1 in WPA3 transition mode)</h2>
 <p class="sm">If an SSID offers WPA2 <u>and</u> WPA3 with the same password (transition mode), a rogue WPA2-only AP makes a WPA3-capable client do the WPA2 4-way handshake, which is then crackable by WORKS 1. The algebra of SAE is untouched — the attacker simply avoids it. (Dragonblood; full SAE treatment p. 18.)</p>
 
-<div class="wn sm"><b>Pattern:</b> every 4WHS attack that works attacks something the authentication was never designed to provide — password secrecy (WORKS 1,5,6), nonce-reuse in the cipher (2), liveness (3), or availability (4). The handshake only ever promised "both sides hold the same PMK"; it kept that promise.</div>
+<h2>WORKS 7 — PMKID clientless capture (H1 WPA2-Personal, 2018)</h2>
+<table class="sm"><tr><th>On</th><td><b>H1</b> WPA2/WPA2-mixed APs that put a <b>PMKID</b> in the first EAPOL frame (a fast-roaming feature). Steube (&ldquo;atom&rdquo;), 2018.</td></tr>
+<tr><th>Does</th><td>PMKID = HMAC-SHA1(PMK, &ldquo;PMK Name&rdquo; &#8741; AP-MAC &#8741; STA-MAC). The attacker associates, grabs the PMKID from <b>M1 alone</b>, then cracks offline: for each guess w, PMK<sub>w</sub> = PBKDF2(w, SSID); recompute the PMKID; match &rArr; password.</td></tr>
+<tr><th>Why it matters</th><td><b>No client and no full handshake are needed</b> — the AP hands everything over after one request, so there is no deauth, no waiting for a victim, no M1&ndash;M4 capture. Same offline crackability as WORKS 1 but <u>clientless and silent</u>.</td></tr>
+<tr><th>Removed by</th><td>APs that omit the PMKID when roaming is unused; and, as always, <b>WPA3-SAE</b> (PMK no longer a function of the password alone). A strong passphrase still saves you.</td></tr></table>
+
+<div class="wn sm"><b>Pattern:</b> every 4WHS attack that works attacks something the authentication was never designed to provide — password secrecy (WORKS 1,5,6,7), nonce-reuse in the cipher (2), liveness (3), or availability (4). The handshake only ever promised "both sides hold the same PMK"; it kept that promise.</div>
 
 <h2>Which WPA3 feature kills which attack</h2>
 <table class="sm">
 <tr><th>Feature</th><th>Kills</th></tr>
-<tr><td><b>SAE</b> (fresh per-session PMK)</td><td>Offline dictionary (1), insider recovery (5), transition-mode downgrade (6)</td></tr>
+<tr><td><b>SAE</b> (fresh per-session PMK)</td><td>Offline dictionary (1), insider recovery (5), transition-mode downgrade (6), PMKID capture (7)</td></tr>
 <tr><td><b>PMF</b> (protected mgmt frames)</td><td>Forged deauth / forced rekey (4) and the capture trigger for (1)</td></tr>
 <tr><td><b>"Install once" guard</b></td><td>KRACK key reinstallation (2)</td></tr>
 <tr><td><b>STA timeout / restart on m&#8321;</b></td><td>Lost-m&#8322; deadlock (3)</td></tr></table>
