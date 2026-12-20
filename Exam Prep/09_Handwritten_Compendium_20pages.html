@@ -8,31 +8,34 @@
 * { box-sizing: border-box; }
 body { margin:0; font-family: var(--ff); color:#1b2a4a; background:#fdfdf8; }
 .page { width:210mm; height:297mm; padding:5mm 6mm 4mm 6mm; page-break-after:always; overflow:hidden; position:relative; contain:layout paint; font-size:var(--fs); line-height:1.16; display:flex; flex-direction:column; }
-.t { font-size:1.28em; font-weight:700; margin:0 0 1mm 0; padding:0 0 0.6mm 0; border-bottom:1.6px solid #1b2a4a; line-height:1.08; transform:rotate(-0.25deg); }
-.t span { float:right; font-weight:700; transform:rotate(0.5deg); }
-.cols { column-count:2; column-gap:4.4mm; column-rule:0.5px dotted #9aa3bd; column-fill:auto; flex:1 1 auto; min-height:0; }
-h2 { font-size:1.02em; font-weight:700; margin:1.6mm 0 0.5mm 0; padding-bottom:0.3mm; border-bottom:1px solid #1b2a4a; break-after:avoid; line-height:1.08; }
-h2:nth-of-type(2n){ transform:rotate(-0.35deg); }
-h2:nth-of-type(2n+1){ transform:rotate(0.3deg); }
-h3 { font-size:1em; font-weight:700; margin:1.1mm 0 0.2mm 0; break-after:avoid; line-height:1.08; text-decoration:underline; text-decoration-thickness:0.6px; text-underline-offset:1.5px; }
+.t { font-size:1.3em; font-weight:700; margin:0 0 1.6mm 0; padding:0; line-height:1.08; transform:rotate(-0.4deg); }
+.t span { float:right; font-weight:700; transform:rotate(1deg); }
+.cols { column-count:2; column-gap:5.2mm; column-rule:none; column-fill:auto; flex:1 1 auto; min-height:0; }
+h2 { font-size:1.07em; font-weight:700; margin:1.9mm 0 0.5mm 0; padding:0; break-after:avoid; line-height:1.08; }
+h2:nth-of-type(2n){ transform:rotate(-0.5deg); }
+h2:nth-of-type(2n+1){ transform:rotate(0.45deg); }
+h3 { font-size:1.01em; font-weight:700; margin:1.3mm 0 0.2mm 0; break-after:avoid; line-height:1.08; }
+h3:nth-of-type(2n){ transform:rotate(0.4deg); }
+h3:nth-of-type(2n+1){ transform:rotate(-0.4deg); }
 p { margin:0.5mm 0; }
 ul, ol { margin:0.3mm 0 0.6mm 0; padding-left:3.8mm; }
-li { margin:0.3mm 0; }
-/* tables: hand-ruled, no boxes */
-table { border-collapse:collapse; width:100%; margin:0.7mm 0 1mm 0; break-inside:avoid; }
-td, th { border:none; border-bottom:0.4px dotted #8f97b4; padding:0.35mm 1mm 0.35mm 0; vertical-align:top; text-align:left; }
-th { font-weight:700; border-bottom:1px solid #1b2a4a; }
+li { margin:0.35mm 0; }
+/* tables: no rules at all, rows separated by spacing only */
+table { border-collapse:collapse; width:100%; margin:0.8mm 0 1.2mm 0; break-inside:avoid; }
+td, th { border:none; padding:0.3mm 1.4mm 0.8mm 0; vertical-align:top; text-align:left; }
+th { font-weight:700; border:none; }
+table:nth-of-type(2n){ transform:rotate(-0.18deg); }
+table:nth-of-type(2n+1){ transform:rotate(0.15deg); }
 .proto td { border:none; padding:0.15mm 0.6mm; vertical-align:top; }
 .proto td.m { text-align:center; white-space:nowrap; width:24%; }
 .proto td.l { width:38%; } .proto td.r { width:38%; }
-.proto tr.ln td { border-bottom:0.8px solid #1b2a4a; padding-bottom:0.3mm; }
 .proto { border:none; }
-/* former boxes -> plain emphasised text, no border/background */
-.bx, .wn, .box, .warn, .own, .ans { border:none !important; background:none !important; padding:0 !important; margin:0.6mm 0 !important; }
-.wn::before, .warn::before { content:"\261E  "; font-weight:700; }
+/* former boxes -> plain emphasised text, no border/background/symbol */
+.bx, .wn, .box, .warn, .own, .ans { border:none !important; background:none !important; padding:0 !important; margin:0.7mm 0 !important; transform:rotate(-0.2deg); }
 .sm { font-size:0.93em; }
 u { text-decoration:underline; text-decoration-thickness:0.6px; text-underline-offset:1.4px; }
 b { font-weight:700; }
+code { font-family:inherit; font-weight:700; font-style:normal; }
 /* diagrams */
 .dgm { display:block; width:100%; margin:0.6mm auto 0.4mm; }
 .span { column-span:all; break-inside:avoid; margin:0.5mm 0 1mm; }
@@ -127,7 +130,7 @@ b { font-weight:700; }
 </div>
 
 </section>
-<section class="page" id="pg1" style="--fs:8.5pt">
+<section class="page" id="pg1" style="--fs:8.45pt">
 <div class="t">A2 · Security notions, the attack vocabulary, adversary models<span>2</span></div>
 <div class="cols">
 <h2>What is special about wireless? (learn this list)</h2>
@@ -272,7 +275,7 @@ b { font-weight:700; }
 </div>
 
 </section>
-<section class="page" id="pg3" style="--fs:11.9pt">
+<section class="page" id="pg3" style="--fs:11.8pt">
 <div class="t">A4 · Diffie–Hellman, MODP groups, safe primes, elliptic curves<span>4</span></div>
 <div class="cols">
 <h2>Diffie–Hellman in one picture</h2>
@@ -339,7 +342,7 @@ b { font-weight:700; }
 </div>
 
 </section>
-<section class="page" id="pg4" style="--fs:11.25pt">
+<section class="page" id="pg4" style="--fs:11.2pt">
 <div class="t">A5 · Entity authentication: IFF, challenge–response, zero-knowledge, commitments<span>5</span></div>
 <div class="cols">
 <h2>IFF — Identify Friend or Foe</h2>
@@ -402,7 +405,7 @@ b { font-weight:700; }
 </div>
 
 </section>
-<section class="page" id="pg5" style="--fs:11.6pt">
+<section class="page" id="pg5" style="--fs:11.5pt">
 <div class="t">A6 · IEEE 802.11 architecture, frames, 802.1X/EAP, Personal vs Enterprise<span>6</span></div>
 <div class="cols">
 <h2>Roles and names</h2>
@@ -461,7 +464,7 @@ b { font-weight:700; }
 </div>
 
 </section>
-<section class="page" id="pg6" style="--fs:11.4pt">
+<section class="page" id="pg6" style="--fs:11.35pt">
 <div class="t">A7 · The WPA2/WPA3 4-way handshake as the standard defines it (L5.2)<span>7</span></div>
 <div class="cols">
 <h2>What it is for</h2>
@@ -584,7 +587,7 @@ b { font-weight:700; }
 </div>
 
 </section>
-<section class="page" id="pg8" style="--fs:12.35pt">
+<section class="page" id="pg8" style="--fs:12.3pt">
 <div class="t">A9 · Mobile AKA I — 4G EPS-AKA (the whole protocol)<span>9</span></div>
 <div class="span dgfull"><svg viewBox="0 0 860 354" width="100%" xmlns="http://www.w3.org/2000/svg" class="dgm"><line x1="140" y1="38" x2="140" y2="349" stroke="#1b2a4a" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="5 4"/><line x1="360" y1="38" x2="360" y2="349" stroke="#1b2a4a" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="5 4"/><line x1="540" y1="38" x2="540" y2="349" stroke="#1b2a4a" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="5 4"/><line x1="720" y1="38" x2="720" y2="349" stroke="#1b2a4a" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="5 4"/><text x="854" y="49" font-family="PH,'Patrick Hand',cursive" font-style="italic" font-size="10.5" font-weight="400" fill="#1b2a4a" text-anchor="end">time ↓</text><line x1="140" y1="65.5" x2="540" y2="65.5" stroke="#1b2a4a" stroke-width="2.2" stroke-linecap="round"/><path d="M540,65.5 L530.3,70.8 M540,65.5 L530.3,60.2" fill="none" stroke="#1b2a4a" stroke-width="2.2" stroke-linecap="round"/><text x="340" y="61.5" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11.5" font-weight="400" fill="#1b2a4a" text-anchor="middle">attach: IMSI / GUTI</text><line x1="540" y1="87" x2="720" y2="87" stroke="#1b2a4a" stroke-width="2.2" stroke-linecap="round"/><path d="M720,87 L710.3,92.3 M720,87 L710.3,81.7" fill="none" stroke="#1b2a4a" stroke-width="2.2" stroke-linecap="round"/><text x="630" y="83" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11.5" font-weight="400" fill="#1b2a4a" text-anchor="middle">IMSI, SNid</text><text x="731" y="104" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11" font-weight="400" fill="#1b2a4a" text-anchor="start">make vector:</text><text x="731" y="115.5" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11" font-weight="400" fill="#1b2a4a" text-anchor="start">RAND,AUTN,</text><text x="731" y="127" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11" font-weight="400" fill="#1b2a4a" text-anchor="start">XRES, KM</text><line x1="720" y1="149" x2="540" y2="149" stroke="#1b2a4a" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 4"/><path d="M540,149 L549.7,143.7 M540,149 L549.7,154.3" fill="none" stroke="#1b2a4a" stroke-width="2.2" stroke-linecap="round"/><text x="630" y="145" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11.5" font-weight="400" fill="#1b2a4a" text-anchor="middle">RAND,AUTN,XRES,KM</text><line x1="540" y1="170.5" x2="140" y2="170.5" stroke="#1b2a4a" stroke-width="2.2" stroke-linecap="round"/><path d="M140,170.5 L149.7,165.2 M140,170.5 L149.7,175.8" fill="none" stroke="#1b2a4a" stroke-width="2.2" stroke-linecap="round"/><text x="340" y="166.5" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11.5" font-weight="400" fill="#1b2a4a" text-anchor="middle">RAND, AUTN</text><line x1="140" y1="232.5" x2="540" y2="232.5" stroke="#1b2a4a" stroke-width="2.2" stroke-linecap="round"/><path d="M540,232.5 L530.3,237.8 M540,232.5 L530.3,227.2" fill="none" stroke="#1b2a4a" stroke-width="2.2" stroke-linecap="round"/><text x="340" y="228.5" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11.5" font-weight="400" fill="#1b2a4a" text-anchor="middle">RES</text><text x="551" y="249.5" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11" font-weight="400" fill="#1b2a4a" text-anchor="start">MME:</text><text x="551" y="261" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11" font-weight="400" fill="#1b2a4a" text-anchor="start">XRES =? RES</text><line x1="540" y1="283" x2="140" y2="283" stroke="#1b2a4a" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 4"/><path d="M140,283 L149.7,277.7 M140,283 L149.7,288.3" fill="none" stroke="#1b2a4a" stroke-width="2.2" stroke-linecap="round"/><text x="340" y="279" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11.5" font-weight="400" fill="#1b2a4a" text-anchor="middle">{NAS Security Mode(Alg)}KM</text><line x1="140" y1="304.5" x2="540" y2="304.5" stroke="#1b2a4a" stroke-width="2.2" stroke-linecap="round"/><path d="M540,304.5 L530.3,309.8 M540,304.5 L530.3,299.2" fill="none" stroke="#1b2a4a" stroke-width="2.2" stroke-linecap="round"/><text x="340" y="300.5" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11.5" font-weight="400" fill="#1b2a4a" text-anchor="middle">{Security Mode Complete}KM</text><text x="430" y="321.5" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="15" font-weight="400" fill="#1b2a4a" text-anchor="middle">then: AS security mode (KB from KM), compute Ku, [data]Ku</text><text x="430" y="339" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="16" font-weight="700" fill="#1b2a4a" text-anchor="middle">Mutual auth: UE-&gt;net by RES, net-&gt;UE by MAC inside AUTN</text><rect x="106.6" y="5" width="66.8" height="33" rx="6" fill="#fff" stroke="#1b2a4a" stroke-width="1.8"/><text x="140" y="18" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="12" font-weight="700" fill="#1b2a4a" text-anchor="middle">UE</text><text x="140" y="31" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="12" font-weight="700" fill="#1b2a4a" text-anchor="middle">(IMSI,K)</text><rect x="343.4" y="5" width="33.2" height="20" rx="6" fill="#fff" stroke="#1b2a4a" stroke-width="1.8"/><text x="360" y="18" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="12" font-weight="700" fill="#1b2a4a" text-anchor="middle">eNB</text><rect x="523.4" y="5" width="33.2" height="20" rx="6" fill="#fff" stroke="#1b2a4a" stroke-width="1.8"/><text x="540" y="18" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="12" font-weight="700" fill="#1b2a4a" text-anchor="middle">MME</text><rect x="686.6" y="5" width="66.8" height="33" rx="6" fill="#fff" stroke="#1b2a4a" stroke-width="1.8"/><text x="720" y="18" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="12" font-weight="700" fill="#1b2a4a" text-anchor="middle">HSS</text><text x="720" y="31" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="12" font-weight="700" fill="#1b2a4a" text-anchor="middle">(IMSI,K)</text></svg><div class="cap">4G EPS-AKA, redrawn from the lecture figure (L2 s20). Dashed = carried over the wired core, not the radio link.</div></div>
 <div class="cols">
@@ -782,7 +785,7 @@ b { font-weight:700; }
 </div>
 
 </section>
-<section class="page" id="pg12" style="--fs:10.4pt">
+<section class="page" id="pg12" style="--fs:10.3pt">
 <div class="t">B2 · Lab Session 8: the 4-way handshake (Fig. 2), the FSMs, offline recovery<span>13</span></div>
 <div class="cols">
 <h2>The lab Figure 2 protocol</h2>
@@ -827,7 +830,7 @@ b { font-weight:700; }
 </div>
 
 </section>
-<section class="page" id="pg13" style="--fs:9.3pt">
+<section class="page" id="pg13" style="--fs:9.35pt">
 <div class="t">B3 · Lab S9 SAE (EC-SAE Fig. 4, MP-SAE Fig. 5) and S10 jamming<span>14</span></div>
 <div class="cols">
 <h2>EC-SAE (lab Figure 4) — the group implemented this</h2>
@@ -870,7 +873,7 @@ b { font-weight:700; }
 </div>
 
 </section>
-<section class="page" id="pg14" style="--fs:12.45pt">
+<section class="page" id="pg14" style="--fs:12.25pt">
 <div class="t">C1 · Mobile AKA (4G / 5G) — attacks that can come up<span>15</span></div>
 <div class="cols">
 <p class="sm">AKA gives <b>mutual auth</b> (UE&rarr;net by RES/RES*, net&rarr;UE by the MAC inside AUTN), <b>freshness</b> by RAND, <b>replay protection</b> by SQN, and session keys from the long-term K in the SIM. The attacks below are the ones the lectures (L2, L3, L9) flag; each says what <b>works</b>, what is <b>defended</b>, and <b>why</b>. Protocol details: pp. 9–10; privacy/SUCI: p. 11.</p>
@@ -929,7 +932,7 @@ b { font-weight:700; }
 </div>
 
 </section>
-<section class="page" id="pg15" style="--fs:11.4pt">
+<section class="page" id="pg15" style="--fs:11.35pt">
 <div class="t">C2 · 4-way handshake — attacks that WORK, and exactly why<span>16</span></div>
 <div class="cols">
 <p class="sm">Versions: H1 real EAPOL (p. 8), H2 lab Fig. 2 (p. 13), H3 exam 2025 Fig. 1. "Goal reached" = the attacker gets the password, a key, a nonce reset, or denies service.</p>
@@ -982,7 +985,7 @@ b { font-weight:700; }
 </div>
 
 </section>
-<section class="page" id="pg16" style="--fs:12.4pt">
+<section class="page" id="pg16" style="--fs:12.3pt">
 <div class="t">C3 · 4-way handshake — attacks that FAIL (and the what-ifs)<span>17</span></div>
 <div class="cols">
 <h2>FAILS 1 — Modify / forge a protected message (m&#8322;, m&#8323;, m&#8324;)</h2>
@@ -1031,7 +1034,7 @@ b { font-weight:700; }
 </div>
 
 </section>
-<section class="page" id="pg17" style="--fs:10.8pt">
+<section class="page" id="pg17" style="--fs:10.65pt">
 <div class="t">C4 · SAE — attacks that FAIL / WORK, what-ifs, and WPA2-vs-WPA3 defence<span>18</span></div>
 <div class="cols">
 <p class="sm">Versions: S1 standard, S2 EC-SAE Fig.4, S3 MP-SAE Fig.5, S4 exam 2025 Fig.2, S5 its ECC form, S6 full WPA3-Personal. Symbols from pp. 9, 14, 19.</p>
@@ -1134,7 +1137,7 @@ b { font-weight:700; }
 </div>
 
 </section>
-<section class="page" id="pg19" style="--fs:9.25pt">
+<section class="page" id="pg19" style="--fs:9.15pt">
 <div class="t">E · The two technical essays (core syllabus)<span>20</span></div>
 <div class="cols">
 <h2>Essay 1 — Oset: "Why the Double Ratchet Is Trusted, and Where That Trust Ends"</h2>
