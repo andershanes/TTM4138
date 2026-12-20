@@ -516,7 +516,7 @@ code { font-family:inherit; font-weight:700; font-style:normal; }
 <li>It is inside the data covered by the MIC, so it cannot be changed without detection.</li>
 <li>The receiver must accept only the <u>expected</u> value, and ignore stale or duplicated counters.</li>
 <li>Three effects: prevents <b>replay</b> of old handshake frames; prevents <b>out-of-order injection</b>; <b>synchronises</b> the two state machines so each side knows which message a reply belongs to.</li>
-<li><b>It is missing from the lab Figure 2 and from the 2025 exam Figure 1</b> — remember this, it is the single biggest difference between the abstraction and the real protocol (see pp. 16–17).</li>
+<li><b>It is missing from the lab Figure 2 and from the 2025 exam Figure 1</b> — remember this, it is the single biggest difference between the abstraction and the real protocol (see p. 15).</li>
 </ul>
 
 <h2>The five security properties claimed by IEEE</h2>
@@ -534,7 +534,7 @@ code { font-family:inherit; font-weight:700; font-style:normal; }
 <li>Everything the MIC depends on, except the password, travels in clear: the two MAC addresses, ANonce (M1), SNonce (M2), and the MIC itself. So an attacker who records <u>M1 and M2</u> can, with no further interaction: guess w &rarr; PMK = PBKDF2(w, SSID) &rarr; PTK &rarr; recompute the MIC of M2 &rarr; compare. A match identifies the password.</li>
 <li>Perfectly parallel (GPU, cluster), silent, and unlimited in speed. L5.2's example: ~3.6&middot;10<sup>6</sup> eight-character passwords (about 25 % of the RockYou list) at ~10 000 guesses/s on a 6-core machine = 360 s &asymp; <b>6 minutes</b>.</li>
 <li>The attacker does not even have to wait for a real connection: forge a deauthentication frame (possible without PMF) and the victim reconnects immediately. Or run a <b>rogue AP</b>: send M1 yourself and keep the M2 that comes back.</li>
-<li>This is precisely the attack that SAE removes, and the reason WPA3 exists. Full treatment on pp. 16–18.</li>
+<li>This is precisely the attack that SAE removes, and the reason WPA3 exists. Full treatment on pp. 15–16.</li>
 </ul>
 
 <h2>When the handshake is re-run</h2>
@@ -580,7 +580,7 @@ code { font-family:inherit; font-weight:700; font-style:normal; }
 <div class="span dgfull wide"><svg viewBox="0 0 820 391" width="100%" xmlns="http://www.w3.org/2000/svg" class="dgm"><line x1="210" y1="38" x2="210" y2="386" stroke="#1b2a4a" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="5 4"/><line x1="610" y1="38" x2="610" y2="386" stroke="#1b2a4a" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="5 4"/><text x="814" y="49" font-family="PH,'Patrick Hand',cursive" font-style="italic" font-size="10.5" font-weight="400" fill="#1b2a4a" text-anchor="end">time ↓</text><text x="410" y="61" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="13" font-weight="400" fill="#1b2a4a" text-anchor="middle">both derive PWE from the password + both MAC addresses (H2E, constant-time)</text><text x="199" y="78.5" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11" font-weight="400" fill="#1b2a4a" text-anchor="end">pick r_a, m_a in [1,q-1]</text><text x="199" y="90" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11" font-weight="400" fill="#1b2a4a" text-anchor="end">s_a = (r_a + m_a) mod q</text><text x="199" y="101.5" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11" font-weight="400" fill="#1b2a4a" text-anchor="end">E_a = -(m_a * PWE)</text><text x="621" y="78.5" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11" font-weight="400" fill="#1b2a4a" text-anchor="start">pick r_b, m_b in [1,q-1]</text><text x="621" y="90" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11" font-weight="400" fill="#1b2a4a" text-anchor="start">s_b = (r_b + m_b) mod q</text><text x="621" y="101.5" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11" font-weight="400" fill="#1b2a4a" text-anchor="start">E_b = -(m_b * PWE)</text><line x1="210" y1="123.5" x2="610" y2="123.5" stroke="#1b2a4a" stroke-width="2.2" stroke-linecap="round"/><path d="M610,123.5 L600.3,128.8 M610,123.5 L600.3,118.2" fill="none" stroke="#1b2a4a" stroke-width="2.2" stroke-linecap="round"/><text x="410" y="119.5" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11.5" font-weight="400" fill="#1b2a4a" text-anchor="middle">Commit: group id, s_a, E_a</text><line x1="610" y1="145" x2="210" y2="145" stroke="#1b2a4a" stroke-width="2.2" stroke-linecap="round"/><path d="M210,145 L219.7,139.7 M210,145 L219.7,150.3" fill="none" stroke="#1b2a4a" stroke-width="2.2" stroke-linecap="round"/><text x="410" y="141" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11.5" font-weight="400" fill="#1b2a4a" text-anchor="middle">Commit: group id, s_b, E_b</text><text x="199" y="162" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11" font-weight="400" fill="#1b2a4a" text-anchor="end">check 1&lt;s_b&lt;q,</text><text x="199" y="173.5" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11" font-weight="400" fill="#1b2a4a" text-anchor="end">E_b on curve (not O)</text><text x="199" y="185" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11" font-weight="400" fill="#1b2a4a" text-anchor="end">K = r_a*(s_b*PWE+E_b)</text><text x="199" y="196.5" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11" font-weight="400" fill="#1b2a4a" text-anchor="end">  = (r_a*r_b)*PWE</text><text x="199" y="208" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11" font-weight="400" fill="#1b2a4a" text-anchor="end">k = x(K);  KCK||PMK</text><text x="199" y="219.5" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11" font-weight="400" fill="#1b2a4a" text-anchor="end">= KDF(k,(s_a+s_b) mod q)</text><text x="621" y="162" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11" font-weight="400" fill="#1b2a4a" text-anchor="start">check 1&lt;s_a&lt;q,</text><text x="621" y="173.5" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11" font-weight="400" fill="#1b2a4a" text-anchor="start">E_a on curve (not O)</text><text x="621" y="185" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11" font-weight="400" fill="#1b2a4a" text-anchor="start">K = r_b*(s_a*PWE+E_a)</text><text x="621" y="196.5" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11" font-weight="400" fill="#1b2a4a" text-anchor="start">  = (r_a*r_b)*PWE</text><text x="621" y="208" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11" font-weight="400" fill="#1b2a4a" text-anchor="start">same k, KCK, PMK</text><text x="199" y="237" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11" font-weight="400" fill="#1b2a4a" text-anchor="end">c_A = CN(KCK, sc_A,</text><text x="199" y="248.5" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11" font-weight="400" fill="#1b2a4a" text-anchor="end">s_a,E_a, s_b,E_b)</text><text x="199" y="260" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11" font-weight="400" fill="#1b2a4a" text-anchor="end">(own values first)</text><text x="621" y="237" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11" font-weight="400" fill="#1b2a4a" text-anchor="start">c_B = CN(KCK, sc_B,</text><text x="621" y="248.5" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11" font-weight="400" fill="#1b2a4a" text-anchor="start">s_b,E_b, s_a,E_a)</text><line x1="210" y1="282" x2="610" y2="282" stroke="#1b2a4a" stroke-width="2.2" stroke-linecap="round"/><path d="M610,282 L600.3,287.3 M610,282 L600.3,276.7" fill="none" stroke="#1b2a4a" stroke-width="2.2" stroke-linecap="round"/><text x="410" y="278" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11.5" font-weight="400" fill="#1b2a4a" text-anchor="middle">Confirm: c_A</text><line x1="610" y1="303.5" x2="210" y2="303.5" stroke="#1b2a4a" stroke-width="2.2" stroke-linecap="round"/><path d="M210,303.5 L219.7,298.2 M210,303.5 L219.7,308.8" fill="none" stroke="#1b2a4a" stroke-width="2.2" stroke-linecap="round"/><text x="410" y="299.5" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11.5" font-weight="400" fill="#1b2a4a" text-anchor="middle">Confirm: c_B</text><text x="410" y="320.5" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="13" font-weight="400" fill="#1b2a4a" text-anchor="middle">each checks the peer confirm =&gt; same PWE =&gt; same password</text><text x="410" y="338" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="14" font-weight="700" fill="#1b2a4a" text-anchor="middle">own-first + send-confirm counter  =&gt;  reflection fails</text><text x="410" y="358.5" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="14" font-weight="700" fill="#1b2a4a" text-anchor="middle">no offline test: forging a confirm needs r_a*r_b (CDH / DLP)</text><text x="410" y="379" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="12" font-weight="400" fill="#1b2a4a" text-anchor="middle">MODP form: scalar-mult -&gt; exponent, +/- -&gt; mult/div, PWE = generator g</text><rect x="180.0" y="5" width="60.0" height="33" rx="6" fill="#fff" stroke="#1b2a4a" stroke-width="1.8"/><text x="210" y="18" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="12" font-weight="700" fill="#1b2a4a" text-anchor="middle">STA (A)</text><text x="210" y="31" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="12" font-weight="700" fill="#1b2a4a" text-anchor="middle">has pwd</text><rect x="580.0" y="5" width="60.0" height="33" rx="6" fill="#fff" stroke="#1b2a4a" stroke-width="1.8"/><text x="610" y="18" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="12" font-weight="700" fill="#1b2a4a" text-anchor="middle">AP (B)</text><text x="610" y="31" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="12" font-weight="700" fill="#1b2a4a" text-anchor="middle">has pwd</text></svg><div class="cap">SAE commit/confirm (IEEE standard form). Commit = DH share blinded by the password element; confirm proves the shared key.</div></div>
 <ul class="sm">
 <li><b>Commit</b> = a Diffie–Hellman share blinded by the password element. <b>Confirm</b> = proof that you computed the same key, which is only possible if you had the right password.</li>
-<li><u>Note the ordering</u>: in the IEEE standard each peer puts <b>its own</b> scalar and element <b>first</b>, and a send-confirm counter is included. The two confirms are therefore different values — this is what blocks the reflection attack (see p. 18, where the lab version does the opposite).</li>
+<li><u>Note the ordering</u>: in the IEEE standard each peer puts <b>its own</b> scalar and element <b>first</b>, and a send-confirm counter is included. The two confirms are therefore different values — this is what blocks the reflection attack (see p. 16, where the lab version does the opposite).</li>
 <li>All of this travels inside ordinary 802.11 Authentication frames, in clear; nothing here is encrypted — the security comes from the algebra, not from secrecy of the messages.</li>
 </ul>
 
@@ -597,7 +597,7 @@ code { font-family:inherit; font-weight:700; font-style:normal; }
 </ul>
 
 <h2>Dragonblood (Vanhoef &amp; Ronen 2019) — overview</h2>
-<p class="sm">Five findings, none of them a break of the algebra: (1) <b>transition-mode downgrade</b> — a network that accepts both WPA2 and WPA3 with the same password lets a rogue WPA2-only AP harvest a crackable 4-way handshake; (2) <b>group downgrade</b> — refuse commits until the peer falls back to its weakest supported group; (3) <b>timing side channel</b> in MODP hunting-and-pecking; (4) <b>cache side channel</b> in the EC version; (5) <b>DoS</b> by commit flooding. Each side-channel observation partitions the dictionary, so enough observations recover the password offline. Fixes: H2E and constant-time code, restrictions on transition mode and on group negotiation. Details and reasoning on p. 18.</p>
+<p class="sm">Five findings, none of them a break of the algebra: (1) <b>transition-mode downgrade</b> — a network that accepts both WPA2 and WPA3 with the same password lets a rogue WPA2-only AP harvest a crackable 4-way handshake; (2) <b>group downgrade</b> — refuse commits until the peer falls back to its weakest supported group; (3) <b>timing side channel</b> in MODP hunting-and-pecking; (4) <b>cache side channel</b> in the EC version; (5) <b>DoS</b> by commit flooding. Each side-channel observation partitions the dictionary, so enough observations recover the password offline. Fixes: H2E and constant-time code, restrictions on transition mode and on group negotiation. Details and reasoning on p. 16.</p>
 <div class="wn"><b>Same lesson as KRACK:</b> the protocol had a security proof, and the attacks all came from what the figure does not show — password encoding, negotiation, timing and load.</div>
 </div>
 
@@ -833,7 +833,7 @@ code { font-family:inherit; font-weight:700; font-style:normal; }
 <li><b>Correctness:</b> in an honest run n&#771;<sub>A</sub> = n<sub>A</sub> and n&#771;<sub>S</sub> = n<sub>S</sub>, so K<sub>S</sub> = prf(PMK,S,A,n<sub>A</sub>,n<sub>S</sub>) = K<sub>A</sub>; the tags therefore verify on both sides.</li>
 <li><b>No forward secrecy:</b> K<sub>S</sub> depends only on PMK and public nonces, so anyone who later learns the password recomputes every recorded session key.</li>
 <li><b>Insider:</b> any device that knows the shared password knows PMK and can derive <u>other</u> stations' keys from their recorded handshakes — no protection between insiders.</li>
-<li><b>m&#8321; is unprotected</b> (see p. 17 for the chosen-message-attack question): a change to n<sub>A</sub> is caught later by the tag mismatch on m&#8322;, because the AP re-derives K<sub>A</sub> from its own original n<sub>A</sub>.</li>
+<li><b>m&#8321; is unprotected</b> (see p. 15 for the chosen-message-attack question): a change to n<sub>A</sub> is caught later by the tag mismatch on m&#8322;, because the AP re-derives K<sub>A</sub> from its own original n<sub>A</sub>.</li>
 </ul>
 </div>
 
@@ -846,7 +846,7 @@ code { font-family:inherit; font-weight:700; font-style:normal; }
 
 <h2>MP-SAE (lab Figure 5) — MODP version</h2>
 <p class="sm">Same shape, generator g instead of point G: s<sub>a</sub> = (r<sub>a</sub>+m<sub>a</sub>) mod p, t<sub>a</sub> = g<sup>&minus;m<sub>a</sub></sup> mod p; then k<sub>a</sub> = (g<sup>s&#771;<sub>b</sub></sup>&middot;t&#771;<sub>b</sub>)<sup>r<sub>a</sub></sup> mod p, v<sub>a</sub> = prf(k<sub>a</sub>, s<sub>a</sub>, t<sub>a</sub>, s&#771;<sub>b</sub>, t&#771;<sub>b</sub>). B computes k<sub>b</sub> = (g<sup>s&#771;<sub>a</sub></sup>&middot;t&#771;<sub>a</sub>)<sup>r<sub>b</sub></sup> and verifies. A toy 64-bit safe prime p = 15116998319914373459 is offered; real use needs &ge; 3072-bit p.</p>
-<p class="sm"><b>Note:</b> this lab commit uses blinding (s = r + m mod q, perfectly hiding) — a different commitment style from the 2025-exam Fig. 2, which uses t = h<sup>r</sup> (one-way-function, perfectly binding). That contrast is exactly exam Q16 (p. 6, p. 19).</p>
+<p class="sm"><b>Note:</b> this lab commit uses blinding (s = r + m mod q, perfectly hiding) — a different commitment style from the 2025-exam Fig. 2, which uses t = h<sup>r</sup> (one-way-function, perfectly binding). That contrast is exactly exam Q16 (p. 6, p. 17).</p>
 
 <h2>Correctness proof (lab task 2 — write this)</h2>
 <p class="sm"><b>EC-SAE:</b> with s<sub>a</sub> = r<sub>a</sub>+m<sub>a</sub>, T<sub>a</sub> = &minus;m<sub>a</sub>&middot;G (all mod n):</p>
@@ -855,7 +855,7 @@ code { font-family:inherit; font-weight:700; font-style:normal; }
 <p class="sm"><b>Group check.c</b> on the host simulated both roles for 2000 random rounds and found K<sub>a</sub> = K<sub>b</sub> and v<sub>a</sub> = v<sub>b</sub> every time.</p>
 
 <h2>Why SAE resists offline cracking (checkpoint 1)</h2>
-<p class="sm">The password enters only as the base point G. A commit reveals s<sub>a</sub> = r<sub>a</sub>+m<sub>a</sub> and T<sub>a</sub> = &minus;m<sub>a</sub>&middot;G. To test a guess w (hence G<sub>w</sub>) the attacker needs A's confirm under G<sub>w</sub> — which needs r<sub>a</sub> (ephemeral, never sent) or m<sub>a</sub> from T<sub>a</sub> (an ECDLP); from a transcript alone, neither is possible. The only test is to run the protocol live: an <u>online</u>, rate-limitable, one-guess-per-run attack. Full argument on p. 18.</p>
+<p class="sm">The password enters only as the base point G. A commit reveals s<sub>a</sub> = r<sub>a</sub>+m<sub>a</sub> and T<sub>a</sub> = &minus;m<sub>a</sub>&middot;G. To test a guess w (hence G<sub>w</sub>) the attacker needs A's confirm under G<sub>w</sub> — which needs r<sub>a</sub> (ephemeral, never sent) or m<sub>a</sub> from T<sub>a</sub> (an ECDLP); from a transcript alone, neither is possible. The only test is to run the protocol live: an <u>online</u>, rate-limitable, one-guess-per-run attack. Full argument on p. 16.</p>
 
 <h2>The group's FSMs (report Fig. 37/38) — Mealy, retry counter k</h2>
 <div class="span dgfull wide"><svg viewBox="0 0 1060 315" width="100%" xmlns="http://www.w3.org/2000/svg" class="dgm"><text x="12" y="24" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="18" font-weight="700" fill="#1b2a4a" text-anchor="start">A — initiator  (lab Fig. 37)</text><line x1="12" y1="30" x2="252.79999999999998" y2="30" stroke="#1b2a4a" stroke-width="2.2" stroke-linecap="round"/><line x1="7" y1="140" x2="56" y2="140" stroke="#1b2a4a" stroke-width="2.2" stroke-linecap="round"/><path d="M56,140 L46.3,145.3 M56,140 L46.3,134.7" fill="none" stroke="#1b2a4a" stroke-width="2.2" stroke-linecap="round"/><text x="29.5" y="117" font-family="PH,'Patrick Hand',cursive" font-style="italic" font-size="12" font-weight="400" fill="#1b2a4a" text-anchor="middle">boot [ready]</text><text x="29.5" y="128" font-family="PH,'Patrick Hand',cursive" font-style="italic" font-size="12" font-weight="400" fill="#1b2a4a" text-anchor="middle">/ init</text><line x1="133" y1="140" x2="330" y2="140" stroke="#1b2a4a" stroke-width="2.2" stroke-linecap="round"/><path d="M330,140 L320.3,145.3 M330,140 L320.3,134.7" fill="none" stroke="#1b2a4a" stroke-width="2.2" stroke-linecap="round"/><text x="231.5" y="113" font-family="PH,'Patrick Hand',cursive" font-style="italic" font-size="13.5" font-weight="400" fill="#1b2a4a" text-anchor="middle">START [idle] / commit,</text><text x="231.5" y="125.5" font-family="PH,'Patrick Hand',cursive" font-style="italic" font-size="13.5" font-weight="400" fill="#1b2a4a" text-anchor="middle">send c1, arm W</text><line x1="419" y1="140" x2="625" y2="140" stroke="#1b2a4a" stroke-width="2.2" stroke-linecap="round"/><path d="M625,140 L615.3,145.3 M625,140 L615.3,134.7" fill="none" stroke="#1b2a4a" stroke-width="2.2" stroke-linecap="round"/><text x="522" y="100" font-family="PH,'Patrick Hand',cursive" font-style="italic" font-size="13.5" font-weight="400" fill="#1b2a4a" text-anchor="middle">c2 [valid] / derive K and</text><text x="522" y="112.5" font-family="PH,'Patrick Hand',cursive" font-style="italic" font-size="13.5" font-weight="400" fill="#1b2a4a" text-anchor="middle">va, send c3, reset k,</text><text x="522" y="125" font-family="PH,'Patrick Hand',cursive" font-style="italic" font-size="13.5" font-weight="400" fill="#1b2a4a" text-anchor="middle">restart W</text><line x1="714" y1="140" x2="914" y2="140" stroke="#1b2a4a" stroke-width="2.2" stroke-linecap="round"/><path d="M914,140 L904.3,145.3 M914,140 L904.3,134.7" fill="none" stroke="#1b2a4a" stroke-width="2.2" stroke-linecap="round"/><text x="814" y="113" font-family="PH,'Patrick Hand',cursive" font-style="italic" font-size="13.5" font-weight="400" fill="#1b2a4a" text-anchor="middle">c4 [vb matches va]</text><text x="814" y="125.5" font-family="PH,'Patrick Hand',cursive" font-style="italic" font-size="13.5" font-weight="400" fill="#1b2a4a" text-anchor="middle">/ stop W, accept kA</text><path d="M82,110 C 55,64 135,64 108,110" fill="none" stroke="#1b2a4a" stroke-width="2.2" stroke-linecap="round"/><path d="M108,110 L108.3,99.0 M108,110 L117.4,104.3" fill="none" stroke="#1b2a4a" stroke-width="2.2" stroke-linecap="round"/><text x="95" y="56" font-family="PH,'Patrick Hand',cursive" font-style="italic" font-size="12.5" font-weight="400" fill="#1b2a4a" text-anchor="middle">RX [idle] / ignore</text><path d="M362,108 C 335,62 415,62 388,108" fill="none" stroke="#1b2a4a" stroke-width="2.2" stroke-linecap="round"/><path d="M388,108 L388.3,97.0 M388,108 L397.4,102.3" fill="none" stroke="#1b2a4a" stroke-width="2.2" stroke-linecap="round"/><text x="375" y="42" font-family="PH,'Patrick Hand',cursive" font-style="italic" font-size="12.5" font-weight="400" fill="#1b2a4a" text-anchor="middle">TO [k&lt;N] / k++, retry c1, arm W</text><text x="375" y="54" font-family="PH,'Patrick Hand',cursive" font-style="italic" font-size="12.5" font-weight="400" fill="#1b2a4a" text-anchor="middle">RX [other] / drop</text><path d="M657,108 C 630,62 710,62 683,108" fill="none" stroke="#1b2a4a" stroke-width="2.2" stroke-linecap="round"/><path d="M683,108 L683.3,97.0 M683,108 L692.4,102.3" fill="none" stroke="#1b2a4a" stroke-width="2.2" stroke-linecap="round"/><text x="670" y="30" font-family="PH,'Patrick Hand',cursive" font-style="italic" font-size="12.5" font-weight="400" fill="#1b2a4a" text-anchor="middle">TO [k&lt;N] / k++, retry c3, arm W</text><text x="670" y="42" font-family="PH,'Patrick Hand',cursive" font-style="italic" font-size="12.5" font-weight="400" fill="#1b2a4a" text-anchor="middle">c2 [dup] / resend c3</text><text x="670" y="54" font-family="PH,'Patrick Hand',cursive" font-style="italic" font-size="12.5" font-weight="400" fill="#1b2a4a" text-anchor="middle">RX [other] / drop</text><path d="M383,172 Q 444.75,198.5 506.5,225" fill="none" stroke="#1b2a4a" stroke-width="2.2" stroke-linecap="round"/><path d="M506.5,225 L495.5,226.0 M506.5,225 L499.7,216.3" fill="none" stroke="#1b2a4a" stroke-width="2.2" stroke-linecap="round"/><text x="398" y="224" font-family="PH,'Patrick Hand',cursive" font-style="italic" font-size="12.5" font-weight="400" fill="#1b2a4a" text-anchor="end">TO [k=N] / wipe</text><text x="398" y="236" font-family="PH,'Patrick Hand',cursive" font-style="italic" font-size="12.5" font-weight="400" fill="#1b2a4a" text-anchor="end">· c4 [mismatch]</text><text x="398" y="248" font-family="PH,'Patrick Hand',cursive" font-style="italic" font-size="12.5" font-weight="400" fill="#1b2a4a" text-anchor="end">/ fail</text><path d="M662,172 Q 600.25,198.5 538.5,225" fill="none" stroke="#1b2a4a" stroke-width="2.2" stroke-linecap="round"/><path d="M538.5,225 L545.3,216.3 M538.5,225 L549.5,226.0" fill="none" stroke="#1b2a4a" stroke-width="2.2" stroke-linecap="round"/><text x="55" y="304" font-family="PH,'Patrick Hand',cursive" font-style="italic" font-size="13" font-weight="400" fill="#1b2a4a" text-anchor="start">W = wait timer.   TO = timeout.   k counts retries for current wait.</text><ellipse cx="95" cy="140" rx="36" ry="30" fill="#fff" stroke="#1b2a4a" stroke-width="2.2"/><text x="95" y="145" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="15" font-weight="700" fill="#1b2a4a" text-anchor="middle">Idle</text><ellipse cx="375" cy="140" rx="42" ry="32" fill="#fff" stroke="#1b2a4a" stroke-width="2.2"/><text x="375" y="138" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="15" font-weight="700" fill="#1b2a4a" text-anchor="middle">Wait</text><text x="375" y="152" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="15" font-weight="700" fill="#1b2a4a" text-anchor="middle">c2</text><ellipse cx="670" cy="140" rx="42" ry="32" fill="#fff" stroke="#1b2a4a" stroke-width="2.2"/><text x="670" y="138" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="15" font-weight="700" fill="#1b2a4a" text-anchor="middle">Wait</text><text x="670" y="152" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="15" font-weight="700" fill="#1b2a4a" text-anchor="middle">c4</text><ellipse cx="965" cy="140" rx="48" ry="30" fill="#fff" stroke="#1b2a4a" stroke-width="2.2"/><ellipse cx="965" cy="140" rx="43" ry="25" fill="none" stroke="#1b2a4a" stroke-width="1.8"/><text x="965" y="145" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="15" font-weight="700" fill="#1b2a4a" text-anchor="middle">Success</text><ellipse cx="522.5" cy="252" rx="38" ry="27" fill="#fff" stroke="#1b2a4a" stroke-width="2.2"/><ellipse cx="522.5" cy="252" rx="33" ry="22" fill="none" stroke="#1b2a4a" stroke-width="1.8"/><text x="522.5" y="257" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="15" font-weight="700" fill="#1b2a4a" text-anchor="middle">Fail</text></svg></div>
@@ -876,9 +876,166 @@ code { font-family:inherit; font-weight:700; font-style:normal; }
 </div>
 
 </section>
-<section class="page" id="pg14" style="--fs:9.45pt">
-<div class="t">C1 · Mobile AKA (4G / 5G) — attacks that can come up<span>15</span></div>
+<section class="page" id="pg14" style="--fs:6.95pt">
+<div class="t">C1 · 4-way handshake — attacks that WORK and FAIL<span>15</span></div>
 <div class="cols">
+<p class="sm">Versions: H1 real EAPOL (p. 8), H2 lab Fig. 2 (p. 13), H3 exam 2025 Fig. 1. "Goal reached" = the attacker gets the password, a key, a nonce reset, or denies service.</p>
+
+<h2>WORKS 1 — Offline password dictionary attack (the big one)</h2>
+<table class="sm"><tr><th>On</th><td><b>H1 (WPA2-Personal), H2, H3</b> — any version where PMK = fast hash of the password.</td></tr>
+<tr><th>Does</th><td>Record one handshake (just m&#8321; and m&#8322; / M1 and M2). For each guess w: PMK<sub>w</sub> = h(w) (or PBKDF2(w,SSID)); K<sub>w</sub> = prf(PMK<sub>w</sub>, S, A, n<sub>A</sub>, n<sub>S</sub>); recompute the MIC/tag of m&#8322;; compare with the captured tag. Match &rArr; password found.</td></tr>
+<tr><th>Why it works</th><td>Everything the tag depends on except the password is <u>in clear</u> in the diagram: both MAC addresses S, A; both nonces n<sub>A</sub> (m&#8321;) and n<sub>S</sub> (m&#8322;); the AEAD nonce; the tag itself. So each guess is <u>fully testable offline</u> against the capture. No secret ephemeral stands in the way (contrast SAE, p. 16). Independent guesses &rArr; perfect GPU parallelism, silent, unlimited speed.</td></tr>
+<tr><th>Numbers</th><td>L5.2: ~3.6&times;10<sup>6</sup> 8-char passwords at ~10 000 guesses/s = ~6 min. Lab: recovered <b>Solveig123</b> from the provided capture.</td></tr>
+<tr><th>Get the capture</th><td>On H1 without PMF: forge a <b>deauthentication</b> frame &rArr; victim reconnects instantly &rArr; fresh handshake to record. Or run a <b>rogue AP</b>: send m&#8321; yourself, keep the m&#8322; that returns.</td></tr>
+<tr><th>Removed by</th><td><b>WPA3-SAE</b> (p. 16): the PMK is no longer a hash of the password, so there is nothing to test offline. Also helped by a strong passphrase (pushes 6 min &rarr; infeasible) — but that is the user's job, not the protocol's.</td></tr></table>
+
+<h2>WORKS 2 — KRACK key reinstallation (H1 real EAPOL)</h2>
+<table class="sm"><tr><th>On</th><td><b>H1</b> as deployed (not the abstractions — it lives in the <u>installation</u> step the diagram omits). Vanhoef &amp; Piessens 2017.</td></tr>
+<tr><th>Does</th><td>MitM blocks M4 so the AP thinks it was lost and <b>retransmits M3</b>. A client whose state machine lacks the "install once" guard <b>re-installs the same PTK</b> on the second M3, which <u>resets the CCMP packet number (PN) to 0</u>.</td></tr>
+<tr><th>Why it works</th><td>CCMP/GCMP is a counter mode: nonce = PN. Resetting PN reuses (key, nonce), so the same keystream encrypts new frames. C&#8321;&oplus;C&#8322; = P&#8321;&oplus;P&#8322; &rArr; with known headers the attacker reads plaintext, and can replay/forge. The 4WHS proof and the AES-CTR proof are each correct; security breaks <u>in the gap between them</u> — the model never said "install exactly once".</td></tr>
+<tr><th>Code bug</th><td><code>on_receive(M3): if MIC_valid: install(PTK)</code> — vulnerable. Fix: <code>if MIC_valid and not installed: install</code>; ignore M3 duplicates with the same replay counter; never reset PN without a new handshake.</td></tr>
+<tr><th>Note</th><td>H2/H3 have no key <u>installation into a cipher</u> and no PN (authenticate-only), so KRACK does not apply to the lab/exam abstractions — a clean example of "the attack is outside the figure".</td></tr></table>
+
+<h2>WORKS 3 — Deadlock from a lost m&#8322; (exam 2025 Q10)</h2>
+<table class="sm"><tr><th>On</th><td><b>H2 / H3</b> with the 2025 Q9 FSMs (STA has <u>no timeout</u>).</td></tr>
+<tr><th>Does</th><td>STA accepts m&#8321;, sends m&#8322;, but m&#8322; is lost. The AP never gets m&#8322;, so it never sends m&#8323;. The STA is waiting only for m&#8323; and has no timer &rArr; <b>both sides stuck forever = deadlock.</b></td></tr>
+<tr><th>Why</th><td>Not a crypto break — a liveness failure. Model answer fix: give the STA a timeout+resend of m&#8322; (carefully matched to the AP's timer), <u>or</u> have the STA restart whenever a new m&#8321; arrives. (The AP already has a timeout+retry in both lab and Q9, so if m&#8321; itself is lost the AP resends it.)</td></tr></table>
+
+<h2>WORKS 4 — Forced rekey &rArr; new capture (H1)</h2>
+<p class="sm">Without PMF, forged deauth/disassoc frames let the attacker kick the victim off at will, forcing repeated handshakes (for WORKS 1) and denying service meanwhile. This is why <b>PMF is mandatory in WPA3</b>.</p>
+
+<h2>WORKS 5 — Insider key recovery (H1 WPA2-Personal, H2, H3)</h2>
+<p class="sm">Any party that legitimately knows the shared password knows PMK. With a recorded handshake of <u>another</u> station (its nonces + MACs are public) the insider computes that station's PTK and reads its traffic. The 4WHS gives <u>no</u> protection between parties who share the PMK. (Enterprise fixes this with per-user PMKs; WPA3-SAE fixes it with a fresh per-session PMK that the password alone cannot reproduce — p. 16.)</p>
+
+<h2>WORKS 6 — Downgrade to capture (H1 in WPA3 transition mode)</h2>
+<p class="sm">If an SSID offers WPA2 <u>and</u> WPA3 with the same password (transition mode), a rogue WPA2-only AP makes a WPA3-capable client do the WPA2 4-way handshake, which is then crackable by WORKS 1. The algebra of SAE is untouched — the attacker simply avoids it. (Dragonblood; full SAE treatment p. 16.)</p>
+
+<h2>WORKS 7 — PMKID clientless capture (H1 WPA2-Personal, 2018)</h2>
+<table class="sm"><tr><th>On</th><td><b>H1</b> WPA2/WPA2-mixed APs that put a <b>PMKID</b> in the first EAPOL frame (a fast-roaming feature). Steube (&ldquo;atom&rdquo;), 2018.</td></tr>
+<tr><th>Does</th><td>PMKID = HMAC-SHA1(PMK, &ldquo;PMK Name&rdquo; &#8741; AP-MAC &#8741; STA-MAC). The attacker associates, grabs the PMKID from <b>M1 alone</b>, then cracks offline: for each guess w, PMK<sub>w</sub> = PBKDF2(w, SSID); recompute the PMKID; match &rArr; password.</td></tr>
+<tr><th>Why it matters</th><td><b>No client and no full handshake are needed</b> — the AP hands everything over after one request, so there is no deauth, no waiting for a victim, no M1&ndash;M4 capture. Same offline crackability as WORKS 1 but <u>clientless and silent</u>.</td></tr>
+<tr><th>Removed by</th><td>APs that omit the PMKID when roaming is unused; and, as always, <b>WPA3-SAE</b> (PMK no longer a function of the password alone). A strong passphrase still saves you.</td></tr></table>
+
+<div class="wn sm"><b>Pattern:</b> every 4WHS attack that works attacks something the authentication was never designed to provide — password secrecy (WORKS 1,5,6,7), nonce-reuse in the cipher (2), liveness (3), or availability (4). The handshake only ever promised "both sides hold the same PMK"; it kept that promise.</div>
+
+<h2>Which WPA3 feature kills which attack</h2>
+<table class="sm">
+<tr><th>Feature</th><th>Kills</th></tr>
+<tr><td><b>SAE</b> (fresh per-session PMK)</td><td>Offline dictionary (1), insider recovery (5), transition-mode downgrade (6), PMKID capture (7)</td></tr>
+<tr><td><b>PMF</b> (protected mgmt frames)</td><td>Forged deauth / forced rekey (4) and the capture trigger for (1)</td></tr>
+<tr><td><b>"Install once" guard</b></td><td>KRACK key reinstallation (2)</td></tr>
+<tr><td><b>STA timeout / restart on m&#8321;</b></td><td>Lost-m&#8322; deadlock (3)</td></tr></table>
+<p class="sm"><b>Exam one-liner:</b> name the goal of the attack first (password / nonce reset / liveness / availability), then the one WPA3 mechanism that removes that goal. SAE is not a patch on the handshake — it replaces the <u>source</u> of the PMK so there is nothing to crack offline.</p>
+
+<h2>FAILS 1 — Modify / forge a protected message (m&#8322;, m&#8323;, m&#8324;)</h2>
+<table class="sm"><tr><th>Try</th><td>MitM changes a field inside m&#8322;, m&#8323; or m&#8324;, or injects a forged one.</td></tr>
+<tr><th>Fails because</th><td>Each is AEAD-authenticated under K<sub>S</sub>/K<sub>A</sub> = prf(PMK,…). The attacker has no PMK, so cannot produce a valid tag; <code>Check m&#771;</code> rejects it. Integrity rests on the secret PMK, which never appears on the air.</td></tr></table>
+
+<h2>FAILS 2 — Chosen-message attack via m&#8321; (exam 2025 Q11)</h2>
+<table class="sm"><tr><th>Try</th><td>m&#8321; is <u>not</u> cryptographically protected, so the attacker freely chooses its values (e.g. sets n<sub>A</sub>). Can she use this to get a tag that helps forge a new valid tag?</td></tr>
+<tr><th>Fails because</th><td><b>No.</b> If she changes n<sub>A</sub> in m&#8321;, the STA derives K<sub>S</sub> = prf(PMK,S,A,n&#771;<sub>A</sub>,n<sub>S</sub>) from the <u>forged</u> n&#771;<sub>A</sub>, but the AP later derives K<sub>A</sub> from its <u>own original</u> n<sub>A</sub>. So K<sub>S</sub> &ne; K<sub>A</sub>, and the tag on m&#8322; fails the AP's check. Crucially, <b>the tagged message m&#8322; does not repeat the forged value back</b> in a form the attacker controls, and the AP builds m&#8323; from its own n<sub>A</sub>, not the forged one. The attacker never gets the protocol to tag a message of her choosing under a key she can predict, so there is no oracle to exploit. <u>The protocol does not open for a chosen-message attack.</u></td></tr>
+<tr><th>Lesson</th><td>An unprotected field is only dangerous if it <u>feeds back</u> into something tagged under a predictable key. Here it only causes a key mismatch, which is detected.</td></tr></table>
+
+<h2>FAILS 3 — Replay an old handshake frame</h2>
+<table class="sm"><tr><th>On H1 (real)</th><td>Fails: the <b>8-byte replay counter</b> is inside the MIC-protected data; a stale counter is rejected, and out-of-order injection is caught. This also keeps the two state machines synchronised.</td></tr>
+<tr><th>On H2/H3 (no replay counter)</th><td>Partly handled by <b>freshness of the nonces</b>: a replayed m&#8323; carries a stale n<sub>A</sub>, so the STA's second check (n&#771;<sub>A</sub> =? this session's n<sub>A</sub>) fails &rArr; <b>RX_BADVAL</b>, dropped. This is why the lab separates integrity (tag) from replay (value) as two checks (p. 13). But because there is no counter, the <u>handshake-level</u> ordering is weaker than H1 — the single biggest gap of the abstraction, and the reason the real protocol adds the counter.</td></tr></table>
+
+<h2>FAILS 4 — Learn the PMK / password by listening (strong passphrase)</h2>
+<p class="sm">Passive capture never <u>reveals</u> the PMK; it only enables <u>guessing</u> it (WORKS 1). Against a high-entropy passphrase the offline search is computationally infeasible, so the attack fails in practice. But the <u>protocol</u> does not provide this — it is entirely the user's passphrase strength. Say this explicitly: WPA2's safety against cracking is conditional on the password; WPA3 removes the condition.</p>
+
+<h2>FAILS 5 — Break confidentiality of past sessions after getting the PMK… on WPA3</h2>
+<p class="sm">On <b>WPA2 this does NOT fail</b> (no forward secrecy — see what-ifs). On <b>WPA3</b> the PMK is fresh per session from SAE's ephemerals, so even the handshake plus a later password leak does not reconstruct an old PTK — the forward secrecy comes from SAE, not from the handshake itself.</p>
+
+<h2>WHAT-IFS (trace the value through the formulas)</h2>
+<table class="sm">
+<tr><th>What if…</th><th>Follow it &rArr; which claim breaks</th></tr>
+<tr><td>a nonce (n<sub>A</sub> or n<sub>S</sub>) is <b>constant</b></td><td>PTK repeats whenever the other nonce repeats &rArr; eventually (key,nonce) reuse in the cipher &rArr; keystream reuse; also freshness claim 3 fails, old captures become replayable.</td></tr>
+<tr><td>both nonces constant</td><td>Same PTK every session &rArr; immediate keystream reuse; the handshake no longer proves "this run".</td></tr>
+<tr><td>nonces <b>too short / predictable</b> (64-bit in H2/H3)</td><td>Birthday collisions become reachable (2<sup>32</sup> handshakes), and a predictable RNG lets the attacker pre-compute &rArr; the fresh-key claim weakens. Standard uses 256-bit for this reason.</td></tr>
+<tr><td><b>passphrase revealed</b> later (WPA2)</td><td>PMK = PBKDF2(pw,SSID) is recomputable, and every recorded PTK is derived from it with public nonces &rArr; all past traffic decryptable = <b>no forward secrecy</b>.</td></tr>
+<tr><td>replay counter removed (H2/H3)</td><td>Must rely on nonce-value checks; handshake re-ordering and some duplicate-driven states (the setting KRACK exploits on H1) are harder to prevent.</td></tr>
+<tr><td>periodic rekey "for forward secrecy"</td><td>Trap: new PTK yes, but each still derives from the <u>same static PMK</u> &rArr; still no forward secrecy (L5.2 s19).</td></tr>
+<tr><td>M3 duplicate not ignored (H1)</td><td>&rArr; KRACK (WORKS 2). Guard "install once" fixes it.</td></tr>
+<tr><td>m&#8321; authenticated as well</td><td>Would block spoofed m&#8321; / rogue-AP triggering — but m&#8321; can't be, because no key exists yet when it is sent; this is inherent, not an oversight.</td></tr>
+</table>
+
+<div class="bx sm"><b>How to answer any "can attack X be done on the 4WHS?" question:</b> (1) name the goal (password? key? nonce reset? DoS?); (2) check whether the needed value is public in the diagram or protected by a tag under the unseen PMK; (3) if protected &rArr; FAILS, name the check; if the goal is the password &rArr; WORKS by offline guessing unless it is SAE; (4) always add the gap the figure omits (replay counter, key installation, PMF).</div>
+
+<h2>One-sentence verdicts (drill)</h2>
+<ul class="sm">
+<li><b>Forge m&#8322; / m&#8323; / m&#8324;?</b> FAILS — AEAD tag under the secret PMK.</li>
+<li><b>Chosen-message via m&#8321;?</b> FAILS — a forged n<sub>A</sub> only causes K<sub>S</sub>&ne;K<sub>A</sub>, never a predictable-key oracle.</li>
+<li><b>Replay a frame?</b> FAILS on H1 (replay counter); on H2/H3 caught by the nonce-value check, but ordering is weaker.</li>
+<li><b>Crack the password offline?</b> WORKS on WPA2, FAILS on WPA3-SAE.</li>
+<li><b>Read past traffic after the password leaks?</b> WORKS on WPA2 (no FS), FAILS on WPA3 (SAE ephemerals).</li>
+<li><b>Deadlock from a lost message?</b> WORKS on the timeout-less lab/exam FSM; a real STA timeout removes it.</li>
+</ul>
+</div>
+
+</section>
+<section class="page" id="pg15" style="--fs:7.1pt">
+<div class="t">C2 · SAE & mobile AKA — attacks, what-ifs, WPA2 vs WPA3<span>16</span></div>
+<div class="cols">
+<p class="sm">Versions: S1 standard, S2 EC-SAE Fig.4, S3 MP-SAE Fig.5, S4 exam 2025 Fig.2, S5 its ECC form, S6 full WPA3-Personal. Symbols from pp. 9, 14, 17.</p>
+
+<h2>FAILS 1 — Offline dictionary attack (the headline result, 2025 Q17)</h2>
+<table class="sm"><tr><th>On</th><td><b>All SAE versions.</b></td></tr>
+<tr><th>Try</th><td>Record a run (s<sub>a</sub>,T<sub>a</sub>,s<sub>b</sub>,T<sub>b</sub>,v<sub>a</sub>,v<sub>b</sub> / in Fig.2: s<sub>a</sub>,t<sub>a</sub>,s<sub>b</sub>,t<sub>b</sub>,m<sub>3</sub>,m<sub>4</sub>). Guess password w &rArr; password element h/G. Test it offline.</td></tr>
+<tr><th>Fails because</th><td>The only password-dependent checkable values are the <b>confirms</b>, and a confirm needs the shared key k = g<sup>r<sub>a</sub>r<sub>b</sub></sup> (EC: x(r<sub>a</sub>r<sub>b</sub>G)). From the transcript with a guessed h she can form g′<sup>s<sub>a</sub></sup>&middot;t<sub>a</sub> = g<sup>r<sub>a</sub></sup> and g′<sup>s<sub>b</sub></sup>&middot;t<sub>b</sub> = g<sup>r<sub>b</sub></sup> — but getting g<sup>r<sub>a</sub>r<sub>b</sub></sup> from g<sup>r<sub>a</sub></sup>, g<sup>r<sub>b</sub></sup> is exactly <b>CDH</b> (or find r<sub>a</sub>/r<sub>b</sub> = <b>DLP</b>), hard in the order-q subgroup / P-256. r<sub>a</sub>, r<sub>b</sub> are ephemeral, never sent, erased. So the recording gives <u>no offline test</u> of the guess.</td></tr>
+<tr><th>More runs?</th><td>Do not help — each run uses independent fresh randomness, so transcripts are independent (2025 Q17 model answer: "Malice is stumped").</td></tr>
+<tr><th>Contrast</th><td>In WPA2 the guess <u>determines</u> PMK and every other tag input is public &rArr; direct test. That is the whole point of the WPA3 upgrade.</td></tr></table>
+
+<h2>WORKS 1 — Online guessing (bounded, the best the attacker can do)</h2>
+<p class="sm">An active attacker runs the protocol with an honest party using a guessed password (own randoms). The honest confirm tells her whether the guess was right &rArr; <b>exactly one password tested per run</b>. She must <u>commit before</u> learning anything, so she cannot adapt within a run to test several guesses. &rArr; rate-limit failed attempts and it is hopeless for a reasonable password. This is the PAKE guarantee, not a flaw.</p>
+
+<h2>FAILS 2 — Modify a commit (MitM, 2025 Q15)</h2>
+<p class="sm">Change m&#8321; or m&#8322; (a commit): the two sides then derive <u>different</u> keys k<sub>a</sub> &ne; k<sub>b</sub>, so the confirms no longer match and the "Verify" step fails. Official Q15 answer: "Modifications of m1 or m2 will fail to verify in the checking of m3 or m4." Malice cannot fix this without the password (to make consistent commits) — which is what SAE denies her.</p>
+
+<h2>FAILS 3 — Small-subgroup / invalid-curve / degenerate commit</h2>
+<p class="sm">Send a bad commit to leak the secret exponent. Blocked by <b>validation c&#771;</b>: scalar 1&lt;s&lt;q; EC point on curve and &ne; O; MODP 1&lt;t&lt;p and t<sup>q</sup>=1; and commit &ne; my own. Missing a check leaks info on the ephemeral &rArr; eventually the password. <b>Lab limitation:</b> the group checked range and rejected identity (0,0) but had <u>no on-curve check</u>, so "a forged off-curve non-identity point would pass" — a real residual invalid-curve risk, documented.</p>
+
+<h2>WORKS / FAILS — Reflection (the key lab-vs-standard difference)</h2>
+<table class="sm"><tr><th>S2, S3 (lab, symmetric confirm)</th><td><b>WORKS on the authentication claim.</b> Both confirms use the same input order (A's commit first), so in an honest run v<sub>a</sub> = v<sub>b</sub> byte-identical. Attack: Malice impersonating B sends an arbitrary c&#8322;, waits for A's c&#8323; = v<sub>a</sub>, <u>reflects it back</u> as c&#8324;; A checks v<sub>a</sub> =? v&#771;<sub>b</sub>, sees equality, and wrongly concludes "the peer knows the password". Malice gets <u>no key</u> (the later 4WHS would fail), but SAE's authentication guarantee is broken.</td></tr>
+<tr><th>S1, S4 (own-first)</th><td><b>FAILS.</b> Each side puts its <u>own</u> commit first (standard adds a send-confirm counter / role id; Fig.2: m&#8323;=prf(k,s<sub>a</sub>,t<sub>a</sub>,s<sub>b</sub>,t<sub>b</sub>), m&#8324;=prf(k,s<sub>b</sub>,t<sub>b</sub>,s<sub>a</sub>,t<sub>a</sub>)). Now m&#8323; &ne; m&#8324;, so a reflected confirm is the wrong value and is rejected.</td></tr></table>
+<p class="sm"><b>Fix for the lab version:</b> use asymmetric confirms (own commit first) or add a role identifier into the prf input.</p>
+
+<h2>WORKS 2 — Dragonblood (side channels + downgrades, S1/S6)</h2>
+<table class="sm"><tr><th>Transition-mode downgrade</th><td>Same password for WPA2+WPA3 &rArr; rogue WPA2 AP harvests a crackable 4WHS (p. 15).</td></tr>
+<tr><th>Group downgrade</th><td>Reject commits until the peer falls back to a weaker group.</td></tr>
+<tr><th>Timing (MODP)</th><td>Hunting-and-pecking iteration count depends on the password &rArr; visible in timing.</td></tr>
+<tr><th>Cache (EC)</th><td>Cache access patterns leak which iteration succeeded.</td></tr>
+<tr><th>DoS</th><td>Commit flooding (costly scalar mults) — mitigated by the <b>anti-clogging token</b>.</td></tr></table>
+<p class="sm">Each leak <u>partitions the dictionary</u>; enough observations recover the password offline. Fixes: <b>H2E</b> constant-time encoding, constant-time code, restrict transition mode and group negotiation. None of these is a break of the algebra — same lesson as KRACK: the attack lives outside the figure (encoding, negotiation, timing, load).</p>
+
+<h2>SAE what-ifs</h2>
+<table class="sm">
+<tr><th>What if…</th><th>&rArr;</th></tr>
+<tr><td>m not erased, later leaks (lab)</td><td>r = s&minus;m &rArr; k computable &rArr; that session broken.</td></tr>
+<tr><td>mask m constant (=VAL)</td><td>s&minus;VAL = r becomes public &rArr; offline test possible &rArr; dictionary attack returns, no FS.</td></tr>
+<tr><td>r constant</td><td>same k each run with a peer &rArr; no freshness, confirms replayable.</td></tr>
+<tr><td>DLP easy</td><td>from t = g<sup>&minus;m</sup> get m, then r = s&minus;m &rArr; test guesses offline &rArr; password recovered.</td></tr>
+<tr><td>no validation</td><td>small-subgroup / invalid-curve / reflection (above).</td></tr>
+<tr><td>symmetric confirms</td><td>reflection (above).</td></tr>
+</table>
+
+<h2>WPA2-Personal vs WPA3-Personal — the defensive summary</h2>
+<table class="sm"><tr><th>Property</th><th>WPA2-P</th><th>WPA3-P (SAE)</th></tr>
+<tr><td>PMK</td><td>PBKDF2(pw,SSID), static</td><td>SAE output, fresh/session</td></tr>
+<tr><td>Offline dict. on capture</td><td><b>possible (minutes)</b></td><td><b>infeasible (CDH/DLP)</b></td></tr>
+<tr><td>Online guessing</td><td>n/a (offline wins)</td><td>&le; 1 guess/run, rate-limited</td></tr>
+<tr><td>Forward secrecy</td><td><b>no</b></td><td><b>yes</b> (ephemeral r erased)</td></tr>
+<tr><td>Insider reads others</td><td><b>yes</b> (from recording)</td><td><b>no</b> (needs the ephemerals)</td></tr>
+<tr><td>Mgmt frame protection</td><td>optional</td><td><b>mandatory PMF</b></td></tr>
+<tr><td>Main residual risks</td><td>KRACK, offline cracking, deauth DoS</td><td>Dragonblood side channels + downgrade; reflection if confirms symmetric</td></tr></table>
+
+<h2>Likely exam questions (SAE / WPA3)</h2>
+<ul class="sm">
+<li><b>Why is SAE offline-attack resistant?</b> Testing a guess needs k = g<sup>r<sub>a</sub>r<sub>b</sub></sup> (CDH / DLP-hard); the ephemerals r<sub>a</sub>,r<sub>b</sub> are never sent and are erased, so a recording gives no offline test.</li>
+<li><b>Best remaining attack?</b> Online guessing — <u>one</u> guess per run, rate-limitable — plus Dragonblood side channels and transition-mode downgrade (all <u>outside</u> the algebra).</li>
+<li><b>When does reflection work?</b> Only with symmetric confirms (lab S2/S3); own-commit-first (S1/S4) or a role id in the prf defeats it.</li>
+<li><b>SAE vs WPA2 in one line?</b> WPA2: guess &rArr; PMK &rArr; direct offline test. SAE: the guess alone is never enough — the hard DH secret k stands in the way.</li>
+</ul>
+
 <p class="sm">AKA gives <b>mutual auth</b> (UE&rarr;net by RES/RES*, net&rarr;UE by the MAC inside AUTN), <b>freshness</b> by RAND, <b>replay protection</b> by SQN, and session keys from the long-term K in the SIM. The attacks below are the ones the lectures (L2, L3, L9) flag; each says what <b>works</b>, what is <b>defended</b>, and <b>why</b>. Protocol details: pp. 9–10; privacy/SUCI: p. 11.</p>
 
 <h2>WORKS on 4G — Permanent-identity capture (IMSI catcher)</h2>
@@ -928,188 +1085,14 @@ code { font-family:inherit; font-weight:700; font-style:normal; }
 <ul class="sm">
 <li><b>Which 5G change stops which 4G attack?</b> SUCI/ECIES &rarr; no permanent-identity capture; AUSF verifying RES* + SNid binding &rarr; no rogue serving network.</li>
 <li><b>What does 5G <u>not</u> fully fix?</b> Failure-message linkability, SQN-desync / AUTS leak, downgrade through the open early messages, and some spoofed-reject DoS.</li>
-<li><b>Why can a pure relay not read traffic?</b> It never learns K; every session key derives from K (and SNid in 5G), so without K it can neither decrypt nor forge.</li>
-<li><b>Replay protection vs anti-tracking in AUTN?</b> SQN gives the freshness/replay window; AK masks SQN so the counter is not itself a tracking beacon.</li>
-<li><b>General lesson?</b> AKA itself holds — the leverage is always the <u>unprotected pre-security phase</u> + downgrade, the same pattern as KRACK and Dragonblood.</li>
-<li><b>Walk through the failure-message linkability attack.</b> Capture one genuine (RAND, AUTN) for a target; replay it later; the target UE (whose K made it) returns a <b>sync-failure</b>, everyone else a <b>MAC-failure</b> &rArr; &ldquo;is this subscriber here?&rdquo;. Works even with SUCI (Borgaonkar et al.).</li>
-<li><b>What is AUTS and how is it abused?</b> The re-sync token (SQN<sub>MS</sub>&oplus;AK* &#8741; MAC-S) sent on sync-failure. Replaying old AUTN forces repeated resyncs &rArr; activity leak + DoS, and its XOR structure leaks counter info.</li>
-<li><b>Why is non-standalone 5G still catchable?</b> It uses the 4G core &rArr; IMSI-in-clear, GUTI rarely refreshed, and downgrade all inherited. <u>2025 Q4.</u></li>
-<li><b>What makes two SUCIs of one subscriber unlinkable?</b> A <u>fresh ephemeral key per encryption</u> (ECIES) &rArr; the ciphertext differs every time; only the home SIDF recovers SUPI.</li>
+<li><b>Walk through failure-message linkability.</b> Capture one genuine (RAND, AUTN) for a target; replay it later; the target UE (whose K made it) returns a <b>sync-failure</b>, everyone else a <b>MAC-failure</b> &rArr; &ldquo;is this subscriber here?&rdquo;. Works even with SUCI (Borgaonkar et al.).</li>
 <li><b>Does base 5G-AKA give forward secrecy?</b> No — every key derives from the long-term K, so K compromise exposes past sessions; closing it needs the proposed ECDHE enhancement.</li>
 </ul>
 </div>
 
 </section>
-<section class="page" id="pg15" style="--fs:10.05pt">
-<div class="t">C2 · 4-way handshake — attacks that WORK, and exactly why<span>16</span></div>
-<div class="cols">
-<p class="sm">Versions: H1 real EAPOL (p. 8), H2 lab Fig. 2 (p. 13), H3 exam 2025 Fig. 1. "Goal reached" = the attacker gets the password, a key, a nonce reset, or denies service.</p>
-
-<h2>WORKS 1 — Offline password dictionary attack (the big one)</h2>
-<table class="sm"><tr><th>On</th><td><b>H1 (WPA2-Personal), H2, H3</b> — any version where PMK = fast hash of the password.</td></tr>
-<tr><th>Does</th><td>Record one handshake (just m&#8321; and m&#8322; / M1 and M2). For each guess w: PMK<sub>w</sub> = h(w) (or PBKDF2(w,SSID)); K<sub>w</sub> = prf(PMK<sub>w</sub>, S, A, n<sub>A</sub>, n<sub>S</sub>); recompute the MIC/tag of m&#8322;; compare with the captured tag. Match &rArr; password found.</td></tr>
-<tr><th>Why it works</th><td>Everything the tag depends on except the password is <u>in clear</u> in the diagram: both MAC addresses S, A; both nonces n<sub>A</sub> (m&#8321;) and n<sub>S</sub> (m&#8322;); the AEAD nonce; the tag itself. So each guess is <u>fully testable offline</u> against the capture. No secret ephemeral stands in the way (contrast SAE, p. 18). Independent guesses &rArr; perfect GPU parallelism, silent, unlimited speed.</td></tr>
-<tr><th>Numbers</th><td>L5.2: ~3.6&times;10<sup>6</sup> 8-char passwords at ~10 000 guesses/s = ~6 min. Lab: recovered <b>Solveig123</b> from the provided capture.</td></tr>
-<tr><th>Get the capture</th><td>On H1 without PMF: forge a <b>deauthentication</b> frame &rArr; victim reconnects instantly &rArr; fresh handshake to record. Or run a <b>rogue AP</b>: send m&#8321; yourself, keep the m&#8322; that returns.</td></tr>
-<tr><th>Removed by</th><td><b>WPA3-SAE</b> (p. 18): the PMK is no longer a hash of the password, so there is nothing to test offline. Also helped by a strong passphrase (pushes 6 min &rarr; infeasible) — but that is the user's job, not the protocol's.</td></tr></table>
-
-<h2>WORKS 2 — KRACK key reinstallation (H1 real EAPOL)</h2>
-<table class="sm"><tr><th>On</th><td><b>H1</b> as deployed (not the abstractions — it lives in the <u>installation</u> step the diagram omits). Vanhoef &amp; Piessens 2017.</td></tr>
-<tr><th>Does</th><td>MitM blocks M4 so the AP thinks it was lost and <b>retransmits M3</b>. A client whose state machine lacks the "install once" guard <b>re-installs the same PTK</b> on the second M3, which <u>resets the CCMP packet number (PN) to 0</u>.</td></tr>
-<tr><th>Why it works</th><td>CCMP/GCMP is a counter mode: nonce = PN. Resetting PN reuses (key, nonce), so the same keystream encrypts new frames. C&#8321;&oplus;C&#8322; = P&#8321;&oplus;P&#8322; &rArr; with known headers the attacker reads plaintext, and can replay/forge. The 4WHS proof and the AES-CTR proof are each correct; security breaks <u>in the gap between them</u> — the model never said "install exactly once".</td></tr>
-<tr><th>Code bug</th><td><code>on_receive(M3): if MIC_valid: install(PTK)</code> — vulnerable. Fix: <code>if MIC_valid and not installed: install</code>; ignore M3 duplicates with the same replay counter; never reset PN without a new handshake.</td></tr>
-<tr><th>Note</th><td>H2/H3 have no key <u>installation into a cipher</u> and no PN (authenticate-only), so KRACK does not apply to the lab/exam abstractions — a clean example of "the attack is outside the figure".</td></tr></table>
-
-<h2>WORKS 3 — Deadlock from a lost m&#8322; (exam 2025 Q10)</h2>
-<table class="sm"><tr><th>On</th><td><b>H2 / H3</b> with the 2025 Q9 FSMs (STA has <u>no timeout</u>).</td></tr>
-<tr><th>Does</th><td>STA accepts m&#8321;, sends m&#8322;, but m&#8322; is lost. The AP never gets m&#8322;, so it never sends m&#8323;. The STA is waiting only for m&#8323; and has no timer &rArr; <b>both sides stuck forever = deadlock.</b></td></tr>
-<tr><th>Why</th><td>Not a crypto break — a liveness failure. Model answer fix: give the STA a timeout+resend of m&#8322; (carefully matched to the AP's timer), <u>or</u> have the STA restart whenever a new m&#8321; arrives. (The AP already has a timeout+retry in both lab and Q9, so if m&#8321; itself is lost the AP resends it.)</td></tr></table>
-
-<h2>WORKS 4 — Forced rekey &rArr; new capture (H1)</h2>
-<p class="sm">Without PMF, forged deauth/disassoc frames let the attacker kick the victim off at will, forcing repeated handshakes (for WORKS 1) and denying service meanwhile. This is why <b>PMF is mandatory in WPA3</b>.</p>
-
-<h2>WORKS 5 — Insider key recovery (H1 WPA2-Personal, H2, H3)</h2>
-<p class="sm">Any party that legitimately knows the shared password knows PMK. With a recorded handshake of <u>another</u> station (its nonces + MACs are public) the insider computes that station's PTK and reads its traffic. The 4WHS gives <u>no</u> protection between parties who share the PMK. (Enterprise fixes this with per-user PMKs; WPA3-SAE fixes it with a fresh per-session PMK that the password alone cannot reproduce — p. 18.)</p>
-
-<h2>WORKS 6 — Downgrade to capture (H1 in WPA3 transition mode)</h2>
-<p class="sm">If an SSID offers WPA2 <u>and</u> WPA3 with the same password (transition mode), a rogue WPA2-only AP makes a WPA3-capable client do the WPA2 4-way handshake, which is then crackable by WORKS 1. The algebra of SAE is untouched — the attacker simply avoids it. (Dragonblood; full SAE treatment p. 18.)</p>
-
-<h2>WORKS 7 — PMKID clientless capture (H1 WPA2-Personal, 2018)</h2>
-<table class="sm"><tr><th>On</th><td><b>H1</b> WPA2/WPA2-mixed APs that put a <b>PMKID</b> in the first EAPOL frame (a fast-roaming feature). Steube (&ldquo;atom&rdquo;), 2018.</td></tr>
-<tr><th>Does</th><td>PMKID = HMAC-SHA1(PMK, &ldquo;PMK Name&rdquo; &#8741; AP-MAC &#8741; STA-MAC). The attacker associates, grabs the PMKID from <b>M1 alone</b>, then cracks offline: for each guess w, PMK<sub>w</sub> = PBKDF2(w, SSID); recompute the PMKID; match &rArr; password.</td></tr>
-<tr><th>Why it matters</th><td><b>No client and no full handshake are needed</b> — the AP hands everything over after one request, so there is no deauth, no waiting for a victim, no M1&ndash;M4 capture. Same offline crackability as WORKS 1 but <u>clientless and silent</u>.</td></tr>
-<tr><th>Removed by</th><td>APs that omit the PMKID when roaming is unused; and, as always, <b>WPA3-SAE</b> (PMK no longer a function of the password alone). A strong passphrase still saves you.</td></tr></table>
-
-<div class="wn sm"><b>Pattern:</b> every 4WHS attack that works attacks something the authentication was never designed to provide — password secrecy (WORKS 1,5,6,7), nonce-reuse in the cipher (2), liveness (3), or availability (4). The handshake only ever promised "both sides hold the same PMK"; it kept that promise.</div>
-
-<h2>Which WPA3 feature kills which attack</h2>
-<table class="sm">
-<tr><th>Feature</th><th>Kills</th></tr>
-<tr><td><b>SAE</b> (fresh per-session PMK)</td><td>Offline dictionary (1), insider recovery (5), transition-mode downgrade (6), PMKID capture (7)</td></tr>
-<tr><td><b>PMF</b> (protected mgmt frames)</td><td>Forged deauth / forced rekey (4) and the capture trigger for (1)</td></tr>
-<tr><td><b>"Install once" guard</b></td><td>KRACK key reinstallation (2)</td></tr>
-<tr><td><b>STA timeout / restart on m&#8321;</b></td><td>Lost-m&#8322; deadlock (3)</td></tr></table>
-<p class="sm"><b>Exam one-liner:</b> name the goal of the attack first (password / nonce reset / liveness / availability), then the one WPA3 mechanism that removes that goal. SAE is not a patch on the handshake — it replaces the <u>source</u> of the PMK so there is nothing to crack offline.</p>
-</div>
-
-</section>
-<section class="page" id="pg16" style="--fs:11.1pt">
-<div class="t">C3 · 4-way handshake — attacks that FAIL (and the what-ifs)<span>17</span></div>
-<div class="cols">
-<h2>FAILS 1 — Modify / forge a protected message (m&#8322;, m&#8323;, m&#8324;)</h2>
-<table class="sm"><tr><th>Try</th><td>MitM changes a field inside m&#8322;, m&#8323; or m&#8324;, or injects a forged one.</td></tr>
-<tr><th>Fails because</th><td>Each is AEAD-authenticated under K<sub>S</sub>/K<sub>A</sub> = prf(PMK,…). The attacker has no PMK, so cannot produce a valid tag; <code>Check m&#771;</code> rejects it. Integrity rests on the secret PMK, which never appears on the air.</td></tr></table>
-
-<h2>FAILS 2 — Chosen-message attack via m&#8321; (exam 2025 Q11)</h2>
-<table class="sm"><tr><th>Try</th><td>m&#8321; is <u>not</u> cryptographically protected, so the attacker freely chooses its values (e.g. sets n<sub>A</sub>). Can she use this to get a tag that helps forge a new valid tag?</td></tr>
-<tr><th>Fails because</th><td><b>No.</b> If she changes n<sub>A</sub> in m&#8321;, the STA derives K<sub>S</sub> = prf(PMK,S,A,n&#771;<sub>A</sub>,n<sub>S</sub>) from the <u>forged</u> n&#771;<sub>A</sub>, but the AP later derives K<sub>A</sub> from its <u>own original</u> n<sub>A</sub>. So K<sub>S</sub> &ne; K<sub>A</sub>, and the tag on m&#8322; fails the AP's check. Crucially, <b>the tagged message m&#8322; does not repeat the forged value back</b> in a form the attacker controls, and the AP builds m&#8323; from its own n<sub>A</sub>, not the forged one. The attacker never gets the protocol to tag a message of her choosing under a key she can predict, so there is no oracle to exploit. <u>The protocol does not open for a chosen-message attack.</u></td></tr>
-<tr><th>Lesson</th><td>An unprotected field is only dangerous if it <u>feeds back</u> into something tagged under a predictable key. Here it only causes a key mismatch, which is detected.</td></tr></table>
-
-<h2>FAILS 3 — Replay an old handshake frame</h2>
-<table class="sm"><tr><th>On H1 (real)</th><td>Fails: the <b>8-byte replay counter</b> is inside the MIC-protected data; a stale counter is rejected, and out-of-order injection is caught. This also keeps the two state machines synchronised.</td></tr>
-<tr><th>On H2/H3 (no replay counter)</th><td>Partly handled by <b>freshness of the nonces</b>: a replayed m&#8323; carries a stale n<sub>A</sub>, so the STA's second check (n&#771;<sub>A</sub> =? this session's n<sub>A</sub>) fails &rArr; <b>RX_BADVAL</b>, dropped. This is why the lab separates integrity (tag) from replay (value) as two checks (p. 13). But because there is no counter, the <u>handshake-level</u> ordering is weaker than H1 — the single biggest gap of the abstraction, and the reason the real protocol adds the counter.</td></tr></table>
-
-<h2>FAILS 4 — Learn the PMK / password by listening (strong passphrase)</h2>
-<p class="sm">Passive capture never <u>reveals</u> the PMK; it only enables <u>guessing</u> it (WORKS 1). Against a high-entropy passphrase the offline search is computationally infeasible, so the attack fails in practice. But the <u>protocol</u> does not provide this — it is entirely the user's passphrase strength. Say this explicitly: WPA2's safety against cracking is conditional on the password; WPA3 removes the condition.</p>
-
-<h2>FAILS 5 — Break confidentiality of past sessions after getting the PMK… on WPA3</h2>
-<p class="sm">On <b>WPA2 this does NOT fail</b> (no forward secrecy — see what-ifs). On <b>WPA3</b> the PMK is fresh per session from SAE's ephemerals, so even the handshake plus a later password leak does not reconstruct an old PTK — the forward secrecy comes from SAE, not from the handshake itself.</p>
-
-<h2>WHAT-IFS (trace the value through the formulas)</h2>
-<table class="sm">
-<tr><th>What if…</th><th>Follow it &rArr; which claim breaks</th></tr>
-<tr><td>a nonce (n<sub>A</sub> or n<sub>S</sub>) is <b>constant</b></td><td>PTK repeats whenever the other nonce repeats &rArr; eventually (key,nonce) reuse in the cipher &rArr; keystream reuse; also freshness claim 3 fails, old captures become replayable.</td></tr>
-<tr><td>both nonces constant</td><td>Same PTK every session &rArr; immediate keystream reuse; the handshake no longer proves "this run".</td></tr>
-<tr><td>nonces <b>too short / predictable</b> (64-bit in H2/H3)</td><td>Birthday collisions become reachable (2<sup>32</sup> handshakes), and a predictable RNG lets the attacker pre-compute &rArr; the fresh-key claim weakens. Standard uses 256-bit for this reason.</td></tr>
-<tr><td><b>passphrase revealed</b> later (WPA2)</td><td>PMK = PBKDF2(pw,SSID) is recomputable, and every recorded PTK is derived from it with public nonces &rArr; all past traffic decryptable = <b>no forward secrecy</b>.</td></tr>
-<tr><td>replay counter removed (H2/H3)</td><td>Must rely on nonce-value checks; handshake re-ordering and some duplicate-driven states (the setting KRACK exploits on H1) are harder to prevent.</td></tr>
-<tr><td>periodic rekey "for forward secrecy"</td><td>Trap: new PTK yes, but each still derives from the <u>same static PMK</u> &rArr; still no forward secrecy (L5.2 s19).</td></tr>
-<tr><td>M3 duplicate not ignored (H1)</td><td>&rArr; KRACK (WORKS 2). Guard "install once" fixes it.</td></tr>
-<tr><td>m&#8321; authenticated as well</td><td>Would block spoofed m&#8321; / rogue-AP triggering — but m&#8321; can't be, because no key exists yet when it is sent; this is inherent, not an oversight.</td></tr>
-</table>
-
-<div class="bx sm"><b>How to answer any "can attack X be done on the 4WHS?" question:</b> (1) name the goal (password? key? nonce reset? DoS?); (2) check whether the needed value is public in the diagram or protected by a tag under the unseen PMK; (3) if protected &rArr; FAILS, name the check; if the goal is the password &rArr; WORKS by offline guessing unless it is SAE; (4) always add the gap the figure omits (replay counter, key installation, PMF).</div>
-
-<h2>One-sentence verdicts (drill)</h2>
-<ul class="sm">
-<li><b>Forge m&#8322; / m&#8323; / m&#8324;?</b> FAILS — AEAD tag under the secret PMK.</li>
-<li><b>Chosen-message via m&#8321;?</b> FAILS — a forged n<sub>A</sub> only causes K<sub>S</sub>&ne;K<sub>A</sub>, never a predictable-key oracle.</li>
-<li><b>Replay a frame?</b> FAILS on H1 (replay counter); on H2/H3 caught by the nonce-value check, but ordering is weaker.</li>
-<li><b>Crack the password offline?</b> WORKS on WPA2, FAILS on WPA3-SAE.</li>
-<li><b>Read past traffic after the password leaks?</b> WORKS on WPA2 (no FS), FAILS on WPA3 (SAE ephemerals).</li>
-<li><b>Deadlock from a lost message?</b> WORKS on the timeout-less lab/exam FSM; a real STA timeout removes it.</li>
-</ul>
-</div>
-
-</section>
-<section class="page" id="pg17" style="--fs:9.85pt">
-<div class="t">C4 · SAE — attacks that FAIL / WORK, what-ifs, and WPA2-vs-WPA3 defence<span>18</span></div>
-<div class="cols">
-<p class="sm">Versions: S1 standard, S2 EC-SAE Fig.4, S3 MP-SAE Fig.5, S4 exam 2025 Fig.2, S5 its ECC form, S6 full WPA3-Personal. Symbols from pp. 9, 14, 19.</p>
-
-<h2>FAILS 1 — Offline dictionary attack (the headline result, 2025 Q17)</h2>
-<table class="sm"><tr><th>On</th><td><b>All SAE versions.</b></td></tr>
-<tr><th>Try</th><td>Record a run (s<sub>a</sub>,T<sub>a</sub>,s<sub>b</sub>,T<sub>b</sub>,v<sub>a</sub>,v<sub>b</sub> / in Fig.2: s<sub>a</sub>,t<sub>a</sub>,s<sub>b</sub>,t<sub>b</sub>,m<sub>3</sub>,m<sub>4</sub>). Guess password w &rArr; password element h/G. Test it offline.</td></tr>
-<tr><th>Fails because</th><td>The only password-dependent checkable values are the <b>confirms</b>, and a confirm needs the shared key k = g<sup>r<sub>a</sub>r<sub>b</sub></sup> (EC: x(r<sub>a</sub>r<sub>b</sub>G)). From the transcript with a guessed h she can form g′<sup>s<sub>a</sub></sup>&middot;t<sub>a</sub> = g<sup>r<sub>a</sub></sup> and g′<sup>s<sub>b</sub></sup>&middot;t<sub>b</sub> = g<sup>r<sub>b</sub></sup> — but getting g<sup>r<sub>a</sub>r<sub>b</sub></sup> from g<sup>r<sub>a</sub></sup>, g<sup>r<sub>b</sub></sup> is exactly <b>CDH</b> (or find r<sub>a</sub>/r<sub>b</sub> = <b>DLP</b>), hard in the order-q subgroup / P-256. r<sub>a</sub>, r<sub>b</sub> are ephemeral, never sent, erased. So the recording gives <u>no offline test</u> of the guess.</td></tr>
-<tr><th>More runs?</th><td>Do not help — each run uses independent fresh randomness, so transcripts are independent (2025 Q17 model answer: "Malice is stumped").</td></tr>
-<tr><th>Contrast</th><td>In WPA2 the guess <u>determines</u> PMK and every other tag input is public &rArr; direct test. That is the whole point of the WPA3 upgrade.</td></tr></table>
-
-<h2>WORKS 1 — Online guessing (bounded, the best the attacker can do)</h2>
-<p class="sm">An active attacker runs the protocol with an honest party using a guessed password (own randoms). The honest confirm tells her whether the guess was right &rArr; <b>exactly one password tested per run</b>. She must <u>commit before</u> learning anything, so she cannot adapt within a run to test several guesses. &rArr; rate-limit failed attempts and it is hopeless for a reasonable password. This is the PAKE guarantee, not a flaw.</p>
-
-<h2>FAILS 2 — Modify a commit (MitM, 2025 Q15)</h2>
-<p class="sm">Change m&#8321; or m&#8322; (a commit): the two sides then derive <u>different</u> keys k<sub>a</sub> &ne; k<sub>b</sub>, so the confirms no longer match and the "Verify" step fails. Official Q15 answer: "Modifications of m1 or m2 will fail to verify in the checking of m3 or m4." Malice cannot fix this without the password (to make consistent commits) — which is what SAE denies her.</p>
-
-<h2>FAILS 3 — Small-subgroup / invalid-curve / degenerate commit</h2>
-<p class="sm">Send a bad commit to leak the secret exponent. Blocked by <b>validation c&#771;</b>: scalar 1&lt;s&lt;q; EC point on curve and &ne; O; MODP 1&lt;t&lt;p and t<sup>q</sup>=1; and commit &ne; my own. Missing a check leaks info on the ephemeral &rArr; eventually the password. <b>Lab limitation:</b> the group checked range and rejected identity (0,0) but had <u>no on-curve check</u>, so "a forged off-curve non-identity point would pass" — a real residual invalid-curve risk, documented.</p>
-
-<h2>WORKS / FAILS — Reflection (the key lab-vs-standard difference)</h2>
-<table class="sm"><tr><th>S2, S3 (lab, symmetric confirm)</th><td><b>WORKS on the authentication claim.</b> Both confirms use the same input order (A's commit first), so in an honest run v<sub>a</sub> = v<sub>b</sub> byte-identical. Attack: Malice impersonating B sends an arbitrary c&#8322;, waits for A's c&#8323; = v<sub>a</sub>, <u>reflects it back</u> as c&#8324;; A checks v<sub>a</sub> =? v&#771;<sub>b</sub>, sees equality, and wrongly concludes "the peer knows the password". Malice gets <u>no key</u> (the later 4WHS would fail), but SAE's authentication guarantee is broken.</td></tr>
-<tr><th>S1, S4 (own-first)</th><td><b>FAILS.</b> Each side puts its <u>own</u> commit first (standard adds a send-confirm counter / role id; Fig.2: m&#8323;=prf(k,s<sub>a</sub>,t<sub>a</sub>,s<sub>b</sub>,t<sub>b</sub>), m&#8324;=prf(k,s<sub>b</sub>,t<sub>b</sub>,s<sub>a</sub>,t<sub>a</sub>)). Now m&#8323; &ne; m&#8324;, so a reflected confirm is the wrong value and is rejected.</td></tr></table>
-<p class="sm"><b>Fix for the lab version:</b> use asymmetric confirms (own commit first) or add a role identifier into the prf input.</p>
-
-<h2>WORKS 2 — Dragonblood (side channels + downgrades, S1/S6)</h2>
-<table class="sm"><tr><th>Transition-mode downgrade</th><td>Same password for WPA2+WPA3 &rArr; rogue WPA2 AP harvests a crackable 4WHS (p. 16).</td></tr>
-<tr><th>Group downgrade</th><td>Reject commits until the peer falls back to a weaker group.</td></tr>
-<tr><th>Timing (MODP)</th><td>Hunting-and-pecking iteration count depends on the password &rArr; visible in timing.</td></tr>
-<tr><th>Cache (EC)</th><td>Cache access patterns leak which iteration succeeded.</td></tr>
-<tr><th>DoS</th><td>Commit flooding (costly scalar mults) — mitigated by the <b>anti-clogging token</b>.</td></tr></table>
-<p class="sm">Each leak <u>partitions the dictionary</u>; enough observations recover the password offline. Fixes: <b>H2E</b> constant-time encoding, constant-time code, restrict transition mode and group negotiation. None of these is a break of the algebra — same lesson as KRACK: the attack lives outside the figure (encoding, negotiation, timing, load).</p>
-
-<h2>SAE what-ifs</h2>
-<table class="sm">
-<tr><th>What if…</th><th>&rArr;</th></tr>
-<tr><td>m not erased, later leaks (lab)</td><td>r = s&minus;m &rArr; k computable &rArr; that session broken.</td></tr>
-<tr><td>mask m constant (=VAL)</td><td>s&minus;VAL = r becomes public &rArr; offline test possible &rArr; dictionary attack returns, no FS.</td></tr>
-<tr><td>r constant</td><td>same k each run with a peer &rArr; no freshness, confirms replayable.</td></tr>
-<tr><td>DLP easy</td><td>from t = g<sup>&minus;m</sup> get m, then r = s&minus;m &rArr; test guesses offline &rArr; password recovered.</td></tr>
-<tr><td>no validation</td><td>small-subgroup / invalid-curve / reflection (above).</td></tr>
-<tr><td>symmetric confirms</td><td>reflection (above).</td></tr>
-</table>
-
-<h2>WPA2-Personal vs WPA3-Personal — the defensive summary</h2>
-<table class="sm"><tr><th>Property</th><th>WPA2-P</th><th>WPA3-P (SAE)</th></tr>
-<tr><td>PMK</td><td>PBKDF2(pw,SSID), static</td><td>SAE output, fresh/session</td></tr>
-<tr><td>Offline dict. on capture</td><td><b>possible (minutes)</b></td><td><b>infeasible (CDH/DLP)</b></td></tr>
-<tr><td>Online guessing</td><td>n/a (offline wins)</td><td>&le; 1 guess/run, rate-limited</td></tr>
-<tr><td>Forward secrecy</td><td><b>no</b></td><td><b>yes</b> (ephemeral r erased)</td></tr>
-<tr><td>Insider reads others</td><td><b>yes</b> (from recording)</td><td><b>no</b> (needs the ephemerals)</td></tr>
-<tr><td>Mgmt frame protection</td><td>optional</td><td><b>mandatory PMF</b></td></tr>
-<tr><td>Main residual risks</td><td>KRACK, offline cracking, deauth DoS</td><td>Dragonblood side channels + downgrade; reflection if confirms symmetric</td></tr></table>
-
-<h2>Likely exam questions (SAE / WPA3)</h2>
-<ul class="sm">
-<li><b>Why is SAE offline-attack resistant?</b> Testing a guess needs k = g<sup>r<sub>a</sub>r<sub>b</sub></sup> (CDH / DLP-hard); the ephemerals r<sub>a</sub>,r<sub>b</sub> are never sent and are erased, so a recording gives no offline test.</li>
-<li><b>Best remaining attack?</b> Online guessing — <u>one</u> guess per run, rate-limitable — plus Dragonblood side channels and transition-mode downgrade (all <u>outside</u> the algebra).</li>
-<li><b>When does reflection work?</b> Only with symmetric confirms (lab S2/S3); own-commit-first (S1/S4) or a role id in the prf defeats it.</li>
-<li><b>SAE vs WPA2 in one line?</b> WPA2: guess &rArr; PMK &rArr; direct offline test. SAE: the guess alone is never enough — the hard DH secret k stands in the way.</li>
-<li><b>Does SAE give forward secrecy?</b> Yes — the PMK is built from fresh ephemerals that are erased, so a later password leak cannot reconstruct an old session.</li>
-</ul>
-</div>
-
-</section>
-<section class="page" id="pg18" style="--fs:12pt">
-<div class="t">D · EXAM 2025 (24 Nov) — all 17 questions with model answers<span>19</span></div>
+<section class="page" id="pg16" style="--fs:12pt">
+<div class="t">D · EXAM 2025 (24 Nov) — all 17 questions with model answers<span>17</span></div>
 <div class="cols">
 <p class="sm">[O] = official solution sheet (sfm). Structure: Part I misc 35% (7&times;5%), Part II 4WHS 40%, Part III Dragonfly MODP 25%. The 2026 exam is "similar".</p>
 
@@ -1129,29 +1112,75 @@ code { font-family:inherit; font-weight:700; font-style:normal; }
 <li><b>Q8 (5%) Draw your group's lab FSMs + list all events.</b> Draw the two machines from p. 13 (AP initiator, STA responder), labelled Event/Response, with states Idle / Wait / Done / Error. Events: external RECEIVED_FRAME, START; internal TIMEOUT and RX_OK / RX_DUP / RX_BADVAL / RX_INVALID. [O: individual answer; needs a diagram relevant to the lab realisation with states + transitions.]</li>
 <li><b>Q9 (15%) Two FSMs meeting the given constraints + compare to the lab FSMs.</b> Authenticator: Idle listening for assoc; drop malformed/unexpected; resend on timeout conditioned on retry counter k; k&gt;3 &rarr; Fail; m&#8322; integrity fail &rarr; Fail; m&#8324; fail &rarr; Fail, else install keys &rarr; Success. Supplicant: drop malformed/unexpected; m&#8323; fail &rarr; Fail; m&#8323; ok and keys not installed &rarr; install &rarr; Success; <u>no timeout events</u>. [O] FSMs may differ internally but have equivalent external behaviour; comparison: the lab AP also had timeout+retry, the lab STA likewise had no timeout — so the Q9 model is close to the lab, with explicit Fail states and the retry bound k&gt;3.</li>
 <li><b>Q10 (10%) m&#8322; lost — what happens, and fix.</b> [O] The Supplicant has sent m&#8322; and now waits only for m&#8323;; the Authenticator never received m&#8322; so never sends m&#8323; &rArr; <b>stuck (deadlock).</b> Fixes: (i) give the Supplicant a timeout + resend of m&#8322;, carefully matched to the Authenticator's timers; or (ii) let the Supplicant restart whenever it receives a new m&#8321;.</li>
-<li><b>Q11 (10%) Does unprotected m&#8321; open a chosen-message attack?</b> [O] <b>No.</b> If the attacker modifies n<sub>A</sub> in m&#8321;, the Authenticator detects it when checking the tag on m&#8322;, because K<sub>S</sub> (from forged n&#771;<sub>A</sub>) &ne; K<sub>A</sub> (from the AP's real n<sub>A</sub>). The tagged m&#8322; does not repeat values from a forged m&#8321;, and the AP builds m&#8323; from the original m&#8321;. So no chosen-message attack. (See p. 17.)</li>
+<li><b>Q11 (10%) Does unprotected m&#8321; open a chosen-message attack?</b> [O] <b>No.</b> If the attacker modifies n<sub>A</sub> in m&#8321;, the Authenticator detects it when checking the tag on m&#8322;, because K<sub>S</sub> (from forged n&#771;<sub>A</sub>) &ne; K<sub>A</sub> (from the AP's real n<sub>A</sub>). The tagged m&#8322; does not repeat values from a forged m&#8321;, and the AP builds m&#8323; from the original m&#8321;. So no chosen-message attack. (See p. 15.)</li>
 </ul>
 
 <h2>Part III — Dragonfly MODP variant (Fig. 2, 25%)</h2>
-<p class="sm">Figure 2: commit s<sub>a</sub> = g<sup>r<sub>a</sub></sup>, t<sub>a</sub> = h<sup>r<sub>a</sub></sup> (h = hash2groupelement(w,A,B)); then k<sub>a</sub> = t&#771;<sub>b</sub><sup>r<sub>a</sub></sup>, confirm m&#8323; = prf(k<sub>a</sub>, s<sub>a</sub>, t<sub>a</sub>, s&#771;<sub>b</sub>, t&#771;<sub>b</sub>) (own-first); B verifies m&#8323; =? prf(k<sub>b</sub>, s&#771;<sub>a</sub>, t&#771;<sub>a</sub>, s<sub>b</sub>, t<sub>b</sub>). This is the <u>one-way-function</u> commit style: perfect binding, computational hiding (contrast the lab blinding style, p. 18).</p>
+<p class="sm">Figure 2: commit s<sub>a</sub> = g<sup>r<sub>a</sub></sup>, t<sub>a</sub> = h<sup>r<sub>a</sub></sup> (h = hash2groupelement(w,A,B)); then k<sub>a</sub> = t&#771;<sub>b</sub><sup>r<sub>a</sub></sup>, confirm m&#8323; = prf(k<sub>a</sub>, s<sub>a</sub>, t<sub>a</sub>, s&#771;<sub>b</sub>, t&#771;<sub>b</sub>) (own-first); B verifies m&#8323; =? prf(k<sub>b</sub>, s&#771;<sub>a</sub>, t&#771;<sub>a</sub>, s<sub>b</sub>, t<sub>b</sub>). This is the <u>one-way-function</u> commit style: perfect binding, computational hiding (contrast the lab blinding style, p. 14).</p>
 <ul class="sm">
 <li><b>Q12 (2%) Three advantages of ECC over MODP.</b> [O] (1) smaller key size, (2) faster computation, (3) shorter messages. (See p. 5.)</li>
 <li><b>Q13 (3%) Generate a safe prime + why.</b> [O] A safe prime p = 2q+1 (q prime) ensures the multiplicative group has a large prime-order subgroup, resisting Pollard's p&minus;1 and small-subgroup attacks. Procedure: (1) random large odd r; (2) if r likely prime set q=r else repeat; (3) if p = 2q+1 prime accept, else repeat. (See p. 5.)</li>
 <li><b>Q14 (4%) Show correctness of PMK = prf(k, s<sub>a</sub>s<sub>b</sub>, t<sub>a</sub>t<sub>b</sub>).</b> [O] Honest run &rArr; s&#771;=s, t&#771;=t. Then k<sub>a</sub> = t<sub>b</sub><sup>r<sub>a</sub></sup> = (h<sup>r<sub>b</sub></sup>)<sup>r<sub>a</sub></sup> = h<sup>r<sub>a</sub>r<sub>b</sub></sup>, and k<sub>b</sub> = t<sub>a</sub><sup>r<sub>b</sub></sup> = h<sup>r<sub>a</sub>r<sub>b</sub></sup>, so k<sub>a</sub> = k<sub>b</sub> = k. Both sides feed the same s<sub>a</sub>s<sub>b</sub> and t<sub>a</sub>t<sub>b</sub> &rArr; same PMK.</li>
-<li><b>Q15 (4%) Why can't Malice modify m&#8321; or m&#8322;?</b> [O] "Modifications of m&#8321; or m&#8322; will fail to verify in the checking of m&#8323; or m&#8324;" — a changed commit makes k<sub>a</sub> &ne; k<sub>b</sub>, so the confirm check fails. (See p. 18.)</li>
+<li><b>Q15 (4%) Why can't Malice modify m&#8321; or m&#8322;?</b> [O] "Modifications of m&#8321; or m&#8322; will fail to verify in the checking of m&#8323; or m&#8324;" — a changed commit makes k<sub>a</sub> &ne; k<sub>b</sub>, so the confirm check fails. (See p. 16.)</li>
 <li><b>Q16 (5%) Blinding (s = r+m mod q) vs one-way-function commitment — security difference.</b> [O] <b>Computational vs perfect (unconditional) hiding.</b> Blinding hides r unconditionally; g<sup>r</sup>/h<sup>r</sup> hides r only while the DLP is hard. (See p. 6.)</li>
-<li><b>Q17 (7%) Show no offline dictionary attack from one transcript.</b> [O] Even a lucky correct guess of w (hence h) cannot be <u>checked</u>: to test it Malice needs an exponent x or y (to verify t<sub>a</sub> = h<sup>x</sup>) or must compute k<sub>a</sub>/k<sub>b</sub>, both of which require the DLP or the DH problem — infeasible. Independent randomness across runs means accumulating transcripts does not help. Only an online attacker can test, one guess per run, rate-limitable. (Full version p. 18.)</li>
+<li><b>Q17 (7%) Show no offline dictionary attack from one transcript.</b> [O] Even a lucky correct guess of w (hence h) cannot be <u>checked</u>: to test it Malice needs an exponent x or y (to verify t<sub>a</sub> = h<sup>x</sup>) or must compute k<sub>a</sub>/k<sub>b</sub>, both of which require the DLP or the DH problem — infeasible. Independent randomness across runs means accumulating transcripts does not help. Only an online attacker can test, one guess per run, rate-limitable. (Full version p. 16.)</li>
 </ul>
 </div>
 
 </section>
-<section class="page" id="pg19" style="--fs:8.45pt">
-<div class="t">E · The two technical essays (core syllabus)<span>20</span></div>
+<section class="page" id="pg17" style="--fs:12pt">
+<div class="t">P · Worked example — EC Dragonfly over P-256 (expected 2026 Part III)<span>18</span></div>
 <div class="cols">
-<h2>Essay 1 — Oset: "Why the Double Ratchet Is Trusted, and Where That Trust Ends"</h2>
+<p class="sm">The 2025 exam Part III was the <b>MODP</b> Dragonfly variant (Fig. 2, p. 17). The natural 2026 twist is the <b>same protocol over an elliptic curve</b> — P-256, which every WPA3 device must support. Translate group &rarr; curve: g<sup>r</sup> becomes r&middot;G, multiply becomes point-add. This is the Dragonfly <u>one-way-function</u> commit (S = r&middot;G, T = r&middot;H), <u>not</u> the lab's blinding commit (p. 14).</p>
+
+<div class="span dgfull wide"><svg viewBox="0 0 1060 358" width="100%" xmlns="http://www.w3.org/2000/svg" class="dgm"><line x1="300" y1="25" x2="300" y2="353" stroke="#1b2a4a" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="5 4"/><line x1="760" y1="25" x2="760" y2="353" stroke="#1b2a4a" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="5 4"/><text x="1054" y="36" font-family="PH,'Patrick Hand',cursive" font-style="italic" font-size="10.5" font-weight="400" fill="#1b2a4a" text-anchor="end">time ↓</text><text x="530" y="48" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="12.5" font-weight="400" fill="#1b2a4a" text-anchor="middle">Shared: curve E/P-256 ( y2 = x3 - 3x + b mod p ), base point G of prime order n, prf(), password w</text><text x="530" y="65.5" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="12.5" font-weight="400" fill="#1b2a4a" text-anchor="middle">both:  H = hash2curve(w, A, B)   (secret password point; nobody knows log_G H)</text><text x="289" y="83" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11" font-weight="400" fill="#1b2a4a" text-anchor="end">pick ra in Z*n</text><text x="289" y="94.5" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11" font-weight="400" fill="#1b2a4a" text-anchor="end">Sa = ra*G ; Ta = ra*H</text><line x1="300" y1="116.5" x2="760" y2="116.5" stroke="#1b2a4a" stroke-width="2.2" stroke-linecap="round"/><path d="M760,116.5 L750.3,121.8 M760,116.5 L750.3,111.2" fill="none" stroke="#1b2a4a" stroke-width="2.2" stroke-linecap="round"/><text x="530" y="112.5" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11.5" font-weight="400" fill="#1b2a4a" text-anchor="middle">m1 = (Sa, Ta)</text><text x="771" y="133.5" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11" font-weight="400" fill="#1b2a4a" text-anchor="start">check m1: Sa,Ta on E, != O ; pick rb</text><text x="771" y="145" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11" font-weight="400" fill="#1b2a4a" text-anchor="start">Sb = rb*G ; Tb = rb*H</text><line x1="760" y1="167" x2="300" y2="167" stroke="#1b2a4a" stroke-width="2.2" stroke-linecap="round"/><path d="M300,167 L309.7,161.7 M300,167 L309.7,172.3" fill="none" stroke="#1b2a4a" stroke-width="2.2" stroke-linecap="round"/><text x="530" y="163" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11.5" font-weight="400" fill="#1b2a4a" text-anchor="middle">m2 = (Sb, Tb)</text><text x="289" y="184" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11" font-weight="400" fill="#1b2a4a" text-anchor="end">check m2 (on curve, != O)</text><text x="289" y="195.5" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11" font-weight="400" fill="#1b2a4a" text-anchor="end">Ka = ra*Tb = ra*rb*H ; ka = x(Ka)</text><text x="289" y="207" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11" font-weight="400" fill="#1b2a4a" text-anchor="end">m3 = prf(ka, Sa,Ta, Sb,Tb)  (own first)</text><line x1="300" y1="229" x2="760" y2="229" stroke="#1b2a4a" stroke-width="2.2" stroke-linecap="round"/><path d="M760,229 L750.3,234.3 M760,229 L750.3,223.7" fill="none" stroke="#1b2a4a" stroke-width="2.2" stroke-linecap="round"/><text x="530" y="225" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11.5" font-weight="400" fill="#1b2a4a" text-anchor="middle">m3   (confirm)</text><text x="771" y="246" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11" font-weight="400" fill="#1b2a4a" text-anchor="start">check m3 ; Kb = rb*Ta = ra*rb*H ; kb = x(Kb)</text><text x="771" y="257.5" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11" font-weight="400" fill="#1b2a4a" text-anchor="start">verify m3 ?= prf(kb, Sa,Ta, Sb,Tb)</text><text x="771" y="269" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11" font-weight="400" fill="#1b2a4a" text-anchor="start">m4 = prf(kb, Sb,Tb, Sa,Ta)</text><line x1="760" y1="291" x2="300" y2="291" stroke="#1b2a4a" stroke-width="2.2" stroke-linecap="round"/><path d="M300,291 L309.7,285.7 M300,291 L309.7,296.3" fill="none" stroke="#1b2a4a" stroke-width="2.2" stroke-linecap="round"/><text x="530" y="287" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11.5" font-weight="400" fill="#1b2a4a" text-anchor="middle">m4   (confirm)</text><text x="289" y="308" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="11" font-weight="400" fill="#1b2a4a" text-anchor="end">check m4 ?= prf(ka, Sb,Tb, Sa,Ta)</text><text x="530" y="325.5" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="13.5" font-weight="700" fill="#1b2a4a" text-anchor="middle">Ka = ra*(rb*H) = ra*rb*H = rb*(ra*H) = Kb  =&gt;  ka = kb = k = x(ra*rb*H)</text><text x="530" y="346" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="12" font-weight="400" fill="#1b2a4a" text-anchor="middle">PMK = prf(k, Sa+Sb, Ta+Tb)  -&gt;  4-way handshake   (point addition replaces modular mult)</text><rect x="270.0" y="5" width="60.0" height="20" rx="6" fill="#fff" stroke="#1b2a4a" stroke-width="1.8"/><text x="300" y="18" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="12" font-weight="700" fill="#1b2a4a" text-anchor="middle">A (STA)</text><rect x="733.3" y="5" width="53.3" height="20" rx="6" fill="#fff" stroke="#1b2a4a" stroke-width="1.8"/><text x="760" y="18" font-family="PH,'Patrick Hand',cursive" font-style="normal" font-size="12" font-weight="700" fill="#1b2a4a" text-anchor="middle">B (AP)</text></svg><div class="cap">EC Dragonfly, expected 2026 Part III. H = hash2curve(w,A,B) is a secret point; nobody knows log<sub>G</sub> H. Commit = (S = r&middot;G, T = r&middot;H); shared point K<sub>a</sub> = r<sub>a</sub>&middot;T<sub>b</sub> = r<sub>a</sub>r<sub>b</sub>&middot;H = K<sub>b</sub>. Confirms are <b>own-commit-first</b> (m&#8323; uses A then B, m&#8324; uses B then A), so a reflected confirm is the wrong value.</div></div>
+
+<h2>Correctness (Q14 style)</h2>
+<div class="bx sm">K<sub>a</sub> = r<sub>a</sub>&middot;T&#771;<sub>b</sub> = r<sub>a</sub>&middot;(r<sub>b</sub>&middot;H) = (r<sub>a</sub>r<sub>b</sub>)&middot;H = r<sub>b</sub>&middot;(r<sub>a</sub>&middot;H) = r<sub>b</sub>&middot;T&#771;<sub>a</sub> = K<sub>b</sub></div>
+<p class="sm">Scalar mult is repeated addition in an abelian group &rArr; associative and commutative in the scalars, so k = x(K<sub>a</sub>) = x(K<sub>b</sub>). m&#8323; feeds (S<sub>a</sub>,T<sub>a</sub>,S&#771;<sub>b</sub>,T&#771;<sub>b</sub>); B recomputes with the same tuple &rArr; verifies. m&#8324; is the same with order (S<sub>b</sub>,T<sub>b</sub>,S<sub>a</sub>,T<sub>a</sub>). PMK: same k, and S<sub>a</sub>+S<sub>b</sub> = S<sub>b</sub>+S<sub>a</sub>, T<sub>a</sub>+T<sub>b</sub> = T<sub>b</sub>+T<sub>a</sub> (point addition commutes) &rArr; same PMK. &#8718;</p>
+
+<h2>Translation MODP &rarr; EC (memorise)</h2>
+<table class="sm">
+<tr><th>2025 MODP (Fig. 2)</th><th>2026 EC (P-256)</th></tr>
+<tr><td>p = 2q+1, g in order-q subgroup</td><td>curve E/F<sub>p</sub>, base G of prime order n</td></tr>
+<tr><td>h = hash2groupelement(w,A,B)</td><td>H = hash2curve(w,A,B) (H2E / SSWU)</td></tr>
+<tr><td>r<sub>a</sub> &isin; Z*<sub>q</sub></td><td>r<sub>a</sub> &isin; Z*<sub>n</sub></td></tr>
+<tr><td>s<sub>a</sub> = g<sup>r<sub>a</sub></sup>, t<sub>a</sub> = h<sup>r<sub>a</sub></sup></td><td>S<sub>a</sub> = r<sub>a</sub>&middot;G, T<sub>a</sub> = r<sub>a</sub>&middot;H</td></tr>
+<tr><td>k<sub>a</sub> = t<sub>b</sub><sup>r<sub>a</sub></sup> mod p</td><td>K<sub>a</sub> = r<sub>a</sub>&middot;T<sub>b</sub>, k = x(K<sub>a</sub>)</td></tr>
+<tr><td>check 1&lt;t&lt;p&minus;1, t<sup>q</sup> = 1</td><td>check on curve, &ne; O, n&middot;T = O</td></tr>
+<tr><td>DLP / CDH / DDH</td><td>ECDLP / ECCDH / ECDDH</td></tr></table>
+<p class="sm"><b>Sizes (P-256):</b> p, n &asymp; 2<sup>256</sup>, cofactor 1; points S, T are 65 B uncompressed (33 compressed); k = x-coordinate, 256 bits; confirms are 128/256-bit prf tags.</p>
+
+<h2>Why no offline attack (Q17 style)</h2>
+<p class="sm">The only password-bound checkable values are the confirms, and a confirm needs k = x(r<sub>a</sub>r<sub>b</sub>&middot;H). From the transcript a guessed H gives S<sub>a</sub> = r<sub>a</sub>&middot;G and S<sub>b</sub> = r<sub>b</sub>&middot;G, but getting r<sub>a</sub>r<sub>b</sub>&middot;H from those is exactly <b>ECCDH</b> (or recovering r<sub>a</sub>, r<sub>b</sub> = <b>ECDLP</b>) — infeasible; r<sub>a</sub>, r<sub>b</sub> are ephemeral, never sent, erased. So a recording gives <u>no offline test</u>; guessing is online, one per run, rate-limited. Even if w leaks later, k stays hard &rArr; <b>forward secrecy</b>.</p>
+
+<h2>Attacks on the EC variant — detected?</h2>
+<table class="sm">
+<tr><th>Attack</th><th>Result</th></tr>
+<tr><td>send T = O (identity)</td><td><b>NOT</b> detected unless the check rejects O &rArr; k known &rArr; login without password</td></tr>
+<tr><td>point on another curve</td><td><b>NOT</b> detected without the on-curve check &rArr; leaks r mod d (invalid-curve)</td></tr>
+<tr><td>modify m&#8321; / m&#8322;</td><td>DETECTED at m&#8323;/m&#8324;: keys differ &rArr; confirm fails</td></tr>
+<tr><td>reflect m&#8323; as m&#8324;</td><td>DETECTED: own-first &rArr; values are in a different order</td></tr>
+<tr><td>replay old m&#8321; / m&#8323;</td><td>DETECTED: fresh r<sub>b</sub>/r<sub>a</sub> &rArr; different k</td></tr>
+<tr><td>online guess (MitM, guessed H)</td><td>DETECTED at confirm, one guess/run &rArr; rate-limit</td></tr>
+<tr><td>offline dictionary</td><td>impossible: no verifier (ECCDH / ECDDH)</td></tr>
+<tr><td>commit flood / timing of H2C</td><td>anti-clogging token / constant-time H2E</td></tr></table>
+
+<h2>What each role asserts at the end</h2>
+<ul class="sm">
+<li><b>B after a valid m&#8323;:</b> only someone who knows H could have formed T<sub>a</sub> so that r<sub>b</sub>&middot;T<sub>a</sub> gives the k used in m&#8323; &rArr; A knows the password; and because B's fresh r<sub>b</sub> is in k, A computed it <u>this run</u> &rArr; entity authentication of A + key confirmation.</li>
+<li><b>A after a valid m&#8324;:</b> the same about B (fresh because of A's r<sub>a</sub>).</li>
+<li><b>Together:</b> mutual authentication, a fresh shared PMK, and forward secrecy; neither learns the other's secret scalar, and the transcript gives no offline test.</li>
+</ul>
+</div>
+
+</section>
+<section class="page" id="pg18" style="--fs:12.45pt">
+<div class="t">E1 · Essay — the Double Ratchet (Signal): FS, PCS, and where trust ends<span>19</span></div>
+<div class="cols">
 <p class="sm"><b>What it is:</b> the <b>Double Ratchet</b> behind Signal (also WhatsApp, Messenger, Google Messages). Unlike a session protocol (TLS, WPA2/802.11i) that sets keys <u>once</u> in a handshake, it derives a <u>new key per message</u> and keeps mixing in fresh material &rArr; <b>forward secrecy (FS)</b> + <b>post-compromise security (PCS)</b>.</p>
 <h3>X3DH setup — where the first secret comes from</h3>
-<p class="sm">Alice fetches Bob's bundle (identity IK<sub>B</sub>, signed prekey SPK<sub>B</sub>, optional one-time prekey OPK<sub>B</sub>) and picks ephemeral EK<sub>A</sub>, then mixes <u>several</u> DH so no single long-term key suffices: DH1=IK<sub>A</sub>·SPK<sub>B</sub>, DH2=EK<sub>A</sub>·IK<sub>B</sub>, DH3=EK<sub>A</sub>·SPK<sub>B</sub>, DH4=EK<sub>A</sub>·OPK<sub>B</sub>; <b>SK</b>=KDF(DH1‖DH2‖DH3‖DH4)&rarr;root key RK. DH1 binds the two <u>identities</u> (auth); DH2–4 add freshness. Works <b>asynchronously</b> (Bob offline, prekeys published ahead). <b>Deniability:</b> messages use shared-key MACs, not signatures &rArr; no one can prove <u>who</u> wrote a message (opposite of non-repudiation).</p>
+<p class="sm">Alice fetches Bob's bundle (identity IK<sub>B</sub>, signed prekey SPK<sub>B</sub>, optional one-time prekey OPK<sub>B</sub>) and picks ephemeral EK<sub>A</sub>, then mixes <u>several</u> DH so no single long-term key suffices: DH1=IK<sub>A</sub>&middot;SPK<sub>B</sub>, DH2=EK<sub>A</sub>&middot;IK<sub>B</sub>, DH3=EK<sub>A</sub>&middot;SPK<sub>B</sub>, DH4=EK<sub>A</sub>&middot;OPK<sub>B</sub>; <b>SK</b>=KDF(DH1&#8214;DH2&#8214;DH3&#8214;DH4)&rarr;root key RK. DH1 binds the two <u>identities</u> (auth); DH2&ndash;4 add freshness. Works <b>asynchronously</b> (Bob offline, prekeys published ahead). <b>Deniability:</b> messages use shared-key MACs, not signatures &rArr; no one can prove <u>who</u> wrote a message (opposite of non-repudiation).</p>
 <h3>Two ratchets, two guarantees</h3>
 <ul class="sm">
 <li><b>Symmetric ratchet &rarr; FS:</b> each chain key is advanced by a one-way KDF (HMAC-SHA-256/512) per message, giving a single-use message key MK + the next chain key. One-way &rArr; stealing today's key goes <u>forward</u> only; past deleted keys stay out of reach.</li>
@@ -1165,12 +1194,31 @@ code { font-family:inherit; font-weight:700; font-style:normal; }
 <p class="sm">(1) <b>Simplified message handling</b> — skipped / out-of-order message keys are abstracted away. (2) <b>Key erasure</b> — proofs assume old keys/plaintexts are deleted; real devices keep copies in memory, backups, logs. (3) <b>Restricted compromise</b> — PCS needs a passive window; an attacker who stays active defeats it. <u>A proof only covers its model.</u> The stored <b>skipped-message keys</b> (kept so late / out-of-order messages still decrypt) are the practical surface: they linger in memory and widen the FS window, so bounding how many are kept is a real tension.</p>
 <table class="sm">
 <tr><th>Attack (outside the model)</th><th>Needs</th><th>Fixed</th></tr>
-<tr><td><b>Unset chain key</b> (spec): None ratchet key makes the "key changed?" test see equality &rArr; derives from a None chain key the attacker also knows</td><td>literal pseudocode + HMAC accepting None; no handshake</td><td>never deployed</td></tr>
+<tr><td><b>Unset chain key</b> (spec): a None ratchet key makes the "key changed?" test see equality &rArr; derives from a None chain key the attacker also knows</td><td>literal pseudocode + HMAC accepting None; no handshake</td><td>never deployed</td></tr>
 <tr><td><b>Unconfirmed session</b> (libsignal): saved session still holding the private signed prekey &rArr; later compromise recomputes old first keys = FS loss</td><td>no OTP used; PQ half broken</td><td>1 wk, Mar 2025</td></tr>
 <tr><td><b>Replayed handshake</b> (PQXDH): Curve25519 exceptional points &rArr; two pubkeys give the same secret &rArr; two sessions = FS loss</td><td>exceptional-point keys accepted</td><td>reject them</td></tr></table>
-<p class="sm"><b>Takeaway:</b> the one-way KDF core was <u>never</u> broken — every finding came from setup, stored state or delivery. Signal is well designed within its threat model; its standout property is <b>PCS</b>. Same lesson as KRACK / Dragonblood.</p>
+<p class="sm"><b>Takeaway:</b> the one-way KDF core was <u>never</u> broken — every finding came from setup, stored state or delivery. Signal is well designed within its threat model; its standout property is <b>PCS</b>. Same lesson as KRACK / Dragonblood: the crypto held, the risk sat in the surrounding model.</p>
 
-<h2>Essay 2 — Shouaib: "Only If the Clock Is Right" (Galileo OSNMA)</h2>
+<h2 class="span">How to write a strong essay answer (either topic)</h2>
+<div class="row2 span">
+<div>
+<p class="sm">(1) State what the system <u>does</u> guarantee, in one sentence; (2) the mechanism that delivers it (ratchets / TESLA); (3) the model assumptions the proof needs; (4) a concrete attack <u>outside</u> them and why it does not contradict the proof; (5) the general lesson + fix direction. Always separate "what is proven" from "what is deployed".</p>
+</div>
+<div>
+<p class="sm"><b>Quick Q&amp;A:</b></p>
+<ul class="sm">
+<li><b>FS vs PCS?</b> FS protects the <u>past</u> after a compromise (symmetric ratchet); PCS <u>restores</u> privacy after one (DH ratchet, one round trip).</li>
+<li><b>Why no signatures on Signal messages?</b> Deniability — shared-key MACs instead.</li>
+<li><b>What bootstraps the first key?</b> X3DH, mixing four DH so no single long-term key suffices.</li>
+</ul>
+</div>
+</div>
+</div>
+
+</section>
+<section class="page" id="pg19" style="--fs:12.05pt">
+<div class="t">E2 · Essay — Galileo OSNMA: only if the clock is right<span>20</span></div>
+<div class="cols">
 <p class="sm"><b>What it is:</b> <b>OSNMA</b> = Galileo's Open Service Navigation Message Authentication (operational July 2025); it authenticates the <u>navigation data</u> a GNSS receiver uses — <u>not</u> the signal's travel time, and only if the receiver's clock is right.</p>
 <h3>How it works — TESLA</h3>
 <ul class="sm">
@@ -1194,9 +1242,9 @@ code { font-family:inherit; font-weight:700; font-style:normal; }
 <li><b>Deployment reality:</b> only some satellites carry OSNMA, so <b>cross-authentication</b> is essential for coverage; the slow-auth mode trades latency for a stronger clock tolerance exactly where reception is intermittent.</li>
 </ul>
 
-<h2 class="span">Compare the two (for a "compare / contrast" question)</h2>
+<h2 class="span">Compare the two essays (for a "compare / contrast" question)</h2>
 <table class="sm span">
-<tr><th></th><th>Double Ratchet (Signal)</th><th>OSNMA (Galileo)</th></tr>
+<tr><th></th><th>Double Ratchet (Signal, p. 19)</th><th>OSNMA (Galileo)</th></tr>
 <tr><td><b>Authenticates</b></td><td>every message, continuously (two-way chat)</td><td>navigation <u>data bits</u>, one-way broadcast (not ranging)</td></tr>
 <tr><td><b>Mechanism</b></td><td>symmetric + DH ratchets, bootstrapped by X3DH</td><td>TESLA: rare ECDSA root + time-delayed symmetric MACs</td></tr>
 <tr><td><b>Headline property</b></td><td>forward secrecy + post-compromise security (self-healing)</td><td>broadcast data-origin auth on a tiny bit budget, loss-tolerant</td></tr>
@@ -1204,25 +1252,7 @@ code { font-family:inherit; font-weight:700; font-style:normal; }
 <tr><td><b>Where it breaks</b></td><td>setup, stored state, delivery</td><td>ranging, receiver clock, initialisation</td></tr>
 <tr><td><b>Lesson</b></td><td colspan="2">the cryptographic core holds; the real risk sits in the surrounding model — state, delivery and time</td></tr>
 </table>
-
-<h2 class="span">The common thread — and how to write the answer</h2>
-<div class="row2 span">
-<div>
-<p class="sm"><b>One idea links both essays</b> (and C1–C4): a protocol can be <u>proved</u> secure and still fail, because the proof only covers its model. Double Ratchet's breaks lived in setup / stored state / delivery; OSNMA's live in ranging / clock / initialisation; KRACK lived in key installation; Dragonblood in encoding, negotiation and timing. The cryptographic core held in <u>every</u> case.</p>
-</div>
-<div>
-<p class="sm"><b>A strong essay answer:</b> (1) state what the system <u>does</u> guarantee, in one sentence; (2) the mechanism that delivers it (ratchets / TESLA); (3) the model assumptions the proof needs; (4) a concrete attack <u>outside</u> them and why it does not contradict the proof; (5) the general lesson + fix direction. Always separate "what is proven" from "what is deployed".</p>
-</div>
-<div>
-<p class="sm"><b>Quick Q&amp;A:</b></p>
-<ul class="sm">
-<li><b>FS vs PCS?</b> FS protects the <u>past</u> after a compromise (symmetric ratchet); PCS <u>restores</u> privacy after one (DH ratchet).</li>
-<li><b>Why no signatures on Signal messages?</b> Deniability.</li>
-<li><b>What does OSNMA authenticate?</b> Data bits, not ranging.</li>
-<li><b>Cheapest OSNMA attack?</b> Clock rollback + replay.</li>
-</ul>
-</div>
-</div>
+<p class="sm"><b>The common thread</b> (and it links C1&ndash;C2 too): a protocol can be <u>proved</u> secure and still fail, because the proof only covers its model. Double Ratchet's breaks lived in setup / stored state / delivery; OSNMA's live in ranging / clock / initialisation; KRACK lived in key installation; Dragonblood in encoding, negotiation and timing. The cryptographic core held in <u>every</u> case. <b>OSNMA one-liners:</b> authenticates data bits, not ranging; cheapest attack is clock rollback + replay; needs only loose time sync, which is exactly the weakness.</p>
 </div>
 
 </section>
