@@ -1133,7 +1133,7 @@ code { font-family:inherit; font-weight:700; font-style:normal; }
 </div>
 
 </section>
-<section class="page" id="pg17" style="--fs:12pt">
+<section class="page" id="pg17" style="--fs:11.45pt">
 <div class="t">P · Worked example — EC Dragonfly over P-256 (expected 2026 Part III)<span>18</span></div>
 <div class="cols">
 <p class="sm">The 2025 exam Part III was the <b>MODP</b> Dragonfly variant (Fig. 2, p. 17). The natural 2026 twist is the <b>same protocol over an elliptic curve</b> — P-256, which every WPA3 device must support. Translate group &rarr; curve: g<sup>r</sup> becomes r&middot;G, multiply becomes point-add. This is the Dragonfly <u>one-way-function</u> commit (S = r&middot;G, T = r&middot;H), <u>not</u> the lab's blinding commit (p. 14).</p>
@@ -1156,8 +1156,9 @@ code { font-family:inherit; font-weight:700; font-style:normal; }
 <tr><td>DLP / CDH / DDH</td><td>ECDLP / ECCDH / ECDDH</td></tr></table>
 <p class="sm"><b>Sizes (P-256):</b> p, n &asymp; 2<sup>256</sup>, cofactor 1; points S, T are 65 B uncompressed (33 compressed); k = x-coordinate, 256 bits; confirms are 128/256-bit prf tags.</p>
 
-<h2>Why no offline attack (Q17 style)</h2>
-<p class="sm">The only password-bound checkable values are the confirms, and a confirm needs k = x(r<sub>a</sub>r<sub>b</sub>&middot;H). From the transcript a guessed H gives S<sub>a</sub> = r<sub>a</sub>&middot;G and S<sub>b</sub> = r<sub>b</sub>&middot;G, but getting r<sub>a</sub>r<sub>b</sub>&middot;H from those is exactly <b>ECCDH</b> (or recovering r<sub>a</sub>, r<sub>b</sub> = <b>ECDLP</b>) — infeasible; r<sub>a</sub>, r<sub>b</sub> are ephemeral, never sent, erased. So a recording gives <u>no offline test</u>; guessing is online, one per run, rate-limited. Even if w leaks later, k stays hard &rArr; <b>forward secrecy</b>.</p>
+<h2>No offline dictionary attack from a transcript (Q17)</h2>
+<p class="sm"><b>Q:</b> "Assume Malice records the messages of one run of the protocol. Show that Malice cannot make an offline password dictionary attack using that protocol transcript."</p>
+<p class="sm"><b>A:</b> The only password-bound checkable values are the confirms, and a confirm needs k = x(r<sub>a</sub>r<sub>b</sub>&middot;H). From the transcript a guessed H gives S<sub>a</sub> = r<sub>a</sub>&middot;G and S<sub>b</sub> = r<sub>b</sub>&middot;G, but getting r<sub>a</sub>r<sub>b</sub>&middot;H from those is exactly <b>ECCDH</b> (or recovering r<sub>a</sub>, r<sub>b</sub> = <b>ECDLP</b>) — infeasible; r<sub>a</sub>, r<sub>b</sub> are ephemeral, never sent, erased. So <u>no guess can be tested</u> against the recording, and independent randomness across runs means more transcripts do not help. The best Malice can do is therefore the <b>online attack</b>: run the protocol with a guessed password and read the honest confirm — <u>exactly one guess per run</u>, committed to before she learns anything, hence rate-limitable. Even if w leaks later, k stays hard &rArr; <b>forward secrecy</b>.</p>
 
 <h2>Attacks on the EC variant — detected?</h2>
 <table class="sm">
